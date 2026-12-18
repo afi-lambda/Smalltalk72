@@ -28,6 +28,7 @@ additions.
 | `KEYBOARD_WAIT.md` | hand-written | what the CPU runs while waiting for a keystroke (`TTGETC`/`KBCKC` in `ALTINIT.SR`), gated by `tools/kb_wait.py --verify` |
 | `TYPING_3PLUS4.md` | hand-written | the CODE handlers run per typed character and on do-it, ending in the `7` on screen; `tools/typing_trace.py --verify` |
 | `BOOT.md` | hand-written | reset stub to keyboard loop: 51,813 instructions, 20 CODE dispatches, `LOADE` 1954 times; `tools/boot_trace.py --verify` |
+| `GLYPH_RENDER.md` | hand-written | how a typed `3` reaches the framebuffer: font glyph at `0o73123` copied to scratch, two `CONVERT` blits; `tools/glyph_trace.py --verify` |
 | `BINDINGS.md` | generated | symbol bindings recovered by aligning source instructions with image words; cross-file and known-column flags |
 | `review/REASSEMBLY_TEST.md` | hand-written | frozen-bindings reassembly test: 49/50 words exact, 0 mismatches, 1 unsupported |
 | `EXTERNAL_SITES.md` | generated | census of external-reference sites in the 22 display-editor files (289 sites, 103 names) |
