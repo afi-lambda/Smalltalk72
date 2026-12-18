@@ -1,0 +1,25 @@
+;// SMDISP.SYMS -- DRAFT, recovered from the running image
+;// NOT the original file: the original declared externals for the linker.
+;// Each line is an EQUATE recovered by source/image instruction alignment
+;// (tools/align_source.py, tools/reassemble.py) against bkupmem.js.
+;// Provenance is in the comment. Names without a recovered value are omitted,
+;// never defaulted; see docs/review/DISPOSITION.md.
+
+.ARET=	155	;// 4 file(s): CODE2.SR, DSPCH.SR, FPCLAS.SR, SMFCODE.SR; cross-file
+.C2=	130	;// 1 file(s): SSCAN.SR
+.C4=	132	;// 2 file(s): CODE2.SR, DSPCH.SR; cross-file
+.DHITE=	122	;// 1 file(s): ALTINIT.SR
+.ERET=	157	;// 3 file(s): CODE2.SR, FPCLAS.SR, SMFCODE.SR; cross-file
+.EVAL=	156	;// 1 file(s): SSCAN.SR
+.FECH=	160	;// 4 file(s): CODE2.SR, DSPCH.SR, FPCLAS.SR, SMFCODE.SR; cross-file
+.ISIT=	153	;// 1 file(s): SSCAN.SR
+.IVAL=	163	;// 1 file(s): SSCAN.SR
+.LINS=	175	;// 1 file(s): DSPCH.SR
+.PNT=	201	;// 3 file(s): ALTINIT.SR, SMFCODE.SR, SSCAN.SR; cross-file
+.PTB=	200	;// 1 file(s): DSPCH.SR
+.SINS=	173	;// 1 file(s): DSPCH.SR
+.SNST=	176	;// 1 file(s): DSPCH.SR
+.SSCAN=	177	;// 1 file(s): DSPCH.SR
+.SVLI=	152	;// 1 file(s): SSCAN.SR
+.VALUE=	101	;// 4 file(s): CODE2.SR, DSPCH.SR, FPCLAS.SR, SMFCODE.SR; cross-file
+.XYBITS=	74	;// 1 file(s): ALTINIT.SR

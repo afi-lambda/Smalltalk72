@@ -1,0 +1,22 @@
+{
+ "fit_file": "DSPCH.SR",
+ "entry": 7002,
+ "label": "DSPCHC",
+ "bindings": {
+  "VALUE": 65,
+  ".IVAL": 115,
+  ".FECH": 112,
+  ".ISIT": 107,
+  ".SSCAN": 127,
+  ".PTB": 128,
+  ".SINS": 123,
+  ".LINS": 125,
+  ".EVAL": 110,
+  "C4": 90,
+  "C2": 88,
+  ".SVLI": 106,
+  ".SNST": 126,
+  ".ARET": 109
+ },
+ "conflicts": []
+}
