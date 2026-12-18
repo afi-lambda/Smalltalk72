@@ -1,0 +1,12623 @@
+{
+ "by_group": {
+  "animation-1975": [
+   "aaltinit.sr",
+   "acomm.sr",
+   "adisp.sr",
+   "adot.sr",
+   "aeasel.sr",
+   "afirst.sr",
+   "aintr.sr",
+   "ajsr.sr",
+   "aldcur.sr",
+   "amisc.sr",
+   "aopen.sr",
+   "apage0.sr",
+   "apage1.sr",
+   "apak.sr",
+   "apakend.sr",
+   "apaste.sr",
+   "atraps.sr",
+   "autil.sr"
+  ],
+  "core-1972": [
+   "ALLOC.SR",
+   "ALTINIT.SR",
+   "BLAST.SR",
+   "CODE.SR",
+   "CODE2.SR",
+   "COMM.SR",
+   "CRANK.SR",
+   "CRUTCH.SR",
+   "EVAL.SR",
+   "FIRST.SR",
+   "FLOAT.SR",
+   "FPCLAS.SR",
+   "FUNCS.SR",
+   "GCHAR.SR",
+   "LAST.SR",
+   "luserSyms.sr",
+   "MEM.SR",
+   "PAGE0.SR",
+   "PAGE1.SR",
+   "READ.SR",
+   "SSCAN.SR",
+   "TURTL.SR",
+   "UPDATETIMER.SR"
+  ],
+  "display-editor": [
+   "BKSPC.SR",
+   "BLKMV.SR",
+   "CKPAR.SR",
+   "CKSTF.SR",
+   "CLEAR.SR",
+   "CLREM.SR",
+   "CLRWF.SR",
+   "DOMOD.SR",
+   "DSPCH.SR",
+   "FNDMS.SR",
+   "GTINS.SR",
+   "INSEC.SR",
+   "LNOUT.SR",
+   "MAZUR.SR",
+   "NEWLN.SR",
+   "OPEN.SR",
+   "PSTRG.SR",
+   "SCAN.SR",
+   "SCROL.SR",
+   "SETUP.SR",
+   "SETXY.SR",
+   "UPDAT.SR"
+  ],
+  "files-disk": [
+   "SMALLOC.SR",
+   "SMDSK.SR",
+   "SMFCODE.SR",
+   "SMFILES.SR",
+   "SMFSET.SR",
+   "SMLOOK.SR"
+  ]
+ },
+ "by_language": {
+  "bcpl": [
+   "CRANK.SR"
+  ],
+  "bcpl-manifest": [
+   "luserSyms.sr"
+  ],
+  "nova-asm": [
+   "aaltinit.sr",
+   "acomm.sr",
+   "adisp.sr",
+   "adot.sr",
+   "aeasel.sr",
+   "afirst.sr",
+   "aintr.sr",
+   "ajsr.sr",
+   "aldcur.sr",
+   "ALLOC.SR",
+   "ALTINIT.SR",
+   "amisc.sr",
+   "aopen.sr",
+   "apage0.sr",
+   "apage1.sr",
+   "apak.sr",
+   "apakend.sr",
+   "apaste.sr",
+   "atraps.sr",
+   "autil.sr",
+   "BKSPC.SR",
+   "BLAST.SR",
+   "BLKMV.SR",
+   "CKPAR.SR",
+   "CKSTF.SR",
+   "CLEAR.SR",
+   "CLREM.SR",
+   "CLRWF.SR",
+   "CODE.SR",
+   "CODE2.SR",
+   "COMM.SR",
+   "CRUTCH.SR",
+   "DOMOD.SR",
+   "DSPCH.SR",
+   "EVAL.SR",
+   "FIRST.SR",
+   "FLOAT.SR",
+   "FNDMS.SR",
+   "FPCLAS.SR",
+   "FUNCS.SR",
+   "GCHAR.SR",
+   "GTINS.SR",
+   "INSEC.SR",
+   "LAST.SR",
+   "LNOUT.SR",
+   "MAZUR.SR",
+   "MEM.SR",
+   "NEWLN.SR",
+   "OPEN.SR",
+   "PAGE0.SR",
+   "PAGE1.SR",
+   "PSTRG.SR",
+   "READ.SR",
+   "SCAN.SR",
+   "SCROL.SR",
+   "SETUP.SR",
+   "SETXY.SR",
+   "SMALLOC.SR",
+   "SMDSK.SR",
+   "SMFCODE.SR",
+   "SMFILES.SR",
+   "SMFSET.SR",
+   "SMLOOK.SR",
+   "SSCAN.SR",
+   "TURTL.SR",
+   "UPDAT.SR",
+   "UPDATETIMER.SR"
+  ]
+ },
+ "depended_on": {
+  "ALLOC.SR": 9,
+  "ALTINIT.SR": 8,
+  "BLAST.SR": 2,
+  "CODE.SR": 10,
+  "CODE2.SR": 8,
+  "COMM.SR": 1,
+  "CRUTCH.SR": 16,
+  "DISPLAY.SR": 9,
+  "EVAL.SR": 25,
+  "FILES.SR": 2,
+  "FLOAT.SR": 4,
+  "FONT.SR": 8,
+  "FPCLAS.SR": 2,
+  "FUNCS.SR": 28,
+  "GCHAR.SR": 2,
+  "LAST.SR": 2,
+  "MEM.SR": 39,
+  "PAGE0.SR": 32,
+  "PAGE1.SR": 2,
+  "READ.SR": 7,
+  "SPLINE.SR": 2,
+  "SSCAN.SR": 14,
+  "TURTL.SR": 2,
+  "UPDATETIMER.SR": 2
+ },
+ "externals": {
+  ".AMPC": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".APC": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".ARA0": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".ARCL": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".ARET": {
+   "kind": "BEXTZ",
+   "owner": "EVAL.SR"
+  },
+  ".ARGL": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".ARIN": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".ARME": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".ARMO": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".ARPC": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".ARRE": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".COMP": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".DHITE": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".DIV": {
+   "kind": "BEXTZ",
+   "owner": "ALTINIT.SR"
+  },
+  ".DLOAD": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".DWIDE": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".ERET": {
+   "kind": "BEXTZ",
+   "owner": "EVAL.SR"
+  },
+  ".ERR": {
+   "kind": "BEXTZ",
+   "owner": "CRUTCH.SR"
+  },
+  ".EVAL": {
+   "kind": "BEXTZ",
+   "owner": "EVAL.SR"
+  },
+  ".FALS": {
+   "kind": "BEXTZ",
+   "owner": "CODE.SR"
+  },
+  ".FECH": {
+   "kind": "BEXTZ",
+   "owner": "EVAL.SR"
+  },
+  ".FIND": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".FONT": {
+   "kind": "BEXTZ",
+   "owner": "FONT.SR"
+  },
+  ".GARG": {
+   "kind": "BEXTZ",
+   "owner": "SSCAN.SR"
+  },
+  ".GETT": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".GNB": {
+   "kind": "BEXTZ",
+   "owner": "SSCAN.SR"
+  },
+  ".GTB": {
+   "kind": "BEXTZ",
+   "owner": "SSCAN.SR"
+  },
+  ".INDX": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".INTN": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".ISIT": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".IVAL": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".LAL4": {
+   "kind": "BEXTZ",
+   "owner": "ALLOC.SR"
+  },
+  ".LALO": {
+   "kind": "BEXTZ",
+   "owner": "ALLOC.SR"
+  },
+  ".LARG": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".LINS": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".LMPC": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".LNST": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".LOAD": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".LOCS": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".LSI": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".MOVE": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".MUL": {
+   "kind": "BEXTZ",
+   "owner": "ALTINIT.SR"
+  },
+  ".NEXT": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".PEEK": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".PNB": {
+   "kind": "BEXTZ",
+   "owner": "SSCAN.SR"
+  },
+  ".PNT": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".PTB": {
+   "kind": "BEXTZ",
+   "owner": "SSCAN.SR"
+  },
+  ".PUT": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".QDO": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".QERR": {
+   "kind": "BEXTZ",
+   "owner": "CRUTCH.SR"
+  },
+  ".QLARO": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".QPER": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".QSIZE": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".QUEST": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  ".REFD": {
+   "kind": "BEXTZ",
+   "owner": "ALLOC.SR"
+  },
+  ".REFI": {
+   "kind": "BEXTZ",
+   "owner": "ALLOC.SR"
+  },
+  ".SA0": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SARG": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SCL": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SGET": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".SGL": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SINS": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SME": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SMF": {
+   "kind": "BEXTZ",
+   "owner": "SSCAN.SR"
+  },
+  ".SMO": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SNST": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SPC": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SPUT": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".SRE": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SRET": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".SSCAN": {
+   "kind": "BEXTZ",
+   "owner": "SSCAN.SR"
+  },
+  ".SSLF": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".STOR": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".STREF": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  ".SVAL": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".SVLI": {
+   "kind": "BEXTZ",
+   "owner": "FUNCS.SR"
+  },
+  ".TGET": {
+   "kind": "BEXTZ",
+   "owner": "CRUTCH.SR"
+  },
+  ".TPUT": {
+   "kind": "BEXTZ",
+   "owner": "CRUTCH.SR"
+  },
+  "AGAIN": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "ALERRS": {
+   "kind": "BEXT",
+   "owner": "FUNCS.SR"
+  },
+  "APLY1": {
+   "kind": "BEXT",
+   "owner": "CODE2.SR"
+  },
+  "APRET": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "ARCLS": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "ARGS": {
+   "kind": "BEXT",
+   "owner": "READ.SR"
+  },
+  "ARTBS": {
+   "kind": "BEXT",
+   "owner": "FUNCS.SR"
+  },
+  "ATCLS": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "ATOM1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "ATTN": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "AXPC": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "BHMEM": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "C2": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "C3": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "C4": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "C5": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "CACTS": {
+   "kind": "BEXT",
+   "owner": "FUNCS.SR"
+  },
+  "CLEAR": {
+   "kind": "BEXT",
+   "owner": "DISPLAY.SR"
+  },
+  "CODES": {
+   "kind": "BEXT",
+   "owner": "COMM.SR"
+  },
+  "CPTAB": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "CR2VM": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "DONE1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "DPLOT": {
+   "kind": "BEXT",
+   "owner": "TURTL.SR"
+  },
+  "DSPCH": {
+   "kind": "BEXT",
+   "owner": "DISPLAY.SR"
+  },
+  "DUMMY": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "EFINDS": {
+   "kind": "BEXT",
+   "owner": "EVAL.SR"
+  },
+  "EMPT1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "EMPTY": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "ENDLOAD": {
+   "kind": "BEXT",
+   "owner": "LAST.SR"
+  },
+  "EQ1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "ERLOC": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "ERR1S": {
+   "kind": "BEXT",
+   "owner": "CODE2.SR"
+  },
+  "EVTKS": {
+   "kind": "BEXT",
+   "owner": "EVAL.SR"
+  },
+  "FAD": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "FCM": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "FCODE": {
+   "kind": "BEXT",
+   "owner": "FILES.SR"
+  },
+  "FDV": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "FET1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "FILIN": {
+   "kind": "BEXT",
+   "owner": "CRUTCH.SR"
+  },
+  "FIRSTOFCODE": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "FIRSTOFCODE2": {
+   "kind": "BEXT",
+   "owner": "CODE2.SR"
+  },
+  "FIRSTOFFUNCS": {
+   "kind": "BEXT",
+   "owner": "FUNCS.SR"
+  },
+  "FIRSTOFREAD": {
+   "kind": "BEXT",
+   "owner": "READ.SR"
+  },
+  "FIRSTOFSSCAN": {
+   "kind": "BEXT",
+   "owner": "SSCAN.SR"
+  },
+  "FLD": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "FLDI": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "FML": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "FNG": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "FOR1": {
+   "kind": "BEXT",
+   "owner": "CODE2.SR"
+  },
+  "FORMK": {
+   "kind": "BEXT",
+   "owner": "CODE2.SR"
+  },
+  "FPCLAS": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "FPCOD": {
+   "kind": "BEXT",
+   "owner": "FPCLAS.SR"
+  },
+  "FSB": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "FSN": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "FST": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "FTR": {
+   "kind": "BEXT",
+   "owner": "FLOAT.SR"
+  },
+  "GADDR": {
+   "kind": "BEXT",
+   "owner": "FUNCS.SR"
+  },
+  "GCHAR": {
+   "kind": "BEXT",
+   "owner": "GCHAR.SR"
+  },
+  "GET1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "GLOBX": {
+   "kind": "BEXTZ",
+   "owner": "EVAL.SR"
+  },
+  "I50HZ": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "I60HZ": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "ISNEW": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "ISTRG": {
+   "kind": "BEXT",
+   "owner": "READ.SR"
+  },
+  "JUNTA": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "KBCK": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "KBINT": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "KYBD": {
+   "kind": "BEXT",
+   "owner": "CODE2.SR"
+  },
+  "LBMSK": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "LEECH": {
+   "kind": "BEXT",
+   "owner": "CODE2.SR"
+  },
+  "LSCLA": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "MASTER": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "MAT1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "MEM1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "MEMBITS": {
+   "kind": "BEXTZ",
+   "owner": "MEM.SR"
+  },
+  "MEMSIZE": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "MESSX": {
+   "kind": "BEXTZ",
+   "owner": "EVAL.SR"
+  },
+  "MKATOM": {
+   "kind": "BEXT",
+   "owner": "READ.SR"
+  },
+  "MKINS": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "MOD": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "MOUSE": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "MSMSK": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "MXATM": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "NCLAS": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "NERR": {
+   "kind": "BEXT",
+   "owner": "FUNCS.SR"
+  },
+  "NEWPG1": {
+   "kind": "BEXT",
+   "owner": "PAGE1.SR"
+  },
+  "NPAGES": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "NQERR": {
+   "kind": "BEXT",
+   "owner": "FUNCS.SR"
+  },
+  "NULL": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "NUM1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "ONEWAY": {
+   "kind": "BEXT",
+   "owner": "BLAST.SR"
+  },
+  "OVINIT": {
+   "kind": "BEXT",
+   "owner": "ALLOC.SR"
+  },
+  "PARITY": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "PBUFF": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "PEEKR": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "PINDEX": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "PLABEL": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "PRIN1": {
+   "kind": "BEXT",
+   "owner": "CRUTCH.SR"
+  },
+  "PRTON": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "PUT1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "QFET": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "QINDX": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "QUOT1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "RBMSK": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "RCMSK": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "RDSCAN": {
+   "kind": "BEXT",
+   "owner": "READ.SR"
+  },
+  "READ1": {
+   "kind": "BEXT",
+   "owner": "CRUTCH.SR"
+  },
+  "RPT1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "RPTMK": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "RSELF": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "SCGTS": {
+   "kind": "BEXT",
+   "owner": "SSCAN.SR"
+  },
+  "SCLAS": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "SCPTS": {
+   "kind": "BEXT",
+   "owner": "SSCAN.SR"
+  },
+  "SELF": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "SEQNC": {
+   "kind": "BEXT",
+   "owner": "READ.SR"
+  },
+  "SMALLTALK": {
+   "kind": "BEXT",
+   "owner": "CRUTCH.SR"
+  },
+  "SPLOT": {
+   "kind": "BEXT",
+   "owner": "SPLINE.SR"
+  },
+  "SQNX": {
+   "kind": "BEXT",
+   "owner": "READ.SR"
+  },
+  "SRLSI": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "SSCOD": {
+   "kind": "BEXT",
+   "owner": "SSCAN.SR"
+  },
+  "SSTB": {
+   "kind": "BEXT",
+   "owner": "READ.SR"
+  },
+  "STBCL": {
+   "kind": "BEXT",
+   "owner": "DISPLAY.SR"
+  },
+  "STBLT": {
+   "kind": "BEXT",
+   "owner": "DISPLAY.SR"
+  },
+  "STCALL": {
+   "kind": "BEXT",
+   "owner": "FUNCS.SR"
+  },
+  "STCLR": {
+   "kind": "BEXT",
+   "owner": "DISPLAY.SR"
+  },
+  "STCMP": {
+   "kind": "BEXT",
+   "owner": "DISPLAY.SR"
+  },
+  "STOP": {
+   "kind": "BEXT",
+   "owner": "CRUTCH.SR"
+  },
+  "STRVE": {
+   "kind": "BEXT",
+   "owner": "CODE2.SR"
+  },
+  "SVALO": {
+   "kind": "BEXT",
+   "owner": "READ.SR"
+  },
+  "TLMEM": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "TO1": {
+   "kind": "BEXT",
+   "owner": "CODE.SR"
+  },
+  "TOKEN": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "TRACE": {
+   "kind": "BEXT",
+   "owner": "CRUTCH.SR"
+  },
+  "TTG1": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "TURTL": {
+   "kind": "BEXT",
+   "owner": "TURTL.SR"
+  },
+  "TWOWAY": {
+   "kind": "BEXT",
+   "owner": "BLAST.SR"
+  },
+  "UPDATETIMER": {
+   "kind": "BEXT",
+   "owner": "UPDATETIMER.SR"
+  },
+  "USERL": {
+   "kind": "BEXT",
+   "owner": "CRUTCH.SR"
+  },
+  "USRX": {
+   "kind": "BEXT",
+   "owner": "CODE2.SR"
+  },
+  "VALUE": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "VFLUSH": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "VM2CR": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "XEQ": {
+   "kind": "BEXT",
+   "owner": "CODE2.SR"
+  },
+  "XPAND": {
+   "kind": "BEXT",
+   "owner": "ALTINIT.SR"
+  },
+  "XPK": {
+   "kind": "BEXT",
+   "owner": "MEM.SR"
+  },
+  "XYBITS": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "XYCB": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  },
+  "XYCB3": {
+   "kind": "BEXTZ",
+   "owner": "PAGE0.SR"
+  }
+ },
+ "files": [
+  {
+   "depends_on": {
+    "CODE2.SR": [
+     "USRX"
+    ],
+    "CRUTCH.SR": [
+     ".QERR"
+    ],
+    "DISPLAY.SR": [
+     "CLEAR"
+    ],
+    "EVAL.SR": [
+     ".EVAL"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".IVAL",
+     ".SRET",
+     ".SVLI"
+    ],
+    "GCHAR.SR": [
+     "GCHAR"
+    ],
+    "LAST.SR": [
+     "ENDLOAD"
+    ],
+    "MEM.SR": [
+     ".LARG",
+     ".MOVE",
+     ".PNT",
+     ".SSLF",
+     "MEMBITS",
+     "MEMSIZE"
+    ],
+    "PAGE0.SR": [
+     ".DHITE",
+     "ATTN",
+     "BHMEM",
+     "MSMSK",
+     "SELF",
+     "XYBITS",
+     "XYCB",
+     "XYCB3"
+    ],
+    "PAGE1.SR": [
+     "NEWPG1"
+    ],
+    "UPDATETIMER.SR": [
+     "UPDATETIMER"
+    ]
+   },
+   "equates": [
+    "NBUCKS",
+    "SIZQ"
+   ],
+   "era_comment": "FILE MAINTENANCE -- AALTINIT.SR / ANIMATION ALTINIT -- CREATED CIRCA 8/75",
+   "file": "aaltinit.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "ASMALL.PARMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".ADXY",
+    ".ANIMSW",
+    ".ARSIZ",
+    ".ATRAP",
+    ".CLR",
+    ".DCTL",
+    ".DIV",
+    ".DOMOUS",
+    ".DSPX",
+    ".GCH",
+    ".KBI",
+    ".LAST",
+    ".MEMBI",
+    ".MEMSI",
+    ".MUL",
+    ".NEWP1",
+    ".NOP",
+    ".PAUSE",
+    ".PCLOC",
+    ".QBASE",
+    ".TABLE",
+    ".USRX",
+    "ALDIS",
+    "ALDX",
+    "ALRET",
+    "ANIMADXY",
+    "BLOC",
+    "C8",
+    "CKI",
+    "CKMAX",
+    "CTABL",
+    "CTSESC",
+    "DCBPT",
+    "DODIV",
+    "DOMUL",
+    "DUMMY",
+    "DUMMYC",
+    "END64K",
+    "ENDLP",
+    "FLUSHC",
+    "GETC",
+    "HELP",
+    "HELP1",
+    "I60HZ",
+    "I60HZC",
+    "I60X",
+    "JUNTA",
+    "JUNTAC",
+    "KBCK",
+    "KBCKC",
+    "KBINT",
+    "KBINTC",
+    "MAXB",
+    "MERR",
+    "MIDCUR",
+    "MINHT",
+    "MLOC",
+    "MODP",
+    "MOUSE",
+    "MOUSEC",
+    "MRET",
+    "MXY",
+    "MYYY",
+    "ORIG",
+    "PARITY",
+    "PARITYC",
+    "PECUR",
+    "PEPT",
+    "PR",
+    "PRTON",
+    "PRTONC",
+    "PSAV0",
+    "PSAV1",
+    "PSAV2",
+    "PSAV3",
+    "PSAVC",
+    "PW",
+    "QBASE",
+    "QUEUE",
+    "RESOL",
+    "RKB",
+    "SAV0",
+    "SAV1",
+    "SAV2",
+    "SAV3",
+    "SAVCA",
+    "SETKBI",
+    "SLEEP",
+    "SLOOP",
+    "STAT60",
+    "STATS",
+    "TABLEC",
+    "TMASK",
+    "TTG1",
+    "TTGETC",
+    "VFLUSH",
+    "XORLP",
+    "XPAND",
+    "XPANDC"
+   ],
+   "language": "nova-asm",
+   "loc": 498,
+   "refs": {
+    ".DHITE": [
+     "PAGE0.SR"
+    ],
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LARG": [
+     "MEM.SR"
+    ],
+    ".MOVE": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    ".SRET": [
+     "FUNCS.SR"
+    ],
+    ".SSLF": [
+     "MEM.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "ATTN": [
+     "PAGE0.SR"
+    ],
+    "BHMEM": [
+     "PAGE0.SR"
+    ],
+    "CLEAR": [
+     "DISPLAY.SR"
+    ],
+    "ENDLOAD": [
+     "LAST.SR"
+    ],
+    "GCHAR": [
+     "GCHAR.SR"
+    ],
+    "MEMBITS": [
+     "MEM.SR"
+    ],
+    "MEMSIZE": [
+     "MEM.SR"
+    ],
+    "MSMSK": [
+     "PAGE0.SR"
+    ],
+    "NEWPG1": [
+     "PAGE1.SR"
+    ],
+    "SELF": [
+     "PAGE0.SR"
+    ],
+    "UPDATETIMER": [
+     "UPDATETIMER.SR"
+    ],
+    "USRX": [
+     "CODE2.SR"
+    ],
+    "XYBITS": [
+     "PAGE0.SR"
+    ],
+    "XYCB": [
+     "PAGE0.SR"
+    ],
+    "XYCB3": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "ADXY": 1,
+    "ANIMSW": 1,
+    "ARSIZ": 1,
+    "ATRAP": 1,
+    "BEXT": 1,
+    "CLR": 1,
+    "DCTL": 1,
+    "DIV": 1,
+    "DOMOUS": 1,
+    "DSPX": 1,
+    "END": 1,
+    "GCH": 1,
+    "GETNOLIST": 7,
+    "KBI": 1,
+    "LAST": 1,
+    "MEMBI": 1,
+    "MEMSI": 1,
+    "MUL": 1,
+    "NOP": 1,
+    "NREL": 1,
+    "PAUSE": 1,
+    "PCLOC": 1,
+    "QBASE": 1,
+    "RDX": 2,
+    "SREL": 1,
+    "TABLE": 1,
+    "TITL": 1,
+    "TXT": 1,
+    "USRX": 1,
+    "ZREL": 1
+   },
+   "title": "ALTO"
+  },
+  {
+   "depends_on": {
+    "ALTINIT.SR": [
+     "JUNTA",
+     "MOUSE",
+     "VFLUSH",
+     "XPAND"
+    ],
+    "BLAST.SR": [
+     "ONEWAY",
+     "TWOWAY"
+    ],
+    "CODE.SR": [
+     "AGAIN",
+     "APRET",
+     "ATOM1",
+     "DONE1",
+     "EMPT1",
+     "EQ1",
+     "FET1",
+     "GET1",
+     "ISNEW",
+     "MAT1",
+     "MEM1",
+     "NULL",
+     "NUM1",
+     "PEEKR",
+     "PUT1",
+     "QFET",
+     "QUOT1",
+     "RPT1",
+     "TO1"
+    ],
+    "CODE2.SR": [
+     "APLY1",
+     "FOR1",
+     "KYBD",
+     "LEECH",
+     "STRVE",
+     "XEQ"
+    ],
+    "CRUTCH.SR": [
+     ".QERR",
+     "FILIN",
+     "READ1",
+     "STOP",
+     "USERL"
+    ],
+    "DISPLAY.SR": [
+     "DSPCH",
+     "STBCL",
+     "STBLT",
+     "STCLR",
+     "STCMP"
+    ],
+    "FILES.SR": [
+     "FCODE"
+    ],
+    "FPCLAS.SR": [
+     "FPCOD"
+    ],
+    "FUNCS.SR": [
+     ".IVAL"
+    ],
+    "MEM.SR": [
+     ".APC",
+     "MEMBITS",
+     "MEMSIZE"
+    ],
+    "PAGE0.SR": [
+     "XYBITS"
+    ],
+    "READ.SR": [
+     "RDSCAN",
+     "SEQNC"
+    ],
+    "SPLINE.SR": [
+     "SPLOT"
+    ],
+    "SSCAN.SR": [
+     "SSCOD"
+    ],
+    "TURTL.SR": [
+     "TURTL"
+    ]
+   },
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --- ACOMM.SR / ANIMATION COMM SOURCE -- CREATED CIRCA 8/75",
+   "file": "acomm.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".LOCS",
+    "AXOFF",
+    "AXOFFA",
+    "AYOFF",
+    "AYOFFA",
+    "CMAX",
+    "CODE0",
+    "CODE0S",
+    "CODES",
+    "CODESC",
+    "FRAMEN",
+    "FRAMENA",
+    "LOCS",
+    "SET3",
+    "X1",
+    "X1C"
+   ],
+   "language": "nova-asm",
+   "loc": 145,
+   "refs": {
+    ".APC": [
+     "MEM.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    "AGAIN": [
+     "CODE.SR"
+    ],
+    "APLY1": [
+     "CODE2.SR"
+    ],
+    "APRET": [
+     "CODE.SR"
+    ],
+    "ATOM1": [
+     "CODE.SR"
+    ],
+    "DONE1": [
+     "CODE.SR"
+    ],
+    "DSPCH": [
+     "DISPLAY.SR"
+    ],
+    "EMPT1": [
+     "CODE.SR"
+    ],
+    "EQ1": [
+     "CODE.SR"
+    ],
+    "FCODE": [
+     "FILES.SR"
+    ],
+    "FET1": [
+     "CODE.SR"
+    ],
+    "FILIN": [
+     "CRUTCH.SR"
+    ],
+    "FOR1": [
+     "CODE2.SR"
+    ],
+    "FPCOD": [
+     "FPCLAS.SR"
+    ],
+    "GET1": [
+     "CODE.SR"
+    ],
+    "ISNEW": [
+     "CODE.SR"
+    ],
+    "JUNTA": [
+     "ALTINIT.SR"
+    ],
+    "KYBD": [
+     "CODE2.SR"
+    ],
+    "LEECH": [
+     "CODE2.SR"
+    ],
+    "MAT1": [
+     "CODE.SR"
+    ],
+    "MEM1": [
+     "CODE.SR"
+    ],
+    "MEMBITS": [
+     "MEM.SR"
+    ],
+    "MEMSIZE": [
+     "MEM.SR"
+    ],
+    "MOUSE": [
+     "ALTINIT.SR"
+    ],
+    "NULL": [
+     "CODE.SR"
+    ],
+    "NUM1": [
+     "CODE.SR"
+    ],
+    "ONEWAY": [
+     "BLAST.SR"
+    ],
+    "PEEKR": [
+     "CODE.SR"
+    ],
+    "PUT1": [
+     "CODE.SR"
+    ],
+    "QFET": [
+     "CODE.SR"
+    ],
+    "QUOT1": [
+     "CODE.SR"
+    ],
+    "RDSCAN": [
+     "READ.SR"
+    ],
+    "READ1": [
+     "CRUTCH.SR"
+    ],
+    "RPT1": [
+     "CODE.SR"
+    ],
+    "SEQNC": [
+     "READ.SR"
+    ],
+    "SPLOT": [
+     "SPLINE.SR"
+    ],
+    "SSCOD": [
+     "SSCAN.SR"
+    ],
+    "STBCL": [
+     "DISPLAY.SR"
+    ],
+    "STBLT": [
+     "DISPLAY.SR"
+    ],
+    "STCLR": [
+     "DISPLAY.SR"
+    ],
+    "STCMP": [
+     "DISPLAY.SR"
+    ],
+    "STOP": [
+     "CRUTCH.SR"
+    ],
+    "STRVE": [
+     "CODE2.SR"
+    ],
+    "TO1": [
+     "CODE.SR"
+    ],
+    "TURTL": [
+     "TURTL.SR"
+    ],
+    "TWOWAY": [
+     "BLAST.SR"
+    ],
+    "USERL": [
+     "CRUTCH.SR"
+    ],
+    "VFLUSH": [
+     "ALTINIT.SR"
+    ],
+    "XEQ": [
+     "CODE2.SR"
+    ],
+    "XPAND": [
+     "ALTINIT.SR"
+    ],
+    "XYBITS": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "BEXT": 1,
+    "END": 1,
+    "GETNOLIST": 5,
+    "LOCS": 1,
+    "NREL": 2,
+    "SREL": 1,
+    "TITL": 1,
+    "TXT": 1,
+    "ZREL": 1
+   },
+   "title": "ACOMM"
+  },
+  {
+   "depends_on": {
+    "ALLOC.SR": [
+     ".LALO"
+    ],
+    "EVAL.SR": [
+     ".ERET"
+    ],
+    "FLOAT.SR": [
+     "FLD",
+     "FTR"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".IVAL"
+    ],
+    "MEM.SR": [
+     ".LARG",
+     ".PNT",
+     "MEMBITS"
+    ],
+    "PAGE0.SR": [
+     "FPCLAS",
+     "NCLAS",
+     "RCMSK",
+     "XYCB"
+    ]
+   },
+   "equates": [
+    "HTVNIB",
+    "OPTAB",
+    "STKLEN",
+    "WTVWORD"
+   ],
+   "era_comment": "FILE MAINTENANCE ---  ADISP.SR / CONVERTED TO COMPATIBILITY WITH ALTO ASSEMBLER--LOADER BY / D. MERRY AND FRIENDS CIRCA 8/75",
+   "file": "adisp.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".420",
+    ".430",
+    ".ADDSTK",
+    ".ALOAD",
+    ".ANIMSW",
+    ".ASTOR",
+    ".CALL",
+    ".CS",
+    ".DBF1",
+    ".DBF2",
+    ".DEFAUL",
+    ".DIPL",
+    ".DOMOUS",
+    ".ERROR",
+    ".FIXEASELTABS",
+    ".FIXINTRTABS",
+    ".FIXLDCURTABS",
+    ".FIXPASTETABS",
+    ".FIXTRAPSTABS",
+    ".FIXUTILTABS",
+    ".FLD",
+    ".FRAMEN",
+    ".FTR",
+    ".HTVNIB",
+    ".INTN2",
+    ".LASTPIC",
+    ".MAXSTK",
+    ".MXNUM",
+    ".OPINIT",
+    ".OPTAB",
+    ".PAK",
+    ".PAKEND",
+    ".PAUSE",
+    ".PBF1",
+    ".PBF2",
+    ".PST",
+    ".SI1",
+    ".SIB",
+    ".SQUIRT",
+    ".STACK",
+    ".STKSTRT",
+    ".TEST",
+    ".TRAP",
+    ".TVDAT",
+    ".WTVWORD",
+    ".XCTR",
+    "ADDSTK",
+    "ADISPLAY",
+    "ADISPLAYC",
+    "ALLSET",
+    "ALOAD",
+    "ALOADC",
+    "AMAXSTK",
+    "ANIL",
+    "ARG1",
+    "ASTACK",
+    "ASTOR",
+    "ASTORC",
+    "AT",
+    "ATA",
+    "BAD",
+    "BOT",
+    "CADD1",
+    "CADD2",
+    "CALL",
+    "CC2",
+    "CCC3",
+    "CEN",
+    "CENTER",
+    "CLEARA",
+    "CLEARC",
+    "CLKMAJOR",
+    "CLKMINOR",
+    "CLRFROM",
+    "CLRLOOP",
+    "COUNT",
+    "CSPREAD",
+    "CTBADPIC",
+    "D256",
+    "D4161",
+    "D6",
+    "DADD1",
+    "DADD2",
+    "DEFAUL",
+    "DEFAULA",
+    "DINIT",
+    "DINITC",
+    "DIPL",
+    "DIPLC",
+    "DIRECT",
+    "DISW",
+    "DNTRIM",
+    "DX",
+    "ENTRY",
+    "ENUF",
+    "ERROR",
+    "EVAL",
+    "FINWIN",
+    "FROM",
+    "H",
+    "HASH",
+    "HASHBITS",
+    "HOLDIT",
+    "IDLE",
+    "INDIRECT",
+    "INDIRECTA",
+    "INIT",
+    "INITTAB",
+    "INITTABC",
+    "INRET",
+    "INT1",
+    "INT2",
+    "INT3",
+    "INTEG",
+    "INTEGA",
+    "INTN2",
+    "INTN2C",
+    "IS1",
+    "ISAV0",
+    "ISAV3",
+    "ISIT2",
+    "ISX",
+    "IVAL2",
+    "IVERR",
+    "IVRET",
+    "K170000",
+    "K20",
+    "K377",
+    "KN100",
+    "LEFT",
+    "LONG",
+    "LWIDE",
+    "MAXSTK",
+    "MX",
+    "MXA",
+    "MXABS",
+    "MXABSA",
+    "MXSTOP",
+    "MY",
+    "MYA",
+    "MYABS",
+    "MYABSA",
+    "MYSTOP",
+    "NCHEK",
+    "NEGATE",
+    "NEGATEA",
+    "NEWI",
+    "NEXTDISP",
+    "NODEC",
+    "NONUM",
+    "NOSTEP",
+    "NOTI",
+    "NOTQUITE",
+    "NOTRCBITS",
+    "NOTSI",
+    "OOPS",
+    "OPINIT",
+    "OPINITA",
+    "OPNAMES",
+    "OPSTART",
+    "OPTABA",
+    "OSTRT",
+    "OUTLN",
+    "OUTLNA",
+    "OVER",
+    "OVERA",
+    "OVVR",
+    "PASTE",
+    "PASTEA",
+    "PCT",
+    "PERMAJOR",
+    "PERMINOR",
+    "PICPTR",
+    "RDLOOP",
+    "RDONE",
+    "REINIT",
+    "RET",
+    "RETBAD",
+    "RETGOOD",
+    "RIGHT",
+    "RPETE",
+    "SEQA",
+    "SEQC",
+    "STACK",
+    "STAK",
+    "STAKK",
+    "STK0",
+    "STKSAV",
+    "SVSTACK",
+    "SWAPIN",
+    "TEST",
+    "TESTC",
+    "TIC",
+    "TLOOP",
+    "TO",
+    "TOP",
+    "TRAP",
+    "TRIMMED",
+    "TRY",
+    "TVWIDE",
+    "UPTRIM",
+    "VCHCK",
+    "VERT",
+    "VERTC",
+    "VFLAG",
+    "W",
+    "WAIT",
+    "WIND",
+    "WINDA",
+    "WINDFUN",
+    "WRET",
+    "XCTT",
+    "YCTT"
+   ],
+   "language": "nova-asm",
+   "loc": 1440,
+   "refs": {
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LALO": [
+     "ALLOC.SR"
+    ],
+    ".LARG": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    "FLD": [
+     "FLOAT.SR"
+    ],
+    "FPCLAS": [
+     "PAGE0.SR"
+    ],
+    "FTR": [
+     "FLOAT.SR"
+    ],
+    "MEMBITS": [
+     "MEM.SR"
+    ],
+    "NCLAS": [
+     "PAGE0.SR"
+    ],
+    "RCMSK": [
+     "PAGE0.SR"
+    ],
+    "XYCB": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "ADDSTK": 1,
+    "ALOAD": 1,
+    "ANIMSW": 1,
+    "ASTOR": 1,
+    "BLK": 18,
+    "CALL": 1,
+    "CS": 1,
+    "DEFAUL": 1,
+    "DIPL": 1,
+    "DOMOUS": 1,
+    "END": 1,
+    "ERROR": 1,
+    "FLD": 1,
+    "FRAMEN": 1,
+    "FTR": 1,
+    "GETNOLIST": 7,
+    "HTVNIB": 1,
+    "LASTPIC": 1,
+    "MAXSTK": 1,
+    "MXNUM": 1,
+    "NREL": 1,
+    "OPINIT": 1,
+    "OPTAB": 1,
+    "PAK": 1,
+    "PAKEND": 1,
+    "PAUSE": 1,
+    "PST": 1,
+    "RDX": 12,
+    "SIB": 1,
+    "SQUIRT": 1,
+    "SREL": 1,
+    "STACK": 1,
+    "STKSTRT": 1,
+    "TEST": 1,
+    "TITL": 1,
+    "TRAP": 1,
+    "TVDAT": 1,
+    "WTVWORD": 1,
+    "XCTR": 1,
+    "ZREL": 1
+   },
+   "title": "ADISP"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --  ADOT.SR / CONVERTED TO COMPATIBILITY WITH ALTO ASSEMBLER--LOADER BY / D. MERRY AND FRIENDS CIRCA 8/75 / THIS STUFF SEEMS TO BE INTENTIONALLY BRACKETED BY PAK AND / PAKEND --- I HAVEN'T FOUND ANY DIRECT ATTACKS ON ANY OF / THE LABELS -- BUT WE'LL DO IT ANYHOW",
+   "file": "adot.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    "BALL",
+    "BALLC",
+    "BOX",
+    "BOXC",
+    "DIT",
+    "DITC",
+    "DROP",
+    "DROPC"
+   ],
+   "language": "nova-asm",
+   "loc": 125,
+   "refs": {},
+   "sections": {
+    "END": 1,
+    "GETNOLIST": 7,
+    "NREL": 1,
+    "RDX": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "ADOT"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".ERET"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".IVAL",
+     ".SVLI"
+    ],
+    "MEM.SR": [
+     ".PNT",
+     "MEMBITS"
+    ],
+    "PAGE0.SR": [
+     "C2",
+     "C3",
+     "C4"
+    ]
+   },
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --  AEASEL.SR / CONVERTED TO COMPATIBILITY WITH ALTO ASSEMBLER--LOADER BY / D. MERRY AND FRIENDS CIRCA 8/75 / BEWARE OF SYMBL AND STAB -- DID SOME STUFF THAT MAY NOT WORK",
+   "file": "aeasel.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".B1",
+    ".B2",
+    ".BDCLEAR",
+    ".BINIT",
+    ".BXMAX",
+    ".BXMIN",
+    ".BYMAX",
+    ".BYMIN",
+    ".DONE",
+    ".OLDPIC",
+    ".PICMASK",
+    ".PRE1",
+    ".PRE2",
+    ".PTAB",
+    ".STAB",
+    "AB1",
+    "AB2",
+    "AMEMBITS",
+    "AMMAX",
+    "AOLDPIC",
+    "APRE1",
+    "APRE2",
+    "B1",
+    "B2",
+    "BACK",
+    "BD",
+    "BDLOAD",
+    "BDLOADC",
+    "BOX",
+    "BXX",
+    "CONT",
+    "CONTS",
+    "DIRTY",
+    "DONE",
+    "DONEC",
+    "EASEL",
+    "EASELC",
+    "EE",
+    "ELOAD",
+    "EPICNO",
+    "FIXEASELTABS",
+    "FIXEASELTABSC",
+    "FIXRET",
+    "FROM",
+    "HIGH",
+    "K20",
+    "LBRET",
+    "LDNO",
+    "LOOP",
+    "M128",
+    "M4",
+    "MOVE",
+    "NEWPICADR",
+    "NOWORK",
+    "NULBD",
+    "OLDPIC",
+    "PDELETE",
+    "PDELETEC",
+    "PIC",
+    "PICMASK",
+    "PICPTR",
+    "PRE1",
+    "PRE2",
+    "PTMEMBITS",
+    "PTMMAX",
+    "PTRUPDAT",
+    "SHORT",
+    "SLIDE0",
+    "SLIDE0C",
+    "SLOOP",
+    "SLRET",
+    "SQUIRT",
+    "SQUIRTC",
+    "STAB",
+    "STABC",
+    "SYMBL",
+    "SYMBLC",
+    "TEMP",
+    "TEMP0",
+    "WID",
+    "WIDCT",
+    "YLOOP"
+   ],
+   "language": "nova-asm",
+   "loc": 475,
+   "refs": {
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "C2": [
+     "PAGE0.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ],
+    "C4": [
+     "PAGE0.SR"
+    ],
+    "MEMBITS": [
+     "MEM.SR"
+    ]
+   },
+   "sections": {
+    "BDCLEAR": 1,
+    "BINIT": 1,
+    "BLK": 1,
+    "BOARD": 1,
+    "BXMAX": 1,
+    "BXMIN": 1,
+    "BYMAX": 1,
+    "BYMIN": 1,
+    "DONE": 1,
+    "END": 1,
+    "GETNOLIST": 7,
+    "NREL": 1,
+    "OLDPIC": 1,
+    "PICMASK": 1,
+    "PTAB": 1,
+    "RDX": 1,
+    "SREL": 1,
+    "STAB": 1,
+    "TITL": 1
+   },
+   "title": "AEASEL"
+  },
+  {
+   "depends_on": {
+    "FONT.SR": [
+     ".FONT"
+    ],
+    "MEM.SR": [
+     ".DLOAD",
+     ".LOAD",
+     ".SA0",
+     ".SCL",
+     ".SGL",
+     ".SME",
+     ".SMO",
+     ".SPC",
+     ".SRE",
+     ".STOR",
+     "MEMBITS"
+    ],
+    "PAGE0.SR": [
+     ".ARA0",
+     ".ARCL",
+     ".ARGL",
+     ".ARIN",
+     ".ARME",
+     ".ARMO",
+     ".ARPC",
+     ".ARRE",
+     ".COMP",
+     ".DWIDE",
+     ".LOCS",
+     "ATTN",
+     "BHMEM",
+     "ERLOC",
+     "MSMSK",
+     "SELF",
+     "TLMEM",
+     "VALUE",
+     "XYBITS",
+     "XYCB",
+     "XYCB3"
+    ]
+   },
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --- AFIRST.SR / MERGED SINCE NEEDED PAGE0 TO START AT .LOC 40 AND / SMALLTALK WANTS TO START AT .LOC 50",
+   "file": "afirst.sr",
+   "group": "animation-1975",
+   "includes": [],
+   "labels": [
+    ".CRANK",
+    "BRET",
+    "MAIN",
+    "MAINC"
+   ],
+   "language": "nova-asm",
+   "loc": 97,
+   "refs": {
+    ".ARA0": [
+     "PAGE0.SR"
+    ],
+    ".ARCL": [
+     "PAGE0.SR"
+    ],
+    ".ARGL": [
+     "PAGE0.SR"
+    ],
+    ".ARIN": [
+     "PAGE0.SR"
+    ],
+    ".ARME": [
+     "PAGE0.SR"
+    ],
+    ".ARMO": [
+     "PAGE0.SR"
+    ],
+    ".ARPC": [
+     "PAGE0.SR"
+    ],
+    ".ARRE": [
+     "PAGE0.SR"
+    ],
+    ".COMP": [
+     "PAGE0.SR"
+    ],
+    ".DLOAD": [
+     "MEM.SR"
+    ],
+    ".DWIDE": [
+     "PAGE0.SR"
+    ],
+    ".FONT": [
+     "FONT.SR"
+    ],
+    ".LOAD": [
+     "MEM.SR"
+    ],
+    ".LOCS": [
+     "PAGE0.SR"
+    ],
+    ".SA0": [
+     "MEM.SR"
+    ],
+    ".SCL": [
+     "MEM.SR"
+    ],
+    ".SGL": [
+     "MEM.SR"
+    ],
+    ".SME": [
+     "MEM.SR"
+    ],
+    ".SMO": [
+     "MEM.SR"
+    ],
+    ".SPC": [
+     "MEM.SR"
+    ],
+    ".SRE": [
+     "MEM.SR"
+    ],
+    ".STOR": [
+     "MEM.SR"
+    ],
+    "ATTN": [
+     "PAGE0.SR"
+    ],
+    "BHMEM": [
+     "PAGE0.SR"
+    ],
+    "ERLOC": [
+     "PAGE0.SR"
+    ],
+    "MEMBITS": [
+     "MEM.SR"
+    ],
+    "MSMSK": [
+     "PAGE0.SR"
+    ],
+    "SELF": [
+     "PAGE0.SR"
+    ],
+    "TLMEM": [
+     "PAGE0.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ],
+    "XYBITS": [
+     "PAGE0.SR"
+    ],
+    "XYCB": [
+     "PAGE0.SR"
+    ],
+    "XYCB3": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "ARCL": 1,
+    "ARGL": 1,
+    "ARIN": 1,
+    "ARME": 1,
+    "ARMO": 1,
+    "ARPC": 1,
+    "ARRE": 1,
+    "BEXT": 1,
+    "BEXTZ": 9,
+    "COMP": 1,
+    "CRANK": 1,
+    "DLOAD": 1,
+    "DWIDE": 1,
+    "END": 1,
+    "FONT": 1,
+    "LOAD": 1,
+    "LOCS": 1,
+    "NREL": 1,
+    "SCL": 1,
+    "SGL": 1,
+    "SME": 1,
+    "SMO": 1,
+    "SPC": 1,
+    "SREL": 1,
+    "STOR": 1,
+    "TITL": 1
+   },
+   "title": "AFIRST"
+  },
+  {
+   "depends_on": {
+    "MEM.SR": [
+     ".PNT"
+    ]
+   },
+   "equates": [
+    "HIGHER",
+    "NP",
+    "PAG1",
+    "PCTRAP",
+    "PP",
+    "SAV0",
+    "SAV1",
+    "SAV2",
+    "SAV3",
+    "SAVACT",
+    "SAVC",
+    "SAVPC",
+    "SAVTP",
+    "START"
+   ],
+   "era_comment": "FILE MAINTENANCE ---- AINTR.SR",
+   "file": "aintr.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".DOMOUS",
+    ".PAG1",
+    ".PCLOC",
+    ".PCTRAP",
+    ".RUNNG",
+    ".SHINT",
+    ".SHRES",
+    ".TEST",
+    ".TICMASK",
+    ".WW",
+    "ANULL",
+    "FIXINTRTABS",
+    "FIXINTRTABSC",
+    "FXRET",
+    "INTRC",
+    "OFF",
+    "OFFC",
+    "ON",
+    "ONC",
+    "ONRET",
+    "P0",
+    "P0NULL",
+    "P0P1",
+    "P0P2",
+    "P0SWITCH",
+    "P1",
+    "P1C",
+    "P1NULL",
+    "P1P0",
+    "P1P2",
+    "P1SWITCH",
+    "P2",
+    "P2P0",
+    "P2P1",
+    "P2SWITCH",
+    "P2TEST",
+    "PAUSE",
+    "PAUSEC",
+    "RESUM",
+    "RESUMC",
+    "SHINT",
+    "SHRES",
+    "SWITCH",
+    "TEMP0"
+   ],
+   "language": "nova-asm",
+   "loc": 304,
+   "refs": {
+    ".PNT": [
+     "MEM.SR"
+    ]
+   },
+   "sections": {
+    "BLK": 3,
+    "DOMOUS": 1,
+    "END": 1,
+    "GETNOLIST": 7,
+    "NREL": 1,
+    "PCLOC": 1,
+    "PCTRAP": 1,
+    "RDX": 2,
+    "RUNNG": 1,
+    "SHINT": 1,
+    "SHRES": 1,
+    "SREL": 1,
+    "TEST": 1,
+    "TICMASK": 1,
+    "TITL": 1,
+    "WW": 1,
+    "ZREL": 1
+   },
+   "title": "AINTER"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".ERET"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".IVAL",
+     ".SVLI"
+    ],
+    "MEM.SR": [
+     ".LARG"
+    ]
+   },
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --- AJSR.SR / CONVERTED TO COMPATIBILITY WITH ALTO ASSEMBLER--LOADER BY / D. MERRY AND FRIENDS CIRCA 8/75",
+   "file": "ajsr.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    "D2",
+    "HOLD0",
+    "HOLD1",
+    "HOLD2",
+    "JSR0",
+    "JSR0C",
+    "JSR1",
+    "JSR1C",
+    "JSR2",
+    "JSR2C",
+    "JSR3",
+    "JSR3C",
+    "POINT",
+    "POINTC",
+    "UNPOINT",
+    "UNPOINTC"
+   ],
+   "language": "nova-asm",
+   "loc": 83,
+   "refs": {
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LARG": [
+     "MEM.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ]
+   },
+   "sections": {
+    "END": 1,
+    "GETNOLIST": 7,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "AJSR"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".ERET"
+    ],
+    "FUNCS.SR": [
+     ".IVAL"
+    ],
+    "MEM.SR": [
+     ".PNT"
+    ],
+    "PAGE0.SR": [
+     "C3"
+    ]
+   },
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --- ALDCUR.SR / CONVERTED TO COMPATIBILITY WITH THE ALTO ASSEMBLER--LOADER / BY D. MERRY AND FRIENDS CIRCA 8/75",
+   "file": "aldcur.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".CS",
+    ".CXMIN",
+    ".CYMAX",
+    ".PTAB",
+    "ABLACK",
+    "AGREY1",
+    "AGREY2",
+    "AGREY3",
+    "AGREY4",
+    "AGREY5",
+    "AGREY6",
+    "AGREY7",
+    "AGREY8",
+    "ATRANS1",
+    "ATRANS2",
+    "AWHITE",
+    "BLACK",
+    "BLDRTN",
+    "BRUSH",
+    "BRUSHC",
+    "FIXLDCURTABS",
+    "FIXLDCURTABSC",
+    "GREY",
+    "KN200",
+    "LCRET",
+    "LDCUR",
+    "LDCURC",
+    "MAXCODE",
+    "N4",
+    "NOBLK",
+    "NULBLK",
+    "PICMASK",
+    "PSTE",
+    "TEMP0",
+    "TRANSPAR",
+    "WHITE",
+    "WILD"
+   ],
+   "language": "nova-asm",
+   "loc": 230,
+   "refs": {
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "CS": 1,
+    "CXMIN": 1,
+    "CYMAX": 1,
+    "END": 1,
+    "GETNOLIST": 7,
+    "NREL": 1,
+    "PTAB": 1,
+    "RDX": 2,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "ALDCUR"
+  },
+  {
+   "depends_on": {
+    "CRUTCH.SR": [
+     ".QERR"
+    ],
+    "FUNCS.SR": [
+     ".IVAL"
+    ],
+    "PAGE0.SR": [
+     "BHMEM",
+     "C2",
+     "C4",
+     "FPCLAS",
+     "TLMEM"
+    ]
+   },
+   "equates": [
+    "OVSIZ"
+   ],
+   "era_comment": null,
+   "file": "ALLOC.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "MICRO.PARMS"
+   ],
+   "labels": [
+    ".APOP",
+    ".APUSH",
+    ".BASE",
+    ".LAL8",
+    ".LALO",
+    ".OVS",
+    ".RERE",
+    ".STAK",
+    ".alloc",
+    ".calloc",
+    "CLASS",
+    "DECIT",
+    "DIFF",
+    "FFLOT",
+    "FLD0",
+    "FLI1",
+    "FLI3",
+    "FLINS",
+    "FNUM",
+    "FOLLK",
+    "FPCLS",
+    "FRE1",
+    "FREE",
+    "FREEIT",
+    "FREEP",
+    "FRLP",
+    "FS2",
+    "FSTRI",
+    "FSUBF",
+    "FUNT",
+    "FVECT",
+    "GM2",
+    "GOTBK",
+    "HASH",
+    "HITDEC",
+    "HOFST",
+    "IFLD",
+    "INCIT",
+    "IPT1",
+    "ISIZE",
+    "JALER",
+    "L4PTR",
+    "L4RET",
+    "L4SIZ",
+    "LAL2",
+    "LAL8",
+    "LALO",
+    "LALP",
+    "LALRT",
+    "LALX",
+    "LFRE",
+    "LINK",
+    "MAKX",
+    "MISS",
+    "MKI1",
+    "MKINC",
+    "MKINCC",
+    "MKRT",
+    "MSK",
+    "NILP",
+    "NLI2",
+    "NLP1",
+    "NXT",
+    "OBASE",
+    "OVADR",
+    "OVBASE",
+    "OVCNT",
+    "OVIC",
+    "OVILP",
+    "OVINIT",
+    "OVREF",
+    "OVRET",
+    "PNTR",
+    "POP",
+    "POPS",
+    "PREV",
+    "PUSH",
+    "PUSHS",
+    "RCMSK",
+    "RDEC",
+    "REC",
+    "REF",
+    "REF2",
+    "REF3",
+    "REF5",
+    "REFCC",
+    "REFCT",
+    "REFX",
+    "RERE",
+    "RFD3",
+    "RFDX",
+    "RINC",
+    "SIZE",
+    "SKRET",
+    "STACK",
+    "STACKS",
+    "STEP",
+    "STKLP",
+    "STKPT",
+    "STKRT",
+    "THIS",
+    "TOOBG",
+    "TOPS",
+    "TRAPPC",
+    "TRAPX",
+    "TSIZ",
+    "WAS6",
+    "WASI",
+    "WASTE"
+   ],
+   "language": "nova-asm",
+   "loc": 548,
+   "refs": {
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    "BHMEM": [
+     "PAGE0.SR"
+    ],
+    "C2": [
+     "PAGE0.SR"
+    ],
+    "C4": [
+     "PAGE0.SR"
+    ],
+    "FPCLAS": [
+     "PAGE0.SR"
+    ],
+    "TLMEM": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "ALLOC": 1,
+    "APOP": 1,
+    "APUSH": 1,
+    "BASE": 1,
+    "CALLOC": 1,
+    "END": 1,
+    "GETNOLIST": 3,
+    "LALO": 1,
+    "NREL": 1,
+    "OVS": 1,
+    "RERE": 1,
+    "SREL": 1,
+    "STAK": 1,
+    "TITL": 1,
+    "TXT": 1,
+    "ZREL": 1
+   },
+   "title": "ALLOC"
+  },
+  {
+   "depends_on": {
+    "CODE2.SR": [
+     "USRX"
+    ],
+    "CRUTCH.SR": [
+     ".QERR"
+    ],
+    "DISPLAY.SR": [
+     "CLEAR"
+    ],
+    "EVAL.SR": [
+     ".EVAL"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".IVAL",
+     ".SRET",
+     ".SVLI"
+    ],
+    "GCHAR.SR": [
+     "GCHAR"
+    ],
+    "LAST.SR": [
+     "ENDLOAD"
+    ],
+    "MEM.SR": [
+     ".LARG",
+     ".MOVE",
+     ".PNT",
+     ".SSLF",
+     "MEMBITS",
+     "MEMSIZE"
+    ],
+    "PAGE0.SR": [
+     ".DHITE",
+     "ATTN",
+     "BHMEM",
+     "MSMSK",
+     "SELF",
+     "XYBITS",
+     "XYCB",
+     "XYCB3"
+    ],
+    "PAGE1.SR": [
+     "NEWPG1"
+    ],
+    "UPDATETIMER.SR": [
+     "UPDATETIMER"
+    ]
+   },
+   "equates": [
+    "NBUCKS",
+    "SIZQ"
+   ],
+   "era_comment": null,
+   "file": "ALTINIT.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMALL.PARMS",
+    "PAGE1.PARMS"
+   ],
+   "labels": [
+    ".ADXY",
+    ".ARSIZ",
+    ".CLR",
+    ".DCTL",
+    ".DIV",
+    ".DSPX",
+    ".GCH",
+    ".KBI",
+    ".LAST",
+    ".MEMBI",
+    ".MEMSI",
+    ".MUL",
+    ".NEWP1",
+    ".NOP",
+    ".PCLOC",
+    ".QBASE",
+    ".TABLE",
+    ".TRAP",
+    ".USRX",
+    "ALDIS",
+    "ALDX",
+    "ALRET",
+    "BLOC",
+    "BOUND",
+    "C8",
+    "CKI",
+    "CKMAX",
+    "CTABL",
+    "CTSESC",
+    "DCBPT",
+    "DODIV",
+    "DOMUL",
+    "DUMMY",
+    "DUMMYC",
+    "END64K",
+    "ENDLP",
+    "FLUSHC",
+    "GETC",
+    "HELP",
+    "HELP1",
+    "I60HZ",
+    "I60HZC",
+    "I60X",
+    "JUNTA",
+    "JUNTAC",
+    "KBCK",
+    "KBCKC",
+    "KBINT",
+    "KBINTC",
+    "MAXB",
+    "MERR",
+    "MIDCUR",
+    "MINHT",
+    "MLOC",
+    "MODP",
+    "MOUSE",
+    "MOUSEC",
+    "MRET",
+    "MXY",
+    "ORIG",
+    "PARITY",
+    "PARITYC",
+    "PECUR",
+    "PEPT",
+    "PR",
+    "PRTON",
+    "PRTONC",
+    "PSAV0",
+    "PSAV1",
+    "PSAV2",
+    "PSAV3",
+    "PSAVC",
+    "PW",
+    "QBASE",
+    "QUEUE",
+    "RESOL",
+    "RKB",
+    "SAV0",
+    "SAV1",
+    "SAV2",
+    "SAV3",
+    "SAVCA",
+    "SETKBI",
+    "SLOOP",
+    "STAT60",
+    "STATS",
+    "STCUR",
+    "TABLEC",
+    "TMASK",
+    "TTG1",
+    "TTGETC",
+    "VFLUSH",
+    "XORLP",
+    "XPAND",
+    "XPANDC",
+    "XTAB"
+   ],
+   "language": "nova-asm",
+   "loc": 399,
+   "refs": {
+    ".DHITE": [
+     "PAGE0.SR"
+    ],
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LARG": [
+     "MEM.SR"
+    ],
+    ".MOVE": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    ".SRET": [
+     "FUNCS.SR"
+    ],
+    ".SSLF": [
+     "MEM.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "ATTN": [
+     "PAGE0.SR"
+    ],
+    "BHMEM": [
+     "PAGE0.SR"
+    ],
+    "CLEAR": [
+     "DISPLAY.SR"
+    ],
+    "ENDLOAD": [
+     "LAST.SR"
+    ],
+    "GCHAR": [
+     "GCHAR.SR"
+    ],
+    "MEMBITS": [
+     "MEM.SR"
+    ],
+    "MEMSIZE": [
+     "MEM.SR"
+    ],
+    "MSMSK": [
+     "PAGE0.SR"
+    ],
+    "NEWPG1": [
+     "PAGE1.SR"
+    ],
+    "SELF": [
+     "PAGE0.SR"
+    ],
+    "UPDATETIMER": [
+     "UPDATETIMER.SR"
+    ],
+    "USRX": [
+     "CODE2.SR"
+    ],
+    "XYBITS": [
+     "PAGE0.SR"
+    ],
+    "XYCB": [
+     "PAGE0.SR"
+    ],
+    "XYCB3": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "ADXY": 1,
+    "ARSIZ": 1,
+    "BEXT": 1,
+    "CLR": 1,
+    "DCTL": 1,
+    "DIV": 1,
+    "DSPX": 1,
+    "END": 1,
+    "GCH": 1,
+    "GETNOLIST": 4,
+    "KBI": 1,
+    "LAST": 1,
+    "MEMBI": 1,
+    "MEMSI": 1,
+    "MUL": 1,
+    "NOP": 1,
+    "NREL": 1,
+    "PCLOC": 1,
+    "QBASE": 1,
+    "RDX": 4,
+    "SREL": 1,
+    "TABLE": 1,
+    "TITL": 1,
+    "TRAP": 1,
+    "TXT": 1,
+    "USRX": 1,
+    "ZREL": 1
+   },
+   "title": "ALTO"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "amisc.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".ANIMSW",
+    ".BDHDR",
+    ".CUR",
+    ".CY",
+    ".MOUS",
+    ".TABLET",
+    "ABDHDR",
+    "ANIMSW",
+    "BDHDR",
+    "BINIT",
+    "BINITC",
+    "BOUND",
+    "D10",
+    "DANWAY",
+    "DCTR",
+    "DMAX",
+    "DOMOUS",
+    "DOMOUSC",
+    "JOIN",
+    "K1777",
+    "KK400",
+    "MIN",
+    "MOUZ",
+    "NXT",
+    "OFFSETINVER",
+    "RANGE",
+    "REBOUND",
+    "REL3",
+    "UPDATE",
+    "WRAP",
+    "XDAN",
+    "XVAL",
+    "XVALS",
+    "YDAN",
+    "YVAL",
+    "YVALS"
+   ],
+   "language": "nova-asm",
+   "loc": 168,
+   "refs": {},
+   "sections": {
+    "ANIMSW": 1,
+    "BDHDR": 1,
+    "BLK": 2,
+    "CUR": 1,
+    "CY": 1,
+    "END": 1,
+    "GETNOLIST": 7,
+    "MOUS": 1,
+    "NREL": 1,
+    "RDX": 1,
+    "SREL": 1,
+    "TABLET": 1,
+    "TITL": 1
+   },
+   "title": "AMISC"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".FECH"
+    ],
+    "FONT.SR": [
+     ".FONT"
+    ],
+    "FUNCS.SR": [
+     ".IVAL"
+    ],
+    "PAGE0.SR": [
+     "XYBITS"
+    ]
+   },
+   "equates": [],
+   "era_comment": "DIFFERENT FROM OPEN.SR ONLY IN THE 'GET' OF ASMALL.PARMS / WHICH HAS A DHITE DIFFERENT FROM THE 'REGULAR' SMALLTALK",
+   "file": "aopen.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "ASMALL.PARMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CNTB",
+    ".DWDTH",
+    ".OPSW",
+    ".SVFNT",
+    "AC0",
+    "AC1",
+    "AC2",
+    "DSPHT",
+    "DSPVL",
+    "DSPWD",
+    "DSPX",
+    "DSPY",
+    "DWDTH",
+    "EXT",
+    "FECHW",
+    "GETHT",
+    "GETHTC",
+    "GETWD",
+    "GETWDC",
+    "GTMES",
+    "GTMESC",
+    "MESLP",
+    "MSCNT",
+    "MSTBL",
+    "OFIFN",
+    "OPEN",
+    "OPENC",
+    "OPRTN",
+    "RETRN",
+    "RSACS",
+    "RSACSC",
+    "RSALL",
+    "RSALLC",
+    "SVACS",
+    "SVACSC",
+    "SVALL",
+    "SVALLC",
+    "SVFNT",
+    "WDSXN",
+    "WDTMP"
+   ],
+   "language": "nova-asm",
+   "loc": 168,
+   "refs": {
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".FONT": [
+     "FONT.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    "XYBITS": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "CNTB": 1,
+    "DWDTH": 1,
+    "END": 1,
+    "GETNOLIST": 4,
+    "NREL": 1,
+    "OPSW": 1,
+    "SREL": 1,
+    "SVFNT": 1,
+    "TITL": 1
+   },
+   "title": "OPEN"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --- APAGE0.SR",
+   "file": "apage0.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.SYMS",
+    "ASMALL.PARMS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".ARA0",
+    ".ARCL",
+    ".ARGL",
+    ".ARIN",
+    ".ARME",
+    ".ARMO",
+    ".ARPC",
+    ".ARRE",
+    ".BHIGH",
+    ".BOARD",
+    ".BWIDE",
+    ".CBIG",
+    ".CHIGH",
+    ".COMP",
+    ".CWIDE",
+    ".DHITE",
+    ".DWIDE",
+    ".FONT",
+    ".QDO",
+    ".QLARO",
+    ".QPER",
+    ".QSIZE",
+    ".QUEST",
+    "ABLKBTS",
+    "ABLKH",
+    "ABLKH2",
+    "ABLKW",
+    "ABLKW2",
+    "ACURSOR",
+    "AFREE",
+    "AMODE",
+    "ARCLS",
+    "ATCLS",
+    "ATTN",
+    "AXYCB",
+    "AXYCB2",
+    "BFPTR",
+    "BHMEM",
+    "BMIN",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "D3",
+    "D36",
+    "D4",
+    "EMPTY",
+    "ERLOC",
+    "FPCLAS",
+    "LBMSK",
+    "LSCLA",
+    "MASTER",
+    "MMAX",
+    "MMIN",
+    "MSMSK",
+    "MXATM",
+    "NCLAS",
+    "RBMSK",
+    "RCMSK",
+    "SCLAS",
+    "SELF",
+    "STRUCT",
+    "TLMEM",
+    "TOKEN",
+    "TVDAT",
+    "VALUE",
+    "WXMAX",
+    "WXMIN",
+    "WYMAX",
+    "WYMIN",
+    "XCTR",
+    "XYBITS",
+    "XYCB",
+    "XYCB3",
+    "YCTR"
+   ],
+   "language": "nova-asm",
+   "loc": 222,
+   "refs": {},
+   "sections": {
+    "ARCL": 1,
+    "ARGL": 1,
+    "ARIN": 1,
+    "ARME": 1,
+    "ARMO": 1,
+    "ARPC": 1,
+    "ARRE": 1,
+    "BHIGH": 1,
+    "BOARD": 1,
+    "BWIDE": 1,
+    "CBIG": 1,
+    "CHIGH": 1,
+    "COMP": 1,
+    "CWIDE": 1,
+    "DHITE": 1,
+    "DWIDE": 1,
+    "END": 1,
+    "FONT": 1,
+    "GETNOLIST": 4,
+    "QDO": 1,
+    "QLARO": 1,
+    "QPER": 1,
+    "QSIZE": 1,
+    "QUEST": 1,
+    "RDX": 2,
+    "TITL": 1,
+    "ZREL": 1
+   },
+   "title": "APAGE0"
+  },
+  {
+   "depends_on": {
+    "ALTINIT.SR": [
+     "DUMMY",
+     "I60HZ",
+     "PARITY",
+     "TTG1"
+    ],
+    "CODE.SR": [
+     ".FALS",
+     "AGAIN",
+     "APRET",
+     "ATOM1",
+     "DONE1",
+     "EMPT1",
+     "EQ1",
+     "FET1",
+     "FIRSTOFCODE",
+     "GET1",
+     "ISNEW",
+     "MAT1",
+     "MEM1",
+     "MKINS",
+     "MOD",
+     "NULL",
+     "NUM1",
+     "PEEKR",
+     "PUT1",
+     "QFET",
+     "QUOT1",
+     "RPT1",
+     "RPTMK",
+     "RSELF",
+     "TO1"
+    ],
+    "CODE2.SR": [
+     "APLY1",
+     "ERR1S",
+     "FIRSTOFCODE2",
+     "FOR1",
+     "FORMK",
+     "KYBD",
+     "LEECH",
+     "STRVE",
+     "USRX",
+     "XEQ"
+    ],
+    "CRUTCH.SR": [
+     ".ERR",
+     ".QERR",
+     ".TGET",
+     ".TPUT"
+    ],
+    "FUNCS.SR": [
+     ".FIND",
+     ".GETT",
+     ".INDX",
+     ".INTN",
+     ".ISIT",
+     ".IVAL",
+     ".PUT",
+     ".SGET",
+     ".SPUT",
+     ".SRET",
+     ".SVAL",
+     ".SVLI",
+     "ALERRS",
+     "ARTBS",
+     "CACTS",
+     "FIRSTOFFUNCS",
+     "GADDR",
+     "NERR",
+     "NQERR",
+     "STCALL"
+    ],
+    "MEM.SR": [
+     ".MOVE",
+     ".PNT"
+    ],
+    "READ.SR": [
+     "ARGS",
+     "FIRSTOFREAD",
+     "ISTRG",
+     "MKATOM",
+     "RDSCAN",
+     "SEQNC",
+     "SQNX",
+     "SSTB",
+     "SVALO"
+    ],
+    "SSCAN.SR": [
+     ".GARG",
+     ".GNB",
+     ".GTB",
+     ".PNB",
+     ".PTB",
+     ".SMF",
+     ".SSCAN",
+     "FIRSTOFSSCAN",
+     "SCGTS",
+     "SCPTS",
+     "SSCOD"
+    ]
+   },
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --- APAGE1.SR / WORKED UP CIRCA 7/75 BY D.MERRY AND FRIENDS",
+   "file": "apage1.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.SYMS",
+    "SMALL.OPS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.SYMS",
+    "ANIM.PARMS"
+   ],
+   "labels": [
+    ".DBUF",
+    "ADXYCB",
+    "CUREND",
+    "CURLEN",
+    "CURLOC",
+    "CURSOR",
+    "DELTA",
+    "INSLP",
+    "INSTALLTABLE",
+    "MOVEDEST",
+    "NEWACT",
+    "NEWINT",
+    "NEWP1C",
+    "NEWPG1",
+    "NP1X",
+    "RELLP",
+    "RELOC",
+    "RELTB",
+    "RELTB1",
+    "RELTB2",
+    "RELTB3",
+    "RELTB4",
+    "RELTB5",
+    "RELX"
+   ],
+   "language": "nova-asm",
+   "loc": 425,
+   "refs": {
+    ".ERR": [
+     "CRUTCH.SR"
+    ],
+    ".FALS": [
+     "CODE.SR"
+    ],
+    ".FIND": [
+     "FUNCS.SR"
+    ],
+    ".GARG": [
+     "SSCAN.SR"
+    ],
+    ".GETT": [
+     "FUNCS.SR"
+    ],
+    ".GNB": [
+     "SSCAN.SR"
+    ],
+    ".GTB": [
+     "SSCAN.SR"
+    ],
+    ".INDX": [
+     "FUNCS.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".ISIT": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".MOVE": [
+     "MEM.SR"
+    ],
+    ".PNB": [
+     "SSCAN.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".PTB": [
+     "SSCAN.SR"
+    ],
+    ".PUT": [
+     "FUNCS.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    ".SGET": [
+     "FUNCS.SR"
+    ],
+    ".SMF": [
+     "SSCAN.SR"
+    ],
+    ".SPUT": [
+     "FUNCS.SR"
+    ],
+    ".SRET": [
+     "FUNCS.SR"
+    ],
+    ".SSCAN": [
+     "SSCAN.SR"
+    ],
+    ".SVAL": [
+     "FUNCS.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    ".TGET": [
+     "CRUTCH.SR"
+    ],
+    ".TPUT": [
+     "CRUTCH.SR"
+    ],
+    "AGAIN": [
+     "CODE.SR"
+    ],
+    "ALERRS": [
+     "FUNCS.SR"
+    ],
+    "APLY1": [
+     "CODE2.SR"
+    ],
+    "APRET": [
+     "CODE.SR"
+    ],
+    "ARGS": [
+     "READ.SR"
+    ],
+    "ARTBS": [
+     "FUNCS.SR"
+    ],
+    "ATOM1": [
+     "CODE.SR"
+    ],
+    "CACTS": [
+     "FUNCS.SR"
+    ],
+    "DONE1": [
+     "CODE.SR"
+    ],
+    "DUMMY": [
+     "ALTINIT.SR"
+    ],
+    "EMPT1": [
+     "CODE.SR"
+    ],
+    "EQ1": [
+     "CODE.SR"
+    ],
+    "ERR1S": [
+     "CODE2.SR"
+    ],
+    "FET1": [
+     "CODE.SR"
+    ],
+    "FIRSTOFCODE": [
+     "CODE.SR"
+    ],
+    "FIRSTOFCODE2": [
+     "CODE2.SR"
+    ],
+    "FIRSTOFFUNCS": [
+     "FUNCS.SR"
+    ],
+    "FIRSTOFREAD": [
+     "READ.SR"
+    ],
+    "FIRSTOFSSCAN": [
+     "SSCAN.SR"
+    ],
+    "FOR1": [
+     "CODE2.SR"
+    ],
+    "FORMK": [
+     "CODE2.SR"
+    ],
+    "GADDR": [
+     "FUNCS.SR"
+    ],
+    "GET1": [
+     "CODE.SR"
+    ],
+    "I60HZ": [
+     "ALTINIT.SR"
+    ],
+    "ISNEW": [
+     "CODE.SR"
+    ],
+    "ISTRG": [
+     "READ.SR"
+    ],
+    "KYBD": [
+     "CODE2.SR"
+    ],
+    "LEECH": [
+     "CODE2.SR"
+    ],
+    "MAT1": [
+     "CODE.SR"
+    ],
+    "MEM1": [
+     "CODE.SR"
+    ],
+    "MKATOM": [
+     "READ.SR"
+    ],
+    "MKINS": [
+     "CODE.SR"
+    ],
+    "MOD": [
+     "CODE.SR"
+    ],
+    "NERR": [
+     "FUNCS.SR"
+    ],
+    "NQERR": [
+     "FUNCS.SR"
+    ],
+    "NULL": [
+     "CODE.SR"
+    ],
+    "NUM1": [
+     "CODE.SR"
+    ],
+    "PARITY": [
+     "ALTINIT.SR"
+    ],
+    "PEEKR": [
+     "CODE.SR"
+    ],
+    "PUT1": [
+     "CODE.SR"
+    ],
+    "QFET": [
+     "CODE.SR"
+    ],
+    "QUOT1": [
+     "CODE.SR"
+    ],
+    "RDSCAN": [
+     "READ.SR"
+    ],
+    "RPT1": [
+     "CODE.SR"
+    ],
+    "RPTMK": [
+     "CODE.SR"
+    ],
+    "RSELF": [
+     "CODE.SR"
+    ],
+    "SCGTS": [
+     "SSCAN.SR"
+    ],
+    "SCPTS": [
+     "SSCAN.SR"
+    ],
+    "SEQNC": [
+     "READ.SR"
+    ],
+    "SQNX": [
+     "READ.SR"
+    ],
+    "SSCOD": [
+     "SSCAN.SR"
+    ],
+    "SSTB": [
+     "READ.SR"
+    ],
+    "STCALL": [
+     "FUNCS.SR"
+    ],
+    "STRVE": [
+     "CODE2.SR"
+    ],
+    "SVALO": [
+     "READ.SR"
+    ],
+    "TO1": [
+     "CODE.SR"
+    ],
+    "TTG1": [
+     "ALTINIT.SR"
+    ],
+    "USRX": [
+     "CODE2.SR"
+    ],
+    "XEQ": [
+     "CODE2.SR"
+    ]
+   },
+   "sections": {
+    "BEXT": 1,
+    "DBUF": 1,
+    "END": 1,
+    "ERR": 1,
+    "FALS": 1,
+    "FIND": 1,
+    "GARG": 1,
+    "GETNOLIST": 6,
+    "GETT": 1,
+    "GNB": 1,
+    "GTB": 1,
+    "INDX": 1,
+    "INTN": 1,
+    "ISIT": 1,
+    "IVAL": 1,
+    "NREL": 1,
+    "PNB": 1,
+    "PTB": 1,
+    "PUT": 1,
+    "QERR": 1,
+    "RDX": 2,
+    "SGET": 1,
+    "SMF": 1,
+    "SPUT": 1,
+    "SREL": 1,
+    "SRET": 1,
+    "SSCAN": 1,
+    "SVAL": 1,
+    "SVLI": 1,
+    "TGET": 1,
+    "TITL": 2,
+    "TPUT": 1
+   },
+   "title": "APAGE1"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --  APAK.SR / CONVERTED TO COMPATIBILITY WITH ALTO ASSEMBLER--LOADER BY / D. MERRY AND FRIENDS CIRCA 8/75",
+   "file": "apak.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    "PAK",
+    "PAKC"
+   ],
+   "language": "nova-asm",
+   "loc": 31,
+   "refs": {},
+   "sections": {
+    "END": 1,
+    "GETNOLIST": 7,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "APAK"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --  APAKEND.SR / CONVERTED TO COMPATIBILITY WITH ALTO ASSEMBLER--LOADER BY / D. MERRY AND FRIENDS CIRCA 8/75",
+   "file": "apakend.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    "PAKEND",
+    "PAKENDC"
+   ],
+   "language": "nova-asm",
+   "loc": 32,
+   "refs": {},
+   "sections": {
+    "END": 1,
+    "GETNOLIST": 7,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "APAKEND"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": "FILE MAINTENANCE --  APASTE.SR / CONVERTED TO COMPATIBILITY WITH ALTO ASSEMBLER--LOADER BY / D. MERRY AND FRIENDS CIRCA 8/75",
+   "file": "apaste.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".1cch",
+    ".1cl2",
+    ".1col",
+    ".1rch",
+    ".1row",
+    ".add",
+    ".bfby",
+    ".bflx",
+    ".bfp",
+    ".bfrx",
+    ".bfty",
+    ".bfw",
+    ".bfw4",
+    ".box",
+    ".bxp",
+    ".bxp2",
+    ".bxptr",
+    ".byin",
+    ".cctr",
+    ".clp",
+    ".clps",
+    ".inhb",
+    ".inhb1",
+    ".kbx",
+    ".lxin",
+    ".mult",
+    ".nhdr",
+    ".obpt",
+    ".oby",
+    ".pic",
+    ".pos1",
+    ".pos2",
+    ".rctr",
+    ".ret",
+    ".ret1",
+    ".rxin",
+    ".tyin",
+    ".widt",
+    ".width",
+    ".yinc",
+    "abfwd",
+    "abfwd4",
+    "abyinh",
+    "acctr",
+    "adascbx1",
+    "adascbx2",
+    "adbbx",
+    "adg1bx",
+    "adg2bx",
+    "adg3bx",
+    "adg4bx",
+    "adg5bx",
+    "adg6bx",
+    "adwbx1",
+    "adwbx2",
+    "adwbx3",
+    "ainhb",
+    "akbx",
+    "alxinh",
+    "aoby",
+    "apos1",
+    "arctr",
+    "arxinh",
+    "ascbx",
+    "atyinh",
+    "ayinc",
+    "bbx",
+    "bfby",
+    "bflx",
+    "bfrx",
+    "bfty",
+    "bfwd",
+    "bfwd4",
+    "bldret",
+    "brow",
+    "bxptr",
+    "byin",
+    "byinh",
+    "cct",
+    "cctr",
+    "cctr2",
+    "chkct",
+    "clcbr",
+    "clcbx",
+    "clcin",
+    "clclc",
+    "clcpo",
+    "clcrc",
+    "clctr",
+    "clinc",
+    "clp",
+    "clpc",
+    "clpst",
+    "crctr",
+    "d10",
+    "disp",
+    "done",
+    "fby",
+    "fixpastetabs",
+    "fixpastetabsc",
+    "flx",
+    "frx",
+    "fty",
+    "g1bx",
+    "g2bx",
+    "g3bx",
+    "g4bx",
+    "g5bx",
+    "g6bx",
+    "horch",
+    "inh1",
+    "inh2",
+    "inh3",
+    "inhb1",
+    "inhib",
+    "kbx",
+    "knib",
+    "lcl",
+    "lcol",
+    "lcol2",
+    "lcol3",
+    "lcol5",
+    "lrow",
+    "lrow4",
+    "lxin",
+    "lxinh",
+    "mult",
+    "n1",
+    "n128",
+    "n3",
+    "n3b",
+    "n4",
+    "n4b",
+    "n4c",
+    "ncol",
+    "ncol2",
+    "ncol3",
+    "ncol5",
+    "nd1cl",
+    "ndrow",
+    "neggg",
+    "nrow",
+    "nrow4",
+    "obnds",
+    "oby",
+    "olx",
+    "orx",
+    "oty",
+    "overb",
+    "overl",
+    "overr",
+    "overt",
+    "pby",
+    "plx",
+    "pos1",
+    "posit",
+    "prx",
+    "pst",
+    "pstc",
+    "pty",
+    "r1",
+    "r1c1",
+    "rcl",
+    "rct",
+    "rctr",
+    "rdhdr",
+    "rpos",
+    "rxin",
+    "rxinh",
+    "tbit",
+    "temp0",
+    "tinh",
+    "trc11",
+    "trow",
+    "tyin",
+    "tyinh",
+    "verch",
+    "wbx",
+    "width",
+    "windb",
+    "windl",
+    "windr",
+    "windt",
+    "xmax",
+    "xmin",
+    "yinc",
+    "ymax",
+    "ymin",
+    "zinhi"
+   ],
+   "language": "nova-asm",
+   "loc": 889,
+   "refs": {},
+   "sections": {
+    "ADD": 1,
+    "BFBY": 1,
+    "BFLX": 1,
+    "BFP": 1,
+    "BFRX": 1,
+    "BFTY": 1,
+    "BFW": 1,
+    "BOX": 1,
+    "BXP": 1,
+    "BXPTR": 1,
+    "BYIN": 1,
+    "CCTR": 1,
+    "CLP": 1,
+    "CLPS": 1,
+    "END": 1,
+    "GETNOLIST": 7,
+    "INHB": 1,
+    "KBX": 1,
+    "LXIN": 1,
+    "MULT": 1,
+    "NHDR": 1,
+    "NREL": 2,
+    "OBPT": 1,
+    "OBY": 1,
+    "PIC": 1,
+    "RCTR": 1,
+    "RDX": 5,
+    "RET": 1,
+    "RXIN": 1,
+    "SREL": 1,
+    "TITL": 1,
+    "TYIN": 1,
+    "WIDT": 1,
+    "WIDTH": 1,
+    "YINC": 1,
+    "ZREL": 1
+   },
+   "title": "APASTE"
+  },
+  {
+   "depends_on": {
+    "MEM.SR": [
+     ".PNT"
+    ]
+   },
+   "equates": [
+    "SHIFT"
+   ],
+   "era_comment": "FILE MAINTENANCE --  ATRAPS.SR / CONVERTED TO COMPATIBILITY WITH ALTO ASSEMBLER--LOADER BY / D. MERRY AND FRIENDS CIRCA 8/75",
+   "file": "atraps.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".CB99",
+    ".CC20",
+    ".CC98",
+    ".CC99",
+    ".PCLC",
+    ".PCLOC",
+    ".TRP",
+    "AC3MIN",
+    "ADJ2",
+    "APTAB",
+    "ARGK",
+    "ARGSW",
+    "ARGV",
+    "ATRANS",
+    "AVORK",
+    "BLDRET",
+    "BLTOP",
+    "BOX",
+    "CKS",
+    "CTR",
+    "DBL",
+    "DBLOP",
+    "DETAIL",
+    "DIVIDE",
+    "FIXTRAPSTABS",
+    "FIXTRAPSTABSC",
+    "FROM",
+    "GREY1",
+    "GREY2",
+    "GREY3",
+    "GREY4",
+    "GREY5",
+    "GREY6",
+    "GREY7",
+    "GREY8",
+    "HDR",
+    "IBLK",
+    "INC2",
+    "INC3",
+    "INCPTR",
+    "INH",
+    "INHIB",
+    "INTO",
+    "K15",
+    "K160",
+    "K17",
+    "K2",
+    "K377",
+    "KINC2",
+    "LONGFLAG",
+    "LOOPK",
+    "LOOPV",
+    "MAIN",
+    "MASK",
+    "MINIT",
+    "MONE",
+    "MONEA",
+    "MPTR",
+    "MPTR0",
+    "MULTIPLY",
+    "NOPAR",
+    "NOPARC",
+    "NPMAX",
+    "NPT",
+    "NPTA",
+    "NPTAB",
+    "NPTATRANS",
+    "NPTDIV1",
+    "NPTDIV2",
+    "NPTMUL1",
+    "NPTMUL2",
+    "NPTNULL1",
+    "NPTNULL10",
+    "NPTNULL11",
+    "NPTNULL12",
+    "NPTNULL2",
+    "NPTNULL3",
+    "NPTNULL4",
+    "NPTNULL5",
+    "NPTNULL6",
+    "NPTNULL7",
+    "NPTNULL8",
+    "NPTNULL9",
+    "NPTPASTE",
+    "OPSTO",
+    "OPSW",
+    "OPTAB",
+    "OR",
+    "OT",
+    "OTA",
+    "PASTE",
+    "PLOOP",
+    "POSIT",
+    "PT",
+    "PT1T11",
+    "PT1T7",
+    "PT2T11",
+    "PT2T7",
+    "PT3T7",
+    "PT4T7",
+    "PTA",
+    "PTT1",
+    "PTT12",
+    "PTT13",
+    "PTT14",
+    "PTT15",
+    "PTT2",
+    "PTT3",
+    "PTT4",
+    "PTT5",
+    "PTT6",
+    "PTTR",
+    "QUIT",
+    "REST0",
+    "RESTK",
+    "RESTV",
+    "RETRAP",
+    "SAV0",
+    "SAV1",
+    "SAV2",
+    "SAV3",
+    "SAVC",
+    "SAVPC",
+    "SBR",
+    "SH0",
+    "SH1",
+    "SH2",
+    "SH3",
+    "SIMPLE",
+    "STORE",
+    "SUB2",
+    "SV0",
+    "SV1",
+    "SV2",
+    "SV3",
+    "SVC",
+    "T1",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "TBLK",
+    "TEMP0",
+    "TLOOP",
+    "TNULL",
+    "TOCTR",
+    "VECTOR",
+    "VECTORC",
+    "VOP",
+    "VRET",
+    "VT",
+    "VTA",
+    "VTAB",
+    "VTDBLOP1",
+    "VTDBLOP2",
+    "VTIBLK1",
+    "VTIBLK2",
+    "VTIBLK3",
+    "VTTBLK",
+    "VTVOP1",
+    "VTVOP2",
+    "WID",
+    "WIDE"
+   ],
+   "language": "nova-asm",
+   "loc": 745,
+   "refs": {
+    ".PNT": [
+     "MEM.SR"
+    ]
+   },
+   "sections": {
+    "ATRAP": 1,
+    "BLK": 6,
+    "END": 1,
+    "GETNOLIST": 7,
+    "NREL": 1,
+    "PCLC": 1,
+    "PCLOC": 1,
+    "RDX": 1,
+    "SREL": 1,
+    "TITL": 1,
+    "TRP": 1
+   },
+   "title": "ATRAPS"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".ERET"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".IVAL",
+     ".SVLI"
+    ],
+    "MEM.SR": [
+     ".LARG",
+     ".PNT"
+    ],
+    "PAGE0.SR": [
+     "C2",
+     "C3"
+    ]
+   },
+   "equates": [
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "EXT0",
+    "L0",
+    "L1",
+    "L2",
+    "L3",
+    "PIC1",
+    "R0",
+    "R1",
+    "R2",
+    "R3",
+    "SAV3",
+    "T0",
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "era_comment": "FILE MAINTENANCE --  AUTIL.SR",
+   "file": "autil.sr",
+   "group": "animation-1975",
+   "includes": [
+    "SMALL.OPS",
+    "ASMALL.PARMS",
+    "SMALL.SYMS",
+    "PAGE1.PARMS",
+    "ANIM.OPS",
+    "ANIM.PARMS",
+    "ANIM.SYMS"
+   ],
+   "labels": [
+    ".AFRSTPT",
+    ".AINDEX0",
+    ".ALMRELAC3",
+    ".AXOFF",
+    ".AYOFF",
+    ".BDRET",
+    ".BOXOLD",
+    ".BOXOLD2",
+    ".BPICNO",
+    ".BPNO",
+    ".BPRETAB",
+    ".BTAB",
+    ".BTOP",
+    ".BXMIN",
+    ".BYMAX",
+    ".CXMINABS",
+    ".CYMAXABS",
+    ".DDRAW",
+    ".DOMOUS",
+    ".ENDMASKTAB",
+    ".FFNI",
+    ".FREEUP",
+    ".FXUP",
+    ".INTR",
+    ".LBWIDE",
+    ".LMRELAC3",
+    ".LPPP",
+    ".MSKTAB",
+    ".PREXMIN",
+    ".PXMIN",
+    ".RESUM",
+    ".SAVSTRT",
+    ".SUM",
+    ".TBOX",
+    ".TOHDSTART",
+    ".TONE1",
+    ".TORESET",
+    ".WW",
+    ".XVAL",
+    ".XYMIX",
+    ".YVAL",
+    "ABRUSH",
+    "ABS",
+    "AC3MIN",
+    "AFRSTPT",
+    "AINDEX0",
+    "ALLOC",
+    "ALMRELAC3",
+    "ARG",
+    "AX",
+    "B00",
+    "B01",
+    "B10",
+    "B11",
+    "BAD",
+    "BDCLEAR",
+    "BDCLEARC",
+    "BDEMPTY",
+    "BDRET",
+    "BDRETA",
+    "BIT",
+    "BLOOP",
+    "BOXNEW",
+    "BOXOLD",
+    "BOXPTR",
+    "BOXRAND",
+    "CDSUB",
+    "COMPRESD",
+    "CRAM",
+    "CRAMC",
+    "CS",
+    "CSC",
+    "CSMASK",
+    "CSRET",
+    "CSX",
+    "CSY",
+    "CT",
+    "CTR1",
+    "CX",
+    "CXMINABS",
+    "CY",
+    "CYMAXABS",
+    "D128",
+    "D15",
+    "D16",
+    "D2",
+    "DBOX",
+    "DD128",
+    "DESIRED",
+    "DIP",
+    "DIPC",
+    "DONE",
+    "DRAW",
+    "DRAWC",
+    "DRWSW",
+    "DUMSAVSTRT",
+    "EBITS",
+    "EBITSC",
+    "EBVAL",
+    "EBY",
+    "ECALL",
+    "ELBOWROOM",
+    "FFNI",
+    "FFNIC",
+    "FIN",
+    "FINBUB",
+    "FINIS",
+    "FIRST",
+    "FIX",
+    "FIXED",
+    "FIXUTILTABS",
+    "FIXUTILTABSC",
+    "FNI",
+    "FREEUP",
+    "FRET",
+    "FRSTPT",
+    "FTCH",
+    "FTCHC",
+    "FURET",
+    "FXRET",
+    "FXUP",
+    "FXUPC",
+    "GREY10",
+    "GREY3",
+    "GREY4",
+    "GREY5",
+    "GREY6",
+    "GREY7",
+    "GREY8",
+    "GREY9",
+    "HDCTR",
+    "HDSTART",
+    "HDSTARTC",
+    "IBOXNEW",
+    "IFROM",
+    "IHEADER",
+    "ILIM",
+    "IN",
+    "INDEX0",
+    "INSIDE",
+    "IOUT",
+    "K100000",
+    "K21",
+    "LATER",
+    "LLPP",
+    "LOCK",
+    "LOOP",
+    "LOOP1",
+    "LOOP2",
+    "LP6",
+    "LP7",
+    "LPP",
+    "LPPP",
+    "LPPPC",
+    "LTAB",
+    "M128",
+    "MASK1",
+    "MASK2",
+    "MASK7",
+    "MAX",
+    "MIN",
+    "MINY",
+    "MORE",
+    "MSKTAB",
+    "MSKTABA",
+    "NEWY",
+    "NEXT",
+    "NEXTY",
+    "NOCRAM",
+    "NOTEASY",
+    "NOWHITE",
+    "NYLP",
+    "OK",
+    "OPAQUE",
+    "ORDERED",
+    "PICMASK177400",
+    "PLACE",
+    "REG3",
+    "RESET",
+    "RESETC",
+    "RETDRAW",
+    "ROUND",
+    "ROUTN",
+    "S1",
+    "S2",
+    "S3",
+    "SAVE2",
+    "SAVSTRT",
+    "SCAN",
+    "SMDRAW",
+    "SMDRAWC",
+    "SOMEBLACK",
+    "SRET",
+    "SUM",
+    "SUMA",
+    "SW",
+    "SW1",
+    "TAB1",
+    "TAB2",
+    "TBOX",
+    "TBOXA",
+    "TDRAW",
+    "TDRAWC",
+    "TEMP0",
+    "TONE1",
+    "TONE2",
+    "TRNS",
+    "TROUBLE",
+    "TRYIT",
+    "VAL",
+    "WDPTR",
+    "X",
+    "XCT",
+    "XMAX",
+    "XMIN",
+    "XRESET",
+    "XX",
+    "XYMIX",
+    "XYMIXC",
+    "Y",
+    "YMAX",
+    "YMIN",
+    "YTEMP",
+    "YY",
+    "YYCTT"
+   ],
+   "language": "nova-asm",
+   "loc": 1439,
+   "refs": {
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LARG": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "C2": [
+     "PAGE0.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "AFRSTPT": 1,
+    "AXOFF": 1,
+    "AYOFF": 1,
+    "BDRET": 1,
+    "BLK": 6,
+    "BOXOLD": 1,
+    "BPICNO": 1,
+    "BPNO": 1,
+    "BPRETAB": 1,
+    "BTAB": 1,
+    "BTOP": 1,
+    "BXMIN": 1,
+    "BYMAX": 1,
+    "CXMINABS": 1,
+    "CYMAXABS": 1,
+    "DDRAW": 1,
+    "DOMOUS": 1,
+    "END": 1,
+    "ENDMASKTAB": 1,
+    "FFNI": 1,
+    "FREEUP": 1,
+    "FXUP": 1,
+    "GETNOLIST": 7,
+    "INTR": 1,
+    "LBWIDE": 1,
+    "LPPP": 1,
+    "MSKTAB": 1,
+    "NREL": 1,
+    "PREXMIN": 1,
+    "PXMIN": 1,
+    "RDX": 14,
+    "RESUM": 1,
+    "SAVSTRT": 1,
+    "SREL": 1,
+    "SUM": 1,
+    "TBOX": 1,
+    "TITL": 1,
+    "TOHDSTART": 1,
+    "TORESET": 1,
+    "WW": 1,
+    "XVAL": 1,
+    "XYMIX": 1,
+    "YVAL": 1,
+    "ZREL": 1
+   },
+   "title": "AUTIL"
+  },
+  {
+   "depends_on": {
+    "DISPLAY.SR": [
+     "CLEAR"
+    ],
+    "MEM.SR": [
+     ".LINS"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "BKSPC.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CHRY",
+    ".CLER",
+    ".GTHT",
+    ".INHT",
+    ".INSC",
+    ".INY",
+    ".LAST",
+    ".LLBD",
+    "BKSPC",
+    "BKSPCC",
+    "BSHT",
+    "BSV",
+    "BSWD",
+    "BSX",
+    "BSY",
+    "CLRIT",
+    "RETRN"
+   ],
+   "language": "nova-asm",
+   "loc": 63,
+   "refs": {
+    ".LINS": [
+     "MEM.SR"
+    ],
+    "CLEAR": [
+     "DISPLAY.SR"
+    ]
+   },
+   "sections": {
+    "CHRY": 1,
+    "CLER": 1,
+    "END": 1,
+    "GETNOLIST": 3,
+    "GTHT": 1,
+    "INHT": 1,
+    "INSC": 1,
+    "INY": 1,
+    "LAST": 1,
+    "LLBD": 1,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "BKSPC"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "BLAST.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS"
+   ],
+   "labels": [
+    "ONEC",
+    "ONEWAY",
+    "TWOC",
+    "TWOWAY",
+    "blast",
+    "ebloc",
+    "elloc",
+    "eploc",
+    "exit",
+    "wait"
+   ],
+   "language": "nova-asm",
+   "loc": 79,
+   "refs": {},
+   "sections": {
+    "END": 1,
+    "GETNOLIST": 2,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "BLAST"
+  },
+  {
+   "depends_on": {
+    "DISPLAY.SR": [
+     "CLEAR"
+    ],
+    "EVAL.SR": [
+     ".EVAL"
+    ],
+    "FONT.SR": [
+     ".FONT"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "BLKMV.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".BLTDH",
+    ".BLTDH2",
+    ".BLTDW",
+    ".BLTDW2",
+    ".BLTDX",
+    ".BLTDX2",
+    ".BLTDY",
+    ".BLTDY2",
+    ".BLTMOD",
+    ".BLTSH",
+    ".BLTSH2",
+    ".BLTSW",
+    ".BLTSW2",
+    ".BLTSX",
+    ".BLTSX2",
+    ".BLTSY",
+    ".BLTSY2",
+    ".BMOD2",
+    ".BUF",
+    ".CHR",
+    ".CLEAR",
+    ".CLRM",
+    ".CLRSW",
+    ".CLRSWCH",
+    ".COPY",
+    ".CTB0",
+    ".CTB2",
+    ".DSPWD",
+    ".GTMS",
+    ".INDEX",
+    ".INSEC",
+    ".LDESH",
+    ".LDESW",
+    ".LDESX",
+    ".LDESY",
+    ".LSRCW",
+    ".LSRCX",
+    ".LSRCY",
+    ".MDDM",
+    ".MDIN",
+    ".MKBLK",
+    ".MSKS",
+    ".RETRN",
+    ".RETURN",
+    ".SCAN",
+    ".STXY",
+    ".SVDY",
+    ".SVDY2",
+    ".SVSY",
+    ".SVSY2",
+    "BEGIN",
+    "BFBOT",
+    "BFTOP",
+    "BLKMV",
+    "BLKMVC",
+    "BLKSZ",
+    "BLTDH",
+    "BLTDW",
+    "BLTDX",
+    "BLTDY",
+    "BLTIT",
+    "BLTMOD",
+    "BLTRTN",
+    "BLTSH",
+    "BLTSW",
+    "BLTSX",
+    "BLTSY",
+    "BMVCL",
+    "BMVCLC",
+    "BSVDH",
+    "BSVDW",
+    "BSVDX",
+    "BSVDY",
+    "BSVSH",
+    "BSVSW",
+    "BSVSX",
+    "BSVSY",
+    "CLRBF",
+    "CLRREM",
+    "CLRSW",
+    "DECIT",
+    "DELTA",
+    "DELTCNT",
+    "DES1",
+    "DES2",
+    "DESTB",
+    "DONE",
+    "ENDMV",
+    "FIFTN",
+    "FIRSTCLEAR",
+    "GOODSTUFF",
+    "HTCNT",
+    "LDESH",
+    "LDESW",
+    "LDESX",
+    "LDESY",
+    "LMSK",
+    "LSRCW",
+    "LSRCX",
+    "LSRCY",
+    "MOVONLY",
+    "MVLOP",
+    "NOCLR",
+    "NOTEQ",
+    "ONER",
+    "RMSK",
+    "RTBND",
+    "SAVEM",
+    "SORRY",
+    "SRC1",
+    "SRC2",
+    "SRCTB",
+    "STBCL",
+    "STBCLC",
+    "STBLT",
+    "STBLTC",
+    "SVDY",
+    "SVFONT",
+    "SVSY",
+    "SWA",
+    "SXTEN",
+    "USEWID",
+    "WCHWY",
+    "WDWRD"
+   ],
+   "language": "nova-asm",
+   "loc": 535,
+   "refs": {
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".FONT": [
+     "FONT.SR"
+    ],
+    "CLEAR": [
+     "DISPLAY.SR"
+    ]
+   },
+   "sections": {
+    "BEXT": 1,
+    "BLTDH": 1,
+    "BLTDW": 1,
+    "BLTDX": 1,
+    "BLTDY": 1,
+    "BLTMOD": 1,
+    "BLTSH": 1,
+    "BLTSW": 1,
+    "BLTSX": 1,
+    "BLTSY": 1,
+    "BUF": 1,
+    "CHR": 1,
+    "CLEAR": 1,
+    "CLRM": 1,
+    "CLRSW": 1,
+    "CLRSWCH": 1,
+    "COPY": 1,
+    "DSPWD": 1,
+    "END": 1,
+    "GETNOLIST": 3,
+    "GTMS": 1,
+    "INDEX": 1,
+    "INSEC": 1,
+    "LDESH": 1,
+    "LDESW": 1,
+    "LDESX": 1,
+    "LDESY": 1,
+    "LSRCW": 1,
+    "LSRCX": 1,
+    "LSRCY": 1,
+    "MDDM": 1,
+    "MDIN": 1,
+    "MKBLK": 1,
+    "MSKS": 1,
+    "NREL": 1,
+    "RETRN": 1,
+    "RETURN": 1,
+    "SCAN": 1,
+    "SREL": 1,
+    "STXY": 1,
+    "SVDY": 1,
+    "SVSY": 1,
+    "TITL": 1
+   },
+   "title": "BLKMV"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".EVAL"
+    ],
+    "MEM.SR": [
+     ".SINS"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "CKPAR.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".FRHT",
+    ".GTHT",
+    ".INSC",
+    ".REAL",
+    ".RELHT",
+    ".WNHT",
+    ".WNTB",
+    "CKPAR",
+    "CKPARC",
+    "CLRVL",
+    "NOROM",
+    "OFDSP",
+    "OFWIN",
+    "REALX",
+    "REALY",
+    "RELHT",
+    "RELWD",
+    "REPLY",
+    "RETRN"
+   ],
+   "language": "nova-asm",
+   "loc": 94,
+   "refs": {
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".SINS": [
+     "MEM.SR"
+    ]
+   },
+   "sections": {
+    "END": 1,
+    "FRHT": 1,
+    "GETNOLIST": 3,
+    "GTHT": 1,
+    "INSC": 1,
+    "NREL": 1,
+    "REAL": 1,
+    "RELHT": 1,
+    "SREL": 1,
+    "TITL": 1,
+    "WNHT": 1,
+    "WNTB": 1
+   },
+   "title": "CKPAR"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "CKSTF.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CHR",
+    ".GTWD",
+    ".LSTC",
+    ".LSTSP",
+    ".NSPC",
+    ".NSPC2",
+    ".TLCHR",
+    "CKRTN",
+    "CKSPC",
+    "CKSPCC",
+    "CR",
+    "CRCHK",
+    "CRCHKC",
+    "DOSPC",
+    "DOSPCC",
+    "ITIS",
+    "LSTC",
+    "LSTSP",
+    "MULSP",
+    "NSPC",
+    "NSPC2",
+    "QUOTE",
+    "SPACE",
+    "SPCRT",
+    "SPCX",
+    "TLCHR"
+   ],
+   "language": "nova-asm",
+   "loc": 100,
+   "refs": {},
+   "sections": {
+    "CHR": 1,
+    "ENDN": 1,
+    "GETNOLIST": 3,
+    "GTWD": 1,
+    "LSTC": 1,
+    "LSTSP": 1,
+    "NREL": 1,
+    "NSPC": 1,
+    "SREL": 1,
+    "TITL": 1,
+    "TLCHR": 1
+   },
+   "title": "CKSTF"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".EVAL"
+    ],
+    "PAGE0.SR": [
+     "XYBITS"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "CLEAR.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".BITWD",
+    ".BITX",
+    ".BITY",
+    ".BTMP",
+    ".CLRHT",
+    ".CLRVLU",
+    ".CLRWD",
+    ".CLRX",
+    ".CLRY",
+    ".DBA",
+    ".DSPWD",
+    ".DWA",
+    ".GTMS",
+    ".INDEX",
+    ".INSC",
+    ".MDDM",
+    ".MDIN",
+    ".MKBLK",
+    ".MSKS",
+    ".RSAC",
+    ".RTRN",
+    ".STXY",
+    ".SVAC",
+    "BASTB",
+    "BITLOOP",
+    "BITWD",
+    "BITX",
+    "BITY",
+    "BLKCM",
+    "BLKSZ",
+    "BMPLN",
+    "BOTH",
+    "BTRTN",
+    "CHKDN",
+    "CLEAR",
+    "CLEARC",
+    "CLR",
+    "CLRBTS",
+    "CLRHT",
+    "CLRMSK",
+    "CLRTN",
+    "CLRVLU",
+    "CLRWD",
+    "CLRX",
+    "CLRY",
+    "COMPL",
+    "COMPLC",
+    "COMPLP",
+    "COMSW",
+    "DOBITS",
+    "DOWRDS",
+    "FIVE",
+    "FOUR",
+    "HTCNT",
+    "INDEX",
+    "INDEXC",
+    "LFBITS",
+    "LSWCH",
+    "MKBLK",
+    "MKBLKC",
+    "MSCNT",
+    "NUMSHF",
+    "NXLIN",
+    "ORMSK",
+    "RTBITS",
+    "RTBND",
+    "RTURN",
+    "SHFTMSK",
+    "STCLR",
+    "STCLRC",
+    "STCMP",
+    "STCMPC",
+    "SVMSK",
+    "WRDDWA"
+   ],
+   "language": "nova-asm",
+   "loc": 347,
+   "refs": {
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    "XYBITS": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "BITWD": 1,
+    "BITX": 1,
+    "BITY": 1,
+    "BTMP": 1,
+    "CLRHT": 1,
+    "CLRVLU": 1,
+    "CLRWD": 1,
+    "CLRX": 1,
+    "CLRY": 1,
+    "DBA": 1,
+    "DSPWD": 1,
+    "DWA": 1,
+    "END": 1,
+    "GETNOLIST": 3,
+    "GTMS": 1,
+    "INDEX": 1,
+    "INSC": 1,
+    "MDDM": 1,
+    "MDIN": 1,
+    "MKBLK": 1,
+    "MSKS": 1,
+    "NREL": 1,
+    "RSAC": 1,
+    "RTRN": 1,
+    "SREL": 1,
+    "STXY": 1,
+    "SVAC": 1,
+    "TITL": 1
+   },
+   "title": "CLEAR"
+  },
+  {
+   "depends_on": {
+    "DISPLAY.SR": [
+     "CLEAR"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "CLREM.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CLER",
+    ".COPY",
+    ".DES",
+    ".GRBGH",
+    ".GRBGW",
+    ".GRBGX",
+    ".GRBGY",
+    ".INSC",
+    ".SRC",
+    ".SRC2",
+    ".SRC3",
+    "CLREM",
+    "CLREMC",
+    "CRSBT",
+    "DONE",
+    "DOSID",
+    "DWNRT",
+    "GRBGH",
+    "GRBGV",
+    "GRBGW",
+    "GRBGX",
+    "GRBGY",
+    "RETRN",
+    "SONLY"
+   ],
+   "language": "nova-asm",
+   "loc": 141,
+   "refs": {
+    "CLEAR": [
+     "DISPLAY.SR"
+    ]
+   },
+   "sections": {
+    "CLER": 1,
+    "COPY": 1,
+    "DES": 1,
+    "END": 1,
+    "GETNOLIST": 3,
+    "GRBGH": 1,
+    "GRBGW": 1,
+    "GRBGX": 1,
+    "GRBGY": 1,
+    "INSC": 1,
+    "NREL": 1,
+    "SRC": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "CLREM"
+  },
+  {
+   "depends_on": {
+    "DISPLAY.SR": [
+     "CLEAR"
+    ],
+    "EVAL.SR": [
+     ".EVAL"
+    ],
+    "MEM.SR": [
+     ".SINS"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "CLRWF.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CKPR",
+    ".CLER",
+    ".FRHT",
+    ".GTIN",
+    ".INSC",
+    ".RELHT",
+    "FCLER",
+    "FCLERC",
+    "NOINS",
+    "OKRTN",
+    "REPLY",
+    "WCLER",
+    "WCLERC"
+   ],
+   "language": "nova-asm",
+   "loc": 56,
+   "refs": {
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".SINS": [
+     "MEM.SR"
+    ],
+    "CLEAR": [
+     "DISPLAY.SR"
+    ]
+   },
+   "sections": {
+    "CKPR": 1,
+    "CLER": 1,
+    "END": 1,
+    "FRHT": 1,
+    "GETNOLIST": 3,
+    "GTIN": 1,
+    "INSC": 1,
+    "NREL": 1,
+    "RELHT": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "CLRWF"
+  },
+  {
+   "depends_on": {
+    "ALLOC.SR": [
+     ".LAL4",
+     ".LALO",
+     ".REFD",
+     ".REFI"
+    ],
+    "CODE2.SR": [
+     "FORMK"
+    ],
+    "CRUTCH.SR": [
+     ".ERR",
+     ".QERR"
+    ],
+    "EVAL.SR": [
+     ".ARET",
+     ".ERET",
+     ".EVAL",
+     ".FECH",
+     "EFINDS",
+     "EVTKS",
+     "GLOBX",
+     "MESSX"
+    ],
+    "FUNCS.SR": [
+     ".FIND",
+     ".INDX",
+     ".INTN",
+     ".ISIT",
+     ".IVAL",
+     ".PUT",
+     ".SGET",
+     ".SPUT",
+     ".SRET",
+     ".SVAL",
+     ".SVLI"
+    ],
+    "MEM.SR": [
+     ".AMPC",
+     ".LARG",
+     ".LMPC",
+     ".NEXT",
+     ".PEEK",
+     ".PNT",
+     ".SSLF",
+     "MEMBITS"
+    ],
+    "PAGE0.SR": [
+     ".QDO",
+     ".QLARO",
+     ".QPER",
+     ".QSIZE",
+     ".QUEST",
+     "C2",
+     "C3",
+     "EMPTY",
+     "FPCLAS",
+     "MASTER",
+     "MXATM",
+     "NCLAS",
+     "SELF",
+     "TOKEN",
+     "VALUE"
+    ],
+    "READ.SR": [
+     "MKATOM"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "CODE.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.SYMS",
+    "SMALL.OPS",
+    "SMALL.PARMS"
+   ],
+   "labels": [
+    ".EFIND",
+    ".EVTK",
+    ".FALS",
+    ".FORMK",
+    ".INS",
+    ".ME",
+    ".MEMBI",
+    ".MKAT",
+    ".PC",
+    ".QCHAR",
+    ".QCOLN",
+    ".QEQ",
+    ".QEVAL",
+    ".QNOEV",
+    ".QTITL",
+    ".QUOTE",
+    ".RPTMK",
+    ".RSELF",
+    "AGAIN",
+    "AGAINC",
+    "APR1",
+    "APRET",
+    "APRETC",
+    "ARET",
+    "ARGV",
+    "ARSIZ",
+    "ATM2",
+    "ATM3",
+    "ATM4",
+    "ATM5",
+    "ATOM1",
+    "ATOM1C",
+    "AVRET",
+    "BOFFS",
+    "CHOKE",
+    "CKCMP",
+    "CLASS",
+    "CLSIZ",
+    "CLSPT",
+    "CM1",
+    "CM2",
+    "CMA",
+    "CMB",
+    "DOLOC",
+    "DONE1",
+    "DONE1C",
+    "EMPT1",
+    "EMPT1C",
+    "EMPT2",
+    "EQ1",
+    "EQ1C",
+    "EQT",
+    "EQX",
+    "EXPT",
+    "FET1",
+    "FET1C",
+    "FET2",
+    "FETNE",
+    "FETQ",
+    "FIRSTOFCODE",
+    "FLAGS",
+    "FVAL1",
+    "GET1",
+    "GET1C",
+    "GLOB1",
+    "INSIZ",
+    "INSPT",
+    "INTNR",
+    "IPT1",
+    "ISNEW",
+    "ISNEWC",
+    "LASTOFCODE",
+    "LGMPC1",
+    "LGMPX",
+    "LOOP",
+    "MAKX",
+    "MAT1",
+    "MAT1C",
+    "MAT2",
+    "MEM1",
+    "MEM1A",
+    "MEM1C",
+    "MKINS",
+    "MKINSC",
+    "MKRT",
+    "MOD",
+    "MODC",
+    "MODX",
+    "MT1",
+    "NEWAT",
+    "NILP",
+    "NLP1",
+    "NULL",
+    "NULLC",
+    "NUM1",
+    "NUM1C",
+    "NUM20",
+    "NUM21",
+    "NUM22",
+    "NUM23",
+    "NUM24",
+    "NUM24A",
+    "NUM25",
+    "NUM25A",
+    "NUM26",
+    "NUM26A",
+    "NUM27",
+    "NUM30",
+    "NUM31",
+    "NUM32",
+    "NUM33",
+    "OPIX",
+    "PCD1",
+    "PEEKC",
+    "PEEKR",
+    "PERR1",
+    "POPR1",
+    "POPRP",
+    "PUT1",
+    "PUT1C",
+    "PUTCD",
+    "QFET",
+    "QFETC",
+    "QUOT1",
+    "QUOT1C",
+    "REM1",
+    "RFALSE",
+    "RNIL",
+    "RPT1",
+    "RPT1C",
+    "RPTMK",
+    "RPTX",
+    "RS1",
+    "RSELF",
+    "RSELFC",
+    "RTRET",
+    "SIGN",
+    "SIZE",
+    "SIZEC",
+    "STO",
+    "STV",
+    "TAB1",
+    "TABLE",
+    "TGLOB",
+    "TMASK",
+    "TO1",
+    "TO1C",
+    "TO2",
+    "TO3",
+    "TO4",
+    "TO5",
+    "TO6",
+    "TOCT",
+    "TONAM",
+    "TOPT",
+    "TOPT1",
+    "TSELF",
+    "TST",
+    "TV",
+    "VAL0",
+    "VAL1",
+    "X2",
+    "X4",
+    "X5",
+    "X8",
+    "ZZZ"
+   ],
+   "language": "nova-asm",
+   "loc": 783,
+   "refs": {
+    ".AMPC": [
+     "MEM.SR"
+    ],
+    ".ARET": [
+     "EVAL.SR"
+    ],
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".ERR": [
+     "CRUTCH.SR"
+    ],
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".FIND": [
+     "FUNCS.SR"
+    ],
+    ".INDX": [
+     "FUNCS.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".ISIT": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LAL4": [
+     "ALLOC.SR"
+    ],
+    ".LALO": [
+     "ALLOC.SR"
+    ],
+    ".LARG": [
+     "MEM.SR"
+    ],
+    ".LMPC": [
+     "MEM.SR"
+    ],
+    ".NEXT": [
+     "MEM.SR"
+    ],
+    ".PEEK": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".PUT": [
+     "FUNCS.SR"
+    ],
+    ".QDO": [
+     "PAGE0.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    ".QLARO": [
+     "PAGE0.SR"
+    ],
+    ".QPER": [
+     "PAGE0.SR"
+    ],
+    ".QSIZE": [
+     "PAGE0.SR"
+    ],
+    ".QUEST": [
+     "PAGE0.SR"
+    ],
+    ".REFD": [
+     "ALLOC.SR"
+    ],
+    ".REFI": [
+     "ALLOC.SR"
+    ],
+    ".SGET": [
+     "FUNCS.SR"
+    ],
+    ".SPUT": [
+     "FUNCS.SR"
+    ],
+    ".SRET": [
+     "FUNCS.SR"
+    ],
+    ".SSLF": [
+     "MEM.SR"
+    ],
+    ".SVAL": [
+     "FUNCS.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "C2": [
+     "PAGE0.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ],
+    "EFINDS": [
+     "EVAL.SR"
+    ],
+    "EMPTY": [
+     "PAGE0.SR"
+    ],
+    "EVTKS": [
+     "EVAL.SR"
+    ],
+    "FORMK": [
+     "CODE2.SR"
+    ],
+    "FPCLAS": [
+     "PAGE0.SR"
+    ],
+    "GLOBX": [
+     "EVAL.SR"
+    ],
+    "MASTER": [
+     "PAGE0.SR"
+    ],
+    "MEMBITS": [
+     "MEM.SR"
+    ],
+    "MESSX": [
+     "EVAL.SR"
+    ],
+    "MKATOM": [
+     "READ.SR"
+    ],
+    "MXATM": [
+     "PAGE0.SR"
+    ],
+    "NCLAS": [
+     "PAGE0.SR"
+    ],
+    "SELF": [
+     "PAGE0.SR"
+    ],
+    "TOKEN": [
+     "PAGE0.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "EFIND": 1,
+    "END": 1,
+    "EVTK": 1,
+    "FALS": 1,
+    "FORMK": 1,
+    "GETNOLIST": 3,
+    "INS": 1,
+    "ME": 1,
+    "MEMBI": 1,
+    "MKAT": 1,
+    "NREL": 1,
+    "PC": 1,
+    "QCHAR": 1,
+    "QCOLN": 1,
+    "QEQ": 1,
+    "QEVAL": 1,
+    "QNOEV": 1,
+    "QTITL": 1,
+    "QUOTE": 1,
+    "RPTMK": 1,
+    "RSELF": 1,
+    "SREL": 1,
+    "TITL": 1,
+    "TXT": 1,
+    "ZREL": 1
+   },
+   "title": "CODE"
+  },
+  {
+   "depends_on": {
+    "ALLOC.SR": [
+     ".REFD",
+     ".REFI"
+    ],
+    "ALTINIT.SR": [
+     "KBCK"
+    ],
+    "CODE.SR": [
+     ".FALS",
+     "MKINS"
+    ],
+    "CRUTCH.SR": [
+     ".ERR",
+     ".QERR",
+     ".TGET",
+     ".TPUT"
+    ],
+    "EVAL.SR": [
+     ".ARET",
+     ".ERET",
+     ".EVAL",
+     ".FECH",
+     "EVTKS"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".IVAL",
+     ".PUT",
+     ".SGET",
+     ".SVAL",
+     ".SVLI"
+    ],
+    "MEM.SR": [
+     ".AMPC",
+     ".APC",
+     ".LARG",
+     ".LSI",
+     ".PEEK",
+     ".SARG",
+     ".STREF"
+    ],
+    "PAGE0.SR": [
+     ".QDO",
+     ".QLARO",
+     ".QPER",
+     ".QUEST",
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "LSCLA",
+     "RBMSK",
+     "SELF",
+     "VALUE"
+    ],
+    "READ.SR": [
+     "SVALO"
+    ],
+    "SSCAN.SR": [
+     ".GARG"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "CODE2.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMALL.PARMS"
+   ],
+   "labels": [
+    ".ER1",
+    ".EVTK",
+    ".KBCK",
+    ".MAKI",
+    ".MES",
+    ".QEVAL",
+    ".QLEN",
+    ".QTO",
+    ".QUOTE",
+    ".SVALO",
+    ".VAR",
+    "AC0X",
+    "AC1X",
+    "AC2X",
+    "APLY1",
+    "APLY1C",
+    "APLY2",
+    "APTO",
+    "ARET",
+    "BITS",
+    "BOUND",
+    "ERR1",
+    "ERR1S",
+    "ERR2",
+    "FIELD",
+    "FIRSTOFCODE2",
+    "FOR1",
+    "FOR1C",
+    "FORLP",
+    "FORMK",
+    "FORX",
+    "FSTEP",
+    "FSTOP",
+    "FVAL",
+    "INRET",
+    "INSP1",
+    "ITSADO",
+    "KBACT",
+    "KYBD",
+    "KYBDC",
+    "LASTOFCODE",
+    "LBRAK",
+    "LCH1",
+    "LCHIN",
+    "LCHIX",
+    "LDBITS",
+    "LEECH",
+    "LEECHC",
+    "LEND",
+    "LEVAL",
+    "LEVLP",
+    "MPC1",
+    "MPERS",
+    "NEW",
+    "OLD",
+    "OUTPT",
+    "PASRT",
+    "PEEK",
+    "PER",
+    "RBRAK",
+    "RCAP",
+    "RDBITS",
+    "SIZEC",
+    "SK0",
+    "SK3",
+    "SKIPV",
+    "SPTR",
+    "STL1X",
+    "STRL1",
+    "STRLD",
+    "STRST",
+    "STRVA",
+    "STRVE",
+    "STRVEC",
+    "STV1",
+    "STV2",
+    "STV3",
+    "STV4",
+    "STVA1",
+    "STVST",
+    "SUBSC",
+    "T",
+    "TEMP",
+    "TOEX",
+    "USRX",
+    "USRXC",
+    "XEQ",
+    "XEQC"
+   ],
+   "language": "nova-asm",
+   "loc": 495,
+   "refs": {
+    ".AMPC": [
+     "MEM.SR"
+    ],
+    ".APC": [
+     "MEM.SR"
+    ],
+    ".ARET": [
+     "EVAL.SR"
+    ],
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".ERR": [
+     "CRUTCH.SR"
+    ],
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".FALS": [
+     "CODE.SR"
+    ],
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".GARG": [
+     "SSCAN.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LARG": [
+     "MEM.SR"
+    ],
+    ".LSI": [
+     "MEM.SR"
+    ],
+    ".PEEK": [
+     "MEM.SR"
+    ],
+    ".PUT": [
+     "FUNCS.SR"
+    ],
+    ".QDO": [
+     "PAGE0.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    ".QLARO": [
+     "PAGE0.SR"
+    ],
+    ".QPER": [
+     "PAGE0.SR"
+    ],
+    ".QUEST": [
+     "PAGE0.SR"
+    ],
+    ".REFD": [
+     "ALLOC.SR"
+    ],
+    ".REFI": [
+     "ALLOC.SR"
+    ],
+    ".SARG": [
+     "MEM.SR"
+    ],
+    ".SGET": [
+     "FUNCS.SR"
+    ],
+    ".STREF": [
+     "MEM.SR"
+    ],
+    ".SVAL": [
+     "FUNCS.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    ".TGET": [
+     "CRUTCH.SR"
+    ],
+    ".TPUT": [
+     "CRUTCH.SR"
+    ],
+    "C2": [
+     "PAGE0.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ],
+    "C4": [
+     "PAGE0.SR"
+    ],
+    "C5": [
+     "PAGE0.SR"
+    ],
+    "EVTKS": [
+     "EVAL.SR"
+    ],
+    "KBCK": [
+     "ALTINIT.SR"
+    ],
+    "LSCLA": [
+     "PAGE0.SR"
+    ],
+    "MKINS": [
+     "CODE.SR"
+    ],
+    "RBMSK": [
+     "PAGE0.SR"
+    ],
+    "SELF": [
+     "PAGE0.SR"
+    ],
+    "SVALO": [
+     "READ.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "END": 1,
+    "EVTK": 1,
+    "GETNOLIST": 3,
+    "KBCK": 1,
+    "MAKI": 1,
+    "MES": 1,
+    "NREL": 1,
+    "QEVAL": 1,
+    "QLEN": 1,
+    "QTO": 1,
+    "QUOTE": 1,
+    "SREL": 1,
+    "SVALO": 1,
+    "TITL": 1,
+    "TXT": 2,
+    "VAR": 2
+   },
+   "title": "CODE2"
+  },
+  {
+   "depends_on": {
+    "ALTINIT.SR": [
+     "JUNTA",
+     "MOUSE",
+     "VFLUSH",
+     "XPAND"
+    ],
+    "BLAST.SR": [
+     "ONEWAY",
+     "TWOWAY"
+    ],
+    "CODE.SR": [
+     "AGAIN",
+     "APRET",
+     "ATOM1",
+     "DONE1",
+     "EMPT1",
+     "EQ1",
+     "FET1",
+     "GET1",
+     "ISNEW",
+     "MAT1",
+     "MEM1",
+     "NULL",
+     "NUM1",
+     "PEEKR",
+     "PUT1",
+     "QFET",
+     "QUOT1",
+     "RPT1",
+     "TO1"
+    ],
+    "CODE2.SR": [
+     "APLY1",
+     "FOR1",
+     "KYBD",
+     "LEECH",
+     "STRVE",
+     "XEQ"
+    ],
+    "CRUTCH.SR": [
+     ".QERR",
+     "FILIN",
+     "READ1",
+     "STOP",
+     "USERL"
+    ],
+    "DISPLAY.SR": [
+     "DSPCH",
+     "STBCL",
+     "STBLT",
+     "STCLR",
+     "STCMP"
+    ],
+    "FILES.SR": [
+     "FCODE"
+    ],
+    "FPCLAS.SR": [
+     "FPCOD"
+    ],
+    "FUNCS.SR": [
+     ".IVAL"
+    ],
+    "MEM.SR": [
+     ".APC",
+     "MEMBITS",
+     "MEMSIZE"
+    ],
+    "PAGE0.SR": [
+     "XYBITS"
+    ],
+    "READ.SR": [
+     "RDSCAN",
+     "SEQNC"
+    ],
+    "SPLINE.SR": [
+     "SPLOT"
+    ],
+    "SSCAN.SR": [
+     "SSCOD"
+    ],
+    "TURTL.SR": [
+     "TURTL"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "COMM.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS"
+   ],
+   "labels": [
+    ".LOCS",
+    "CMAX",
+    "CODE0",
+    "CODE0S",
+    "CODES",
+    "CODESC",
+    "LOCS",
+    "SET3",
+    "X1",
+    "X1C"
+   ],
+   "language": "nova-asm",
+   "loc": 96,
+   "refs": {
+    ".APC": [
+     "MEM.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    "AGAIN": [
+     "CODE.SR"
+    ],
+    "APLY1": [
+     "CODE2.SR"
+    ],
+    "APRET": [
+     "CODE.SR"
+    ],
+    "ATOM1": [
+     "CODE.SR"
+    ],
+    "DONE1": [
+     "CODE.SR"
+    ],
+    "DSPCH": [
+     "DISPLAY.SR"
+    ],
+    "EMPT1": [
+     "CODE.SR"
+    ],
+    "EQ1": [
+     "CODE.SR"
+    ],
+    "FCODE": [
+     "FILES.SR"
+    ],
+    "FET1": [
+     "CODE.SR"
+    ],
+    "FILIN": [
+     "CRUTCH.SR"
+    ],
+    "FOR1": [
+     "CODE2.SR"
+    ],
+    "FPCOD": [
+     "FPCLAS.SR"
+    ],
+    "GET1": [
+     "CODE.SR"
+    ],
+    "ISNEW": [
+     "CODE.SR"
+    ],
+    "JUNTA": [
+     "ALTINIT.SR"
+    ],
+    "KYBD": [
+     "CODE2.SR"
+    ],
+    "LEECH": [
+     "CODE2.SR"
+    ],
+    "MAT1": [
+     "CODE.SR"
+    ],
+    "MEM1": [
+     "CODE.SR"
+    ],
+    "MEMBITS": [
+     "MEM.SR"
+    ],
+    "MEMSIZE": [
+     "MEM.SR"
+    ],
+    "MOUSE": [
+     "ALTINIT.SR"
+    ],
+    "NULL": [
+     "CODE.SR"
+    ],
+    "NUM1": [
+     "CODE.SR"
+    ],
+    "ONEWAY": [
+     "BLAST.SR"
+    ],
+    "PEEKR": [
+     "CODE.SR"
+    ],
+    "PUT1": [
+     "CODE.SR"
+    ],
+    "QFET": [
+     "CODE.SR"
+    ],
+    "QUOT1": [
+     "CODE.SR"
+    ],
+    "RDSCAN": [
+     "READ.SR"
+    ],
+    "READ1": [
+     "CRUTCH.SR"
+    ],
+    "RPT1": [
+     "CODE.SR"
+    ],
+    "SEQNC": [
+     "READ.SR"
+    ],
+    "SPLOT": [
+     "SPLINE.SR"
+    ],
+    "SSCOD": [
+     "SSCAN.SR"
+    ],
+    "STBCL": [
+     "DISPLAY.SR"
+    ],
+    "STBLT": [
+     "DISPLAY.SR"
+    ],
+    "STCLR": [
+     "DISPLAY.SR"
+    ],
+    "STCMP": [
+     "DISPLAY.SR"
+    ],
+    "STOP": [
+     "CRUTCH.SR"
+    ],
+    "STRVE": [
+     "CODE2.SR"
+    ],
+    "TO1": [
+     "CODE.SR"
+    ],
+    "TURTL": [
+     "TURTL.SR"
+    ],
+    "TWOWAY": [
+     "BLAST.SR"
+    ],
+    "USERL": [
+     "CRUTCH.SR"
+    ],
+    "VFLUSH": [
+     "ALTINIT.SR"
+    ],
+    "XEQ": [
+     "CODE2.SR"
+    ],
+    "XPAND": [
+     "ALTINIT.SR"
+    ],
+    "XYBITS": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "BEXT": 1,
+    "END": 1,
+    "GETNOLIST": 2,
+    "LOCS": 1,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1,
+    "TXT": 1,
+    "ZREL": 1
+   },
+   "title": "COMM"
+  },
+  {
+   "depends_on": {
+    "CRUTCH.SR": [
+     "SMALLTALK"
+    ],
+    "MEM.SR": [
+     "MEMBITS",
+     "MEMSIZE"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "CRANK.SR",
+   "group": "core-1972",
+   "includes": [],
+   "labels": [],
+   "language": "bcpl",
+   "loc": 23,
+   "refs": {
+    "MEMBITS": [
+     "MEM.SR"
+    ],
+    "MEMSIZE": [
+     "MEM.SR"
+    ],
+    "SMALLTALK": [
+     "CRUTCH.SR"
+    ]
+   },
+   "sections": {},
+   "title": null
+  },
+  {
+   "depends_on": {
+    "ALLOC.SR": [
+     ".LALO",
+     ".REFD"
+    ],
+    "ALTINIT.SR": [
+     "JUNTA"
+    ],
+    "EVAL.SR": [
+     ".ARET",
+     ".ERET",
+     ".EVAL",
+     ".FECH"
+    ],
+    "FLOAT.SR": [
+     "FLDI",
+     "FST"
+    ],
+    "FUNCS.SR": [
+     ".GETT",
+     ".INDX",
+     ".INTN",
+     ".SRET",
+     ".SVLI"
+    ],
+    "MEM.SR": [
+     ".LARG",
+     ".NEXT",
+     ".PNT",
+     "CR2VM",
+     "VM2CR"
+    ],
+    "PAGE0.SR": [
+     "LBMSK",
+     "LSCLA",
+     "MXATM",
+     "RBMSK",
+     "SCLAS",
+     "SELF",
+     "TLMEM",
+     "TOKEN",
+     "VALUE"
+    ],
+    "SSCAN.SR": [
+     ".GNB"
+    ]
+   },
+   "equates": [
+    "DISKROCH"
+   ],
+   "era_comment": null,
+   "file": "CRUTCH.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMALL.PARMS"
+   ],
+   "labels": [
+    ".CLF",
+    ".CLOS",
+    ".CR2V",
+    ".CRLF",
+    ".DISP",
+    ".ERR",
+    ".FLDI",
+    ".FNAM",
+    ".FST",
+    ".GETS",
+    ".IBMAX",
+    ".IBUF",
+    ".JUNTA",
+    ".OPEN",
+    ".PICK",
+    ".POCT",
+    ".QERR",
+    ".QTITL",
+    ".RATM",
+    ".RDBF",
+    ".READ",
+    ".RED1C",
+    ".ROCH",
+    ".SPRT",
+    ".STAK",
+    ".STIK",
+    ".TGET",
+    ".TOKENB",
+    ".TOKW",
+    ".TPUT",
+    ".TTRD",
+    ".VM2C",
+    "APOS",
+    "ASCBS",
+    "ASCI0",
+    "ASCLP",
+    "ASCRP",
+    "BELL",
+    "BIG",
+    "BLANK",
+    "BRETURN",
+    "BSTACK",
+    "BUFPT",
+    "C10",
+    "C100",
+    "C132",
+    "C141",
+    "C172",
+    "C25",
+    "C55",
+    "C56",
+    "C60",
+    "C71",
+    "C76",
+    "C8",
+    "CCNT",
+    "COLNO",
+    "COMNT",
+    "COMPR",
+    "CORPT",
+    "CPYT",
+    "CR",
+    "CRIN",
+    "CRLF",
+    "CRLFC",
+    "DIGCK",
+    "EFLG",
+    "ENDAT",
+    "ENDNM",
+    "ENTRY",
+    "EQL",
+    "ERR",
+    "FGET",
+    "FGT1",
+    "FI2",
+    "FILEOF",
+    "FILERR",
+    "FILIN",
+    "FILINC",
+    "FIXUP",
+    "FLOAT",
+    "FNAME",
+    "FNBLK",
+    "GBYT",
+    "HASH",
+    "HEND",
+    "HLOOP",
+    "HMARK",
+    "HOLD0",
+    "HOLD1",
+    "HSRET",
+    "IBUF",
+    "IBUFS",
+    "ID",
+    "INCPT",
+    "INCSV",
+    "INSTL",
+    "INT",
+    "INT1",
+    "INT2",
+    "INT3",
+    "INT4",
+    "INTB",
+    "JINTB",
+    "KILIN",
+    "KSTRM",
+    "LENG",
+    "LETCK",
+    "LOOK",
+    "LP1",
+    "LPAR",
+    "LPARS",
+    "LPIN",
+    "MAKLIS",
+    "MAKLP",
+    "MAXCOL",
+    "MPTR",
+    "NEQ",
+    "NNUM1",
+    "NNUM2",
+    "NO1",
+    "NO2",
+    "NUM",
+    "OLOOP",
+    "P2P",
+    "P2P1",
+    "P2RT",
+    "PARCT",
+    "PASS",
+    "PBYT",
+    "PICK",
+    "PICKC",
+    "PLEV",
+    "PNAME",
+    "PNPTR",
+    "POC1",
+    "POCT",
+    "POCTC",
+    "PRIN1",
+    "PRIN1C",
+    "QERR",
+    "QLOOP",
+    "RADIXX",
+    "RATOM",
+    "RATOMS",
+    "RATPT",
+    "RATRET",
+    "RATX",
+    "RDBUF",
+    "RDBUFS",
+    "RDECO",
+    "RDNXT",
+    "RDPTR",
+    "READ",
+    "READ1",
+    "READ1C",
+    "READ2",
+    "READ4",
+    "READC",
+    "RED1",
+    "RED11",
+    "RED12",
+    "RED1C",
+    "RED1RT",
+    "REDRT",
+    "REJECT",
+    "RESTR",
+    "RP1",
+    "RPAR",
+    "RPARS",
+    "RPIN",
+    "RUBIN",
+    "SAV0",
+    "SAV1",
+    "SAV2",
+    "SAV3",
+    "SAV3X",
+    "SAVER",
+    "SCAN",
+    "SIGN",
+    "SLEN",
+    "SMALLTALK",
+    "SPACE",
+    "SPR1",
+    "SPRT",
+    "SPRTC",
+    "SPRTC1",
+    "SPTR",
+    "ST2CORC",
+    "STACK",
+    "STACKS",
+    "STAKPT",
+    "STIK",
+    "STIKC",
+    "STLEN",
+    "STLOOP",
+    "STOP",
+    "STOPC",
+    "STPRT",
+    "STREAM",
+    "STRET",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "TEMP",
+    "TGT1",
+    "TMP",
+    "TOKENB",
+    "TOKPT",
+    "TRACE",
+    "TRACEC",
+    "TRACX",
+    "TTGET",
+    "TTPUT",
+    "TTRD",
+    "TTRDC",
+    "TTRDR",
+    "TTX",
+    "USERL",
+    "USERLC",
+    "VAL",
+    "VECB",
+    "VLEN",
+    "WLOOP",
+    "X1",
+    "ZET"
+   ],
+   "language": "nova-asm",
+   "loc": 969,
+   "refs": {
+    ".ARET": [
+     "EVAL.SR"
+    ],
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".GETT": [
+     "FUNCS.SR"
+    ],
+    ".GNB": [
+     "SSCAN.SR"
+    ],
+    ".INDX": [
+     "FUNCS.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".LALO": [
+     "ALLOC.SR"
+    ],
+    ".LARG": [
+     "MEM.SR"
+    ],
+    ".NEXT": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".REFD": [
+     "ALLOC.SR"
+    ],
+    ".SRET": [
+     "FUNCS.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "CR2VM": [
+     "MEM.SR"
+    ],
+    "FLDI": [
+     "FLOAT.SR"
+    ],
+    "FST": [
+     "FLOAT.SR"
+    ],
+    "JUNTA": [
+     "ALTINIT.SR"
+    ],
+    "LBMSK": [
+     "PAGE0.SR"
+    ],
+    "LSCLA": [
+     "PAGE0.SR"
+    ],
+    "MXATM": [
+     "PAGE0.SR"
+    ],
+    "RBMSK": [
+     "PAGE0.SR"
+    ],
+    "SCLAS": [
+     "PAGE0.SR"
+    ],
+    "SELF": [
+     "PAGE0.SR"
+    ],
+    "TLMEM": [
+     "PAGE0.SR"
+    ],
+    "TOKEN": [
+     "PAGE0.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ],
+    "VM2CR": [
+     "MEM.SR"
+    ]
+   },
+   "sections": {
+    "BEXT": 1,
+    "CLF": 1,
+    "CLOS": 1,
+    "CRLF": 1,
+    "DISP": 1,
+    "END": 1,
+    "ERR": 1,
+    "FLDI": 1,
+    "FNAM": 1,
+    "FST": 1,
+    "GETNOLIST": 3,
+    "GETS": 1,
+    "IBMAX": 1,
+    "IBUF": 1,
+    "JUNTA": 1,
+    "NREL": 1,
+    "OPEN": 1,
+    "PICK": 1,
+    "POCT": 1,
+    "QERR": 1,
+    "QTITL": 1,
+    "RATM": 1,
+    "RDBF": 1,
+    "READ": 1,
+    "ROCH": 1,
+    "SPRT": 1,
+    "SREL": 2,
+    "STAK": 1,
+    "STIK": 1,
+    "TGET": 1,
+    "TITL": 1,
+    "TOKENB": 1,
+    "TOKW": 1,
+    "TPUT": 1,
+    "TTRD": 1,
+    "TXT": 3,
+    "ZREL": 1
+   },
+   "title": "CRUTCH"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "DOMOD.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    "MDCON",
+    "MDDIM",
+    "MDDIMC",
+    "MDINC",
+    "MDINCC",
+    "RETRN",
+    "SVTEN",
+    "SXTEN"
+   ],
+   "language": "nova-asm",
+   "loc": 49,
+   "refs": {},
+   "sections": {
+    "END": 1,
+    "GETNOLIST": 3,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "DOMOD"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".ARET",
+     ".EVAL",
+     ".FECH"
+    ],
+    "FUNCS.SR": [
+     ".ISIT",
+     ".IVAL",
+     ".SVLI"
+    ],
+    "MEM.SR": [
+     ".LINS",
+     ".SINS",
+     ".SNST"
+    ],
+    "PAGE0.SR": [
+     "C2",
+     "C4",
+     "SCLAS",
+     "VALUE"
+    ],
+    "READ.SR": [
+     "SVALO"
+    ],
+    "SSCAN.SR": [
+     ".PTB",
+     ".SSCAN"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "DSPCH.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".BFCON",
+    ".BFLN",
+    ".BUF",
+    ".CKPR",
+    ".DBUF",
+    ".DSLB",
+    ".DSRB",
+    ".FCLR",
+    ".GTIN",
+    ".GTMES",
+    ".GTWD",
+    ".INLB",
+    ".INPT",
+    ".INRB",
+    ".JPTB",
+    ".LAST",
+    ".MCHRS",
+    ".MOOD",
+    ".MSESW",
+    ".MSEX",
+    ".MSEY",
+    ".MTOKS",
+    ".MWRDS",
+    ".PSTG",
+    ".RELX",
+    ".RELY",
+    ".RLHT",
+    ".RLWD",
+    ".RTNC",
+    ".RTNW",
+    ".RTNX",
+    ".RTNY",
+    ".SCRL",
+    ".STRMD",
+    ".SVALO",
+    ".UPDT",
+    ".WNOV",
+    "ALL",
+    "BCKSP",
+    "BCSP",
+    "BFCON",
+    "CHKMS",
+    "CHKMSC",
+    "CHROU",
+    "CLEARC",
+    "CLEARS",
+    "DBUF",
+    "DECVL",
+    "DOCHR",
+    "DODSP",
+    "DODSPC",
+    "DOSCL",
+    "DSLB",
+    "DSPCH",
+    "DSPCHC",
+    "DSRB",
+    "ENDS",
+    "FDCHR",
+    "FDCHRC",
+    "FDTOK",
+    "FDTOKC",
+    "FDWRD",
+    "FDWRDC",
+    "GOTMS",
+    "GOTMSC",
+    "INLB",
+    "INPT",
+    "INRB",
+    "JMPTB",
+    "JMPTBA",
+    "LITBF",
+    "LSTIM",
+    "MCHRS",
+    "MOOD",
+    "MSESW",
+    "MSEX",
+    "MSEY",
+    "MTOKS",
+    "MWRDS",
+    "NOFIT",
+    "NOMSE",
+    "NTIN",
+    "NXCHR",
+    "OFFVL",
+    "PTBST",
+    "RTNC",
+    "RTNW",
+    "RTNX",
+    "RTNY",
+    "RTRN2",
+    "SHOW",
+    "SHOWC",
+    "SLEN",
+    "SPACE",
+    "SSTBL",
+    "STRFX",
+    "STRLP",
+    "STRMD",
+    "SVCHR",
+    "TINY",
+    "UNIMP",
+    "UNIMPC"
+   ],
+   "language": "nova-asm",
+   "loc": 473,
+   "refs": {
+    ".ARET": [
+     "EVAL.SR"
+    ],
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".ISIT": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LINS": [
+     "MEM.SR"
+    ],
+    ".PTB": [
+     "SSCAN.SR"
+    ],
+    ".SINS": [
+     "MEM.SR"
+    ],
+    ".SNST": [
+     "MEM.SR"
+    ],
+    ".SSCAN": [
+     "SSCAN.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "C2": [
+     "PAGE0.SR"
+    ],
+    "C4": [
+     "PAGE0.SR"
+    ],
+    "SCLAS": [
+     "PAGE0.SR"
+    ],
+    "SVALO": [
+     "READ.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "BFCON": 1,
+    "BFLN": 1,
+    "BUF": 1,
+    "CKPR": 1,
+    "DBUF": 1,
+    "DSLB": 1,
+    "DSRB": 1,
+    "END": 1,
+    "FCLR": 1,
+    "GETNOLIST": 3,
+    "GTIN": 1,
+    "GTMES": 1,
+    "GTWD": 1,
+    "INLB": 1,
+    "INPT": 1,
+    "INRB": 1,
+    "JPTB": 1,
+    "LAST": 1,
+    "MCHRS": 1,
+    "MOOD": 1,
+    "MSESW": 1,
+    "MSEX": 1,
+    "MSEY": 1,
+    "MTOKS": 1,
+    "MWRDS": 1,
+    "NREL": 1,
+    "PSTG": 1,
+    "RELX": 1,
+    "RELY": 1,
+    "RLHT": 1,
+    "RLWD": 1,
+    "RTNC": 1,
+    "RTNW": 1,
+    "RTNX": 1,
+    "RTNY": 1,
+    "SCRL": 1,
+    "SREL": 1,
+    "STRMD": 1,
+    "SVALO": 1,
+    "TITL": 1,
+    "UPDT": 1,
+    "WNOV": 1
+   },
+   "title": "DSPCH"
+  },
+  {
+   "depends_on": {
+    "ALLOC.SR": [
+     ".REFI"
+    ],
+    "ALTINIT.SR": [
+     "KBINT"
+    ],
+    "CODE2.SR": [
+     "USRX"
+    ],
+    "COMM.SR": [
+     "CODES"
+    ],
+    "CRUTCH.SR": [
+     ".ERR",
+     ".QERR",
+     "TRACE"
+    ],
+    "FUNCS.SR": [
+     ".FIND",
+     ".ISIT",
+     ".PUT",
+     ".SRET",
+     ".SVAL",
+     ".SVLI",
+     "CACTS"
+    ],
+    "MEM.SR": [
+     ".AMPC",
+     ".APC",
+     ".NEXT",
+     ".PEEK",
+     ".SSLF",
+     "AXPC",
+     "XPK"
+    ],
+    "PAGE0.SR": [
+     ".QPER",
+     ".QUEST",
+     "ATCLS",
+     "BHMEM",
+     "C2",
+     "C3",
+     "EMPTY",
+     "LSCLA",
+     "MASTER",
+     "MXATM",
+     "NCLAS",
+     "RCMSK",
+     "SELF",
+     "TOKEN",
+     "VALUE"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "EVAL.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMALL.PARMS"
+   ],
+   "labels": [
+    ".ARET",
+    ".AXPC",
+    ".CACT",
+    ".CODES",
+    ".CONDS",
+    ".ER1",
+    ".ERET",
+    ".EVAL",
+    ".FECH",
+    ".FMO",
+    ".MACH",
+    ".MXNUM",
+    ".PC",
+    ".QBANG",
+    ".QCODE",
+    ".QCOLN",
+    ".QM",
+    ".QMACH",
+    ".QNOEV",
+    ".QUOT",
+    ".SIB",
+    ".USRX",
+    ".XPK",
+    "ACTIV",
+    "AMODE",
+    "AMXPC",
+    "ARET",
+    "ATORN",
+    "BIND",
+    "CLASX",
+    "CONDS",
+    "DOQT",
+    "EFIND",
+    "EFINDS",
+    "EL1",
+    "EM1",
+    "EMODE",
+    "ERET",
+    "ERR1",
+    "ERR2",
+    "EVAL",
+    "EVTK",
+    "EVTK1",
+    "EVTKS",
+    "FARET",
+    "FARFECH",
+    "FETCH",
+    "FM3",
+    "FM6",
+    "FM6A",
+    "FM7",
+    "FMODE",
+    "GLOBX",
+    "INS",
+    "INS1",
+    "INSTX",
+    "JEFI",
+    "JEMO",
+    "JER2",
+    "JJ",
+    "JMXPK",
+    "JTORI",
+    "MACH",
+    "MACH1",
+    "MACH2",
+    "MACHLP",
+    "MESSX",
+    "MXPK",
+    "NOVAD",
+    "NUM",
+    "PASRT",
+    "PKT",
+    "QUOT",
+    "RBRAK",
+    "RETNX",
+    "RNIL",
+    "RUN",
+    "SINT",
+    "T",
+    "TORI",
+    "UGCON",
+    "UGER1",
+    "UGFMO",
+    "UGMAC",
+    "UGQOT",
+    "VDRET",
+    "VOID"
+   ],
+   "language": "nova-asm",
+   "loc": 398,
+   "refs": {
+    ".AMPC": [
+     "MEM.SR"
+    ],
+    ".APC": [
+     "MEM.SR"
+    ],
+    ".ERR": [
+     "CRUTCH.SR"
+    ],
+    ".FIND": [
+     "FUNCS.SR"
+    ],
+    ".ISIT": [
+     "FUNCS.SR"
+    ],
+    ".NEXT": [
+     "MEM.SR"
+    ],
+    ".PEEK": [
+     "MEM.SR"
+    ],
+    ".PUT": [
+     "FUNCS.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    ".QPER": [
+     "PAGE0.SR"
+    ],
+    ".QUEST": [
+     "PAGE0.SR"
+    ],
+    ".REFI": [
+     "ALLOC.SR"
+    ],
+    ".SRET": [
+     "FUNCS.SR"
+    ],
+    ".SSLF": [
+     "MEM.SR"
+    ],
+    ".SVAL": [
+     "FUNCS.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "ATCLS": [
+     "PAGE0.SR"
+    ],
+    "AXPC": [
+     "MEM.SR"
+    ],
+    "BHMEM": [
+     "PAGE0.SR"
+    ],
+    "C2": [
+     "PAGE0.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ],
+    "CACTS": [
+     "FUNCS.SR"
+    ],
+    "CODES": [
+     "COMM.SR"
+    ],
+    "EMPTY": [
+     "PAGE0.SR"
+    ],
+    "KBINT": [
+     "ALTINIT.SR"
+    ],
+    "LSCLA": [
+     "PAGE0.SR"
+    ],
+    "MASTER": [
+     "PAGE0.SR"
+    ],
+    "MXATM": [
+     "PAGE0.SR"
+    ],
+    "NCLAS": [
+     "PAGE0.SR"
+    ],
+    "RCMSK": [
+     "PAGE0.SR"
+    ],
+    "SELF": [
+     "PAGE0.SR"
+    ],
+    "TOKEN": [
+     "PAGE0.SR"
+    ],
+    "TRACE": [
+     "CRUTCH.SR"
+    ],
+    "USRX": [
+     "CODE2.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ],
+    "XPK": [
+     "MEM.SR"
+    ]
+   },
+   "sections": {
+    "ARET": 1,
+    "AXPC": 1,
+    "CACT": 1,
+    "CODES": 1,
+    "CONDS": 1,
+    "END": 1,
+    "ERET": 1,
+    "EVAL": 1,
+    "FECH": 1,
+    "FMO": 1,
+    "GETNOLIST": 3,
+    "MACH": 1,
+    "MXNUM": 1,
+    "NREL": 2,
+    "PC": 1,
+    "QBANG": 1,
+    "QCODE": 1,
+    "QCOLN": 1,
+    "QM": 1,
+    "QMACH": 1,
+    "QNOEV": 1,
+    "QUOT": 1,
+    "SIB": 1,
+    "SREL": 2,
+    "TITL": 1,
+    "TXT": 2,
+    "USRX": 1,
+    "XPK": 1,
+    "ZREL": 1
+   },
+   "title": "EVAL"
+  },
+  {
+   "depends_on": {
+    "FONT.SR": [
+     ".FONT"
+    ],
+    "MEM.SR": [
+     ".DLOAD",
+     ".LOAD",
+     ".SA0",
+     ".SCL",
+     ".SGL",
+     ".SME",
+     ".SMO",
+     ".SPC",
+     ".SRE",
+     ".STOR",
+     "MEMBITS"
+    ],
+    "PAGE0.SR": [
+     ".ARA0",
+     ".ARCL",
+     ".ARGL",
+     ".ARIN",
+     ".ARME",
+     ".ARMO",
+     ".ARPC",
+     ".ARRE",
+     ".COMP",
+     ".DWIDE",
+     ".LOCS",
+     "ATTN",
+     "BHMEM",
+     "ERLOC",
+     "MSMSK",
+     "SELF",
+     "TLMEM",
+     "VALUE",
+     "XYBITS",
+     "XYCB",
+     "XYCB3"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "FIRST.SR",
+   "group": "core-1972",
+   "includes": [],
+   "labels": [
+    ".CRANK",
+    "BRET",
+    "MAIN",
+    "MAINC"
+   ],
+   "language": "nova-asm",
+   "loc": 68,
+   "refs": {
+    ".ARA0": [
+     "PAGE0.SR"
+    ],
+    ".ARCL": [
+     "PAGE0.SR"
+    ],
+    ".ARGL": [
+     "PAGE0.SR"
+    ],
+    ".ARIN": [
+     "PAGE0.SR"
+    ],
+    ".ARME": [
+     "PAGE0.SR"
+    ],
+    ".ARMO": [
+     "PAGE0.SR"
+    ],
+    ".ARPC": [
+     "PAGE0.SR"
+    ],
+    ".ARRE": [
+     "PAGE0.SR"
+    ],
+    ".COMP": [
+     "PAGE0.SR"
+    ],
+    ".DLOAD": [
+     "MEM.SR"
+    ],
+    ".DWIDE": [
+     "PAGE0.SR"
+    ],
+    ".FONT": [
+     "FONT.SR"
+    ],
+    ".LOAD": [
+     "MEM.SR"
+    ],
+    ".LOCS": [
+     "PAGE0.SR"
+    ],
+    ".SA0": [
+     "MEM.SR"
+    ],
+    ".SCL": [
+     "MEM.SR"
+    ],
+    ".SGL": [
+     "MEM.SR"
+    ],
+    ".SME": [
+     "MEM.SR"
+    ],
+    ".SMO": [
+     "MEM.SR"
+    ],
+    ".SPC": [
+     "MEM.SR"
+    ],
+    ".SRE": [
+     "MEM.SR"
+    ],
+    ".STOR": [
+     "MEM.SR"
+    ],
+    "ATTN": [
+     "PAGE0.SR"
+    ],
+    "BHMEM": [
+     "PAGE0.SR"
+    ],
+    "ERLOC": [
+     "PAGE0.SR"
+    ],
+    "MEMBITS": [
+     "MEM.SR"
+    ],
+    "MSMSK": [
+     "PAGE0.SR"
+    ],
+    "SELF": [
+     "PAGE0.SR"
+    ],
+    "TLMEM": [
+     "PAGE0.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ],
+    "XYBITS": [
+     "PAGE0.SR"
+    ],
+    "XYCB": [
+     "PAGE0.SR"
+    ],
+    "XYCB3": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "ARCL": 1,
+    "ARGL": 1,
+    "ARIN": 1,
+    "ARME": 1,
+    "ARMO": 1,
+    "ARPC": 1,
+    "ARRE": 1,
+    "BEXT": 1,
+    "BEXTZ": 7,
+    "COMP": 1,
+    "CRANK": 1,
+    "DLOAD": 1,
+    "DWIDE": 1,
+    "END": 1,
+    "FONT": 1,
+    "LOAD": 1,
+    "LOCS": 1,
+    "NREL": 1,
+    "SCL": 1,
+    "SGL": 1,
+    "SME": 1,
+    "SMO": 1,
+    "SPC": 1,
+    "SREL": 1,
+    "STOR": 1,
+    "TITL": 1
+   },
+   "title": "FIRST"
+  },
+  {
+   "depends_on": {
+    "CODE.SR": [
+     "MKINS"
+    ],
+    "CRUTCH.SR": [
+     ".QERR"
+    ],
+    "PAGE0.SR": [
+     "FPCLAS"
+    ]
+   },
+   "equates": [
+    "AAM",
+    "AAN",
+    "AC0",
+    "AC1",
+    "ACB",
+    "ACNO",
+    "DIVX",
+    "E1",
+    "E2",
+    "I",
+    "M1",
+    "M2",
+    "MULX",
+    "N1",
+    "N2",
+    "S1",
+    "S2",
+    "SPARE",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "TMB"
+   ],
+   "era_comment": null,
+   "file": "FLOAT.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS"
+   ],
+   "labels": [
+    ".ACCK",
+    ".ARET",
+    ".ARGCHK",
+    ".EPR",
+    ".ERR",
+    ".ERTAB",
+    ".FAD",
+    ".FCM",
+    ".FDV",
+    ".FLD",
+    ".FLDI",
+    ".FML",
+    ".FNEG",
+    ".FSB",
+    ".FSN",
+    ".FST",
+    ".FTR",
+    ".MKINS",
+    ".RRET",
+    ".WORK",
+    "ACBEG",
+    "ACCK1",
+    "ACCK2",
+    "ACER",
+    "ACMSK",
+    "ACNON",
+    "AD1N",
+    "ADD1",
+    "ADD2",
+    "ALZ",
+    "ARET1",
+    "ARET2",
+    "ARGC1",
+    "ARGC2",
+    "C31",
+    "C4",
+    "CALLER",
+    "CM",
+    "CM1N",
+    "CMA",
+    "CMB",
+    "CMC",
+    "CMZ",
+    "D0",
+    "D1",
+    "D2",
+    "D3",
+    "DIV0",
+    "DIVER",
+    "ENDWK",
+    "ENTR",
+    "ENTR1",
+    "ENTR2",
+    "ERR1",
+    "ERR2",
+    "ERT0",
+    "ERT2",
+    "ERT3",
+    "ERTAB",
+    "FAD",
+    "FARG0",
+    "FCM",
+    "FDV",
+    "FLD",
+    "FLDI",
+    "FML",
+    "FNEG",
+    "FPaccheck",
+    "FParet",
+    "FPargcheck",
+    "FPenter",
+    "FPerrprint",
+    "FPerrxx",
+    "FPrret",
+    "FPwork",
+    "FSB",
+    "FSN",
+    "FST",
+    "FTR",
+    "FTRER",
+    "HIZ",
+    "LCON",
+    "NO1",
+    "NO16",
+    "NO2",
+    "NORMALIZE",
+    "NOSH",
+    "NOSHZ",
+    "PRESHIFT",
+    "PT0",
+    "RET1",
+    "RETM1",
+    "RRET1",
+    "RRET2",
+    "SB1N",
+    "SE2",
+    "SE4",
+    "TMPAC",
+    "TR16",
+    "X2",
+    "Y2",
+    "ZRET"
+   ],
+   "language": "nova-asm",
+   "loc": 1019,
+   "refs": {
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    "FPCLAS": [
+     "PAGE0.SR"
+    ],
+    "MKINS": [
+     "CODE.SR"
+    ]
+   },
+   "sections": {
+    "ACCK": 2,
+    "ARET": 2,
+    "ARGCHK": 2,
+    "BEXT": 12,
+    "BEXTZ": 1,
+    "BLK": 10,
+    "DMR": 1,
+    "END": 2,
+    "EPR": 2,
+    "ERR": 2,
+    "ERTAB": 2,
+    "FAD": 1,
+    "FCM": 1,
+    "FDV": 1,
+    "FLD": 1,
+    "FLDI": 2,
+    "FML": 1,
+    "FNEG": 1,
+    "FSB": 1,
+    "FSN": 1,
+    "FST": 1,
+    "FTR": 1,
+    "GETNOLIST": 1,
+    "MKINS": 1,
+    "NREL": 1,
+    "RRET": 2,
+    "SREL": 3,
+    "TITL": 1,
+    "WORK": 2
+   },
+   "title": "BCPLFP"
+  },
+  {
+   "depends_on": {
+    "MEM.SR": [
+     ".PNT"
+    ],
+    "SSCAN.SR": [
+     ".SMF"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "FNDMS.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".BACKUP",
+    ".CHKMS",
+    ".CHR",
+    ".DMSW",
+    ".DOJST",
+    ".FRMW",
+    ".FRMX",
+    ".GTWD",
+    ".INHT",
+    ".INITSW",
+    ".INX",
+    ".INY",
+    ".JSTSW",
+    ".LNTB",
+    ".MSEX",
+    ".MSEY",
+    ".MSRTN",
+    ".MWIDTH",
+    ".MWRDS",
+    ".NWID",
+    ".RTNC",
+    ".RTNW",
+    ".RTNX",
+    ".RTNY",
+    ".STJST",
+    ".THISLINE",
+    "BACKUP",
+    "BACKUPC",
+    "BEFOREX",
+    "BIGSPC",
+    "CHKWRD",
+    "CNTFLG",
+    "CR",
+    "DELIM",
+    "DRTN",
+    "FINISH",
+    "FIRSTBYTE",
+    "FNDCHR",
+    "FNDCHRC",
+    "FNDTOK",
+    "FNDTOKC",
+    "FORWORD",
+    "FRTN",
+    "GOTTA",
+    "INITSW",
+    "JSTSPC",
+    "LITINIT",
+    "LNPCK",
+    "LTRTN",
+    "MCURX",
+    "MSPCK",
+    "MWIDTH",
+    "MWIDTHC",
+    "NOINIT",
+    "NOTDELIM",
+    "PICKTOK",
+    "QFLG",
+    "QRTN",
+    "QUOTE",
+    "REGULAR",
+    "RETRN",
+    "RIGHTX",
+    "SPACE",
+    "SVWD",
+    "TEMP",
+    "TKPCK",
+    "TRTN",
+    "WDRTN"
+   ],
+   "language": "nova-asm",
+   "loc": 396,
+   "refs": {
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".SMF": [
+     "SSCAN.SR"
+    ]
+   },
+   "sections": {
+    "BACKUP": 1,
+    "CHKMS": 1,
+    "CHR": 1,
+    "DMSW": 1,
+    "DOJST": 1,
+    "END": 1,
+    "FRMW": 1,
+    "FRMX": 1,
+    "GETNOLIST": 3,
+    "GTWD": 1,
+    "INHT": 1,
+    "INITSW": 1,
+    "INX": 1,
+    "INY": 1,
+    "JSTSW": 1,
+    "LNTB": 1,
+    "MSEX": 1,
+    "MSEY": 1,
+    "MSRTN": 1,
+    "MWIDTH": 1,
+    "MWRDS": 1,
+    "NREL": 1,
+    "NWID": 1,
+    "RTNC": 1,
+    "RTNW": 1,
+    "RTNX": 1,
+    "RTNY": 1,
+    "SREL": 1,
+    "STJST": 1,
+    "THISLINE": 1,
+    "TITL": 1
+   },
+   "title": "FNDMS"
+  },
+  {
+   "depends_on": {
+    "CODE.SR": [
+     ".FALS",
+     "RSELF"
+    ],
+    "EVAL.SR": [
+     ".ARET",
+     ".ERET",
+     ".EVAL",
+     ".FECH"
+    ],
+    "FLOAT.SR": [
+     "FAD",
+     "FCM",
+     "FDV",
+     "FLD",
+     "FLDI",
+     "FML",
+     "FSB",
+     "FST",
+     "FTR"
+    ],
+    "FUNCS.SR": [
+     ".INDX",
+     ".INTN",
+     ".ISIT",
+     ".IVAL",
+     ".SVLI"
+    ],
+    "MEM.SR": [
+     ".AMPC",
+     ".PEEK"
+    ],
+    "PAGE0.SR": [
+     ".QPER",
+     "C3",
+     "EMPTY",
+     "FPCLAS",
+     "VALUE"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "FPCLAS.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.SYMS",
+    "SMALL.OPS",
+    "SMALL.PARMS"
+   ],
+   "labels": [
+    ".FLD",
+    ".FLDI",
+    ".FSB",
+    ".FST",
+    ".FTR",
+    ".RSELF",
+    "ARGT",
+    "FALSARG",
+    "FPART",
+    "FPCOD",
+    "FPCODC",
+    "FRTN",
+    "IARG",
+    "IPART",
+    "ISNW",
+    "IXT",
+    "LSELF",
+    "OPS",
+    "OPTB",
+    "SET3",
+    "T3",
+    "X1"
+   ],
+   "language": "nova-asm",
+   "loc": 143,
+   "refs": {
+    ".AMPC": [
+     "MEM.SR"
+    ],
+    ".ARET": [
+     "EVAL.SR"
+    ],
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".FALS": [
+     "CODE.SR"
+    ],
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".INDX": [
+     "FUNCS.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".ISIT": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".PEEK": [
+     "MEM.SR"
+    ],
+    ".QPER": [
+     "PAGE0.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ],
+    "EMPTY": [
+     "PAGE0.SR"
+    ],
+    "FAD": [
+     "FLOAT.SR"
+    ],
+    "FCM": [
+     "FLOAT.SR"
+    ],
+    "FDV": [
+     "FLOAT.SR"
+    ],
+    "FLD": [
+     "FLOAT.SR"
+    ],
+    "FLDI": [
+     "FLOAT.SR"
+    ],
+    "FML": [
+     "FLOAT.SR"
+    ],
+    "FPCLAS": [
+     "PAGE0.SR"
+    ],
+    "FSB": [
+     "FLOAT.SR"
+    ],
+    "FST": [
+     "FLOAT.SR"
+    ],
+    "FTR": [
+     "FLOAT.SR"
+    ],
+    "RSELF": [
+     "CODE.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "END": 1,
+    "FLD": 1,
+    "FLDI": 1,
+    "FSB": 1,
+    "FST": 1,
+    "FTR": 1,
+    "GETNOLIST": 3,
+    "NREL": 1,
+    "RSELF": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "FPCLAS"
+  },
+  {
+   "depends_on": {
+    "ALLOC.SR": [
+     ".LALO",
+     ".REFD",
+     ".REFI"
+    ],
+    "ALTINIT.SR": [
+     "PRTON"
+    ],
+    "CRUTCH.SR": [
+     ".QERR"
+    ],
+    "EVAL.SR": [
+     ".EVAL",
+     "EFINDS",
+     "GLOBX",
+     "MESSX"
+    ],
+    "FLOAT.SR": [
+     "FLD",
+     "FTR"
+    ],
+    "MEM.SR": [
+     ".SSLF",
+     ".STREF"
+    ],
+    "PAGE0.SR": [
+     "BHMEM",
+     "C2",
+     "C4",
+     "ERLOC",
+     "FPCLAS",
+     "MXATM",
+     "NCLAS",
+     "RCMSK",
+     "SELF",
+     "TLMEM",
+     "TOKEN",
+     "VALUE"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "FUNCS.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMALL.PARMS"
+   ],
+   "labels": [
+    ".ARTB",
+    ".EFI",
+    ".FIND",
+    ".FLD",
+    ".FTR",
+    ".GETT",
+    ".INDX",
+    ".INS",
+    ".INTN",
+    ".ISIT",
+    ".IVAL",
+    ".MXNUM",
+    ".PRON",
+    ".PUT",
+    ".QEROR",
+    ".SGET",
+    ".SPUT",
+    ".SRET",
+    ".SVAL",
+    ".SVLI",
+    ".TOPL",
+    "ALERR",
+    "ALERRS",
+    "ARCK",
+    "AREC",
+    "ART2",
+    "ARTAB",
+    "ARTBS",
+    "CACT",
+    "CACTS",
+    "ERR",
+    "FERR",
+    "FIND",
+    "FIND3",
+    "FIND4",
+    "FINDX",
+    "FIRSTOFFUNCS",
+    "FND3A",
+    "GADDR",
+    "GADDRC",
+    "GCHEK",
+    "GET2",
+    "GET3",
+    "GET4",
+    "GET4A",
+    "GET5",
+    "GET7",
+    "GETRT",
+    "GLDIS",
+    "GMSK",
+    "GNVR",
+    "GRET",
+    "GTER",
+    "HAL2",
+    "HAL3",
+    "HFR1",
+    "HFR2",
+    "HFR3",
+    "HFR4",
+    "HFR5",
+    "HFRE",
+    "HOLD3",
+    "INDX",
+    "INDX1",
+    "INDX2",
+    "INDX3",
+    "INSOF",
+    "INT0",
+    "INT1",
+    "INT3",
+    "INTN",
+    "ISAV0",
+    "ISAV3",
+    "ISIT",
+    "IVAL",
+    "IVERR",
+    "IVRET",
+    "LASTOFCODE",
+    "MSI1",
+    "NAME",
+    "NERR",
+    "NEWI",
+    "NOTI",
+    "NQERR",
+    "NSYS",
+    "OHNO",
+    "PRET",
+    "PTER",
+    "PUT",
+    "PUT2",
+    "PUTT1",
+    "PVAL",
+    "QERR",
+    "SGET",
+    "SGET2",
+    "SGET3",
+    "SIBAS",
+    "SIOFF",
+    "SIZEC",
+    "SMLINT",
+    "SPUT",
+    "SRE1",
+    "SRE2",
+    "SRETN",
+    "STCALC",
+    "STCALL",
+    "SV0",
+    "SV3",
+    "SVAL",
+    "SVLI",
+    "TBL0",
+    "TBLEND",
+    "TEMP1"
+   ],
+   "language": "nova-asm",
+   "loc": 494,
+   "refs": {
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".LALO": [
+     "ALLOC.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    ".REFD": [
+     "ALLOC.SR"
+    ],
+    ".REFI": [
+     "ALLOC.SR"
+    ],
+    ".SSLF": [
+     "MEM.SR"
+    ],
+    ".STREF": [
+     "MEM.SR"
+    ],
+    "BHMEM": [
+     "PAGE0.SR"
+    ],
+    "C2": [
+     "PAGE0.SR"
+    ],
+    "C4": [
+     "PAGE0.SR"
+    ],
+    "EFINDS": [
+     "EVAL.SR"
+    ],
+    "ERLOC": [
+     "PAGE0.SR"
+    ],
+    "FLD": [
+     "FLOAT.SR"
+    ],
+    "FPCLAS": [
+     "PAGE0.SR"
+    ],
+    "FTR": [
+     "FLOAT.SR"
+    ],
+    "GLOBX": [
+     "EVAL.SR"
+    ],
+    "MESSX": [
+     "EVAL.SR"
+    ],
+    "MXATM": [
+     "PAGE0.SR"
+    ],
+    "NCLAS": [
+     "PAGE0.SR"
+    ],
+    "PRTON": [
+     "ALTINIT.SR"
+    ],
+    "RCMSK": [
+     "PAGE0.SR"
+    ],
+    "SELF": [
+     "PAGE0.SR"
+    ],
+    "TLMEM": [
+     "PAGE0.SR"
+    ],
+    "TOKEN": [
+     "PAGE0.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "ARTB": 1,
+    "EFI": 1,
+    "END": 1,
+    "FIND": 1,
+    "FLD": 1,
+    "FTR": 1,
+    "GETNOLIST": 3,
+    "GETT": 1,
+    "INDX": 1,
+    "INS": 1,
+    "INTN": 1,
+    "ISIT": 1,
+    "IVAL": 1,
+    "MXNUM": 1,
+    "NREL": 1,
+    "PRON": 1,
+    "PUT": 1,
+    "QEROR": 1,
+    "SGET": 1,
+    "SPUT": 1,
+    "SREL": 1,
+    "SRET": 1,
+    "SVAL": 1,
+    "SVLI": 1,
+    "TITL": 1,
+    "TOPL": 1,
+    "TXT": 6,
+    "ZREL": 1
+   },
+   "title": "FUNCS"
+  },
+  {
+   "depends_on": {},
+   "equates": [
+    "ksz"
+   ],
+   "era_comment": null,
+   "file": "GCHAR.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS"
+   ],
+   "labels": [
+    ".mkeys",
+    ".parry",
+    ".statm1",
+    "GCHAR",
+    "GCHARC",
+    "bitlp",
+    "bitoff",
+    "c200",
+    "chang",
+    "count",
+    "gcRET",
+    "handle",
+    "hreg",
+    "kdn",
+    "key",
+    "keym1",
+    "kup",
+    "lck",
+    "look",
+    "mcloop",
+    "meta",
+    "metas",
+    "mkeys",
+    "mkys",
+    "new0",
+    "nilret",
+    "nodif",
+    "nwds",
+    "parry",
+    "reg",
+    "shift",
+    "state",
+    "statm1",
+    "stt"
+   ],
+   "language": "nova-asm",
+   "loc": 373,
+   "refs": {},
+   "sections": {
+    "BEXT": 1,
+    "BEXTZ": 1,
+    "END": 1,
+    "GETNOLIST": 1,
+    "MKEYS": 1,
+    "NREL": 1,
+    "PARRY": 1,
+    "RDX": 4,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "rchar"
+  },
+  {
+   "depends_on": {
+    "FONT.SR": [
+     ".FONT"
+    ],
+    "MEM.SR": [
+     "MEMBITS",
+     "SRLSI"
+    ],
+    "PAGE0.SR": [
+     "C4"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "GTINS.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".BF",
+    ".BFLN",
+    ".BFV",
+    ".BUF",
+    ".FFONT",
+    ".FTV",
+    ".INSTC",
+    ".MEMBT",
+    ".OPNSW",
+    ".SRLSI",
+    ".SVFNT",
+    "BFLN",
+    "BUF",
+    "CHRX",
+    "CHRY",
+    "CLEAN",
+    "FFONT",
+    "FRBT",
+    "FRHT",
+    "FRMX",
+    "FRMY",
+    "FRRT",
+    "FRWD",
+    "GTINS",
+    "GTINSC",
+    "INSTC",
+    "JUST",
+    "LSLN",
+    "MARK",
+    "RETRN",
+    "RPLY",
+    "WINX",
+    "WINY",
+    "WNBT",
+    "WNHT",
+    "WNWD"
+   ],
+   "language": "nova-asm",
+   "loc": 94,
+   "refs": {
+    ".FONT": [
+     "FONT.SR"
+    ],
+    "C4": [
+     "PAGE0.SR"
+    ],
+    "MEMBITS": [
+     "MEM.SR"
+    ],
+    "SRLSI": [
+     "MEM.SR"
+    ]
+   },
+   "sections": {
+    "BF": 1,
+    "BFLN": 1,
+    "BFV": 1,
+    "BUF": 1,
+    "END": 1,
+    "FFONT": 1,
+    "FTV": 1,
+    "GETNOLIST": 3,
+    "INSTC": 1,
+    "MEMBT": 1,
+    "NREL": 1,
+    "OPNSW": 1,
+    "SREL": 1,
+    "SRLSI": 1,
+    "SVFNT": 1,
+    "TITL": 1
+   },
+   "title": "GTINS"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "INSEC.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".INTR",
+    ".TBMJ",
+    ".TBMN",
+    "BOTH",
+    "CMPAR",
+    "COPY",
+    "COPYC",
+    "INSEC",
+    "INSECC",
+    "INTER",
+    "REPRO",
+    "RETRN",
+    "TEMP",
+    "WHICHONE"
+   ],
+   "language": "nova-asm",
+   "loc": 120,
+   "refs": {},
+   "sections": {
+    "END": 1,
+    "GETNOLIST": 3,
+    "INTR": 1,
+    "NREL": 1,
+    "SREL": 1,
+    "TBMJ": 1,
+    "TBMN": 1,
+    "TITL": 1
+   },
+   "title": "INSEC"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "LAST.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.SYMS"
+   ],
+   "labels": [
+    "ENDLOAD",
+    "VMEM"
+   ],
+   "language": "nova-asm",
+   "loc": 10,
+   "refs": {},
+   "sections": {
+    "END": 1,
+    "GETNOLIST": 1,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "LAST"
+  },
+  {
+   "depends_on": {
+    "DISPLAY.SR": [
+     "CLEAR"
+    ],
+    "MEM.SR": [
+     ".PNT"
+    ],
+    "SSCAN.SR": [
+     ".SMF"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "LNOUT.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".BSJST",
+    ".CHR",
+    ".CLER",
+    ".CURX",
+    ".DMSW",
+    ".FNDCHR",
+    ".FNDTOK",
+    ".FRRT",
+    ".INSC",
+    ".INTB",
+    ".INY",
+    ".JSTCR",
+    ".JSTFY",
+    ".JSTSW",
+    ".LGWD",
+    ".LNTB",
+    ".LRBD",
+    ".LSCN",
+    ".LSTSP",
+    ".MAZX",
+    ".MCHRS",
+    ".MODE",
+    ".MTOKS",
+    ".NSPC",
+    ".NSPC2",
+    ".NWID",
+    ".OTAB",
+    ".OTBL",
+    ".OUTWD",
+    ".OUTX",
+    ".OUTY",
+    ".RELT",
+    ".STJST",
+    ".STXY",
+    ".THISLN",
+    "ACTWD",
+    "BACKSP",
+    "BMPRTN",
+    "BMPSW",
+    "CARCHK",
+    "CARRTN",
+    "CHKBMP",
+    "CHKEQ",
+    "CHKEQ2",
+    "CHKMOR",
+    "CHKSPN",
+    "CHKTOK",
+    "CHRMD",
+    "CLRCD",
+    "CNT1",
+    "CNT2",
+    "CURX",
+    "DOIT",
+    "DOJST",
+    "DOJSTC",
+    "DONEJST",
+    "DUMJST",
+    "DUMSW",
+    "GOJUST",
+    "JSRTN",
+    "LNOUT",
+    "LNOUTC",
+    "NOCLR",
+    "NOMSE",
+    "NORMAL",
+    "NWID",
+    "OUTB",
+    "OUTHT",
+    "OUTRT",
+    "OUTV",
+    "OUTWD",
+    "OUTWIN",
+    "OUTX",
+    "OUTY",
+    "RBITS",
+    "REMONLY",
+    "RETRN",
+    "RITON",
+    "SKPRT",
+    "SPACE",
+    "SPCWD",
+    "STJST",
+    "STJSTC",
+    "SVBITS",
+    "SVWID",
+    "TEMP",
+    "THISLINE",
+    "TRLON",
+    "TRLON2",
+    "TRY2"
+   ],
+   "language": "nova-asm",
+   "loc": 413,
+   "refs": {
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".SMF": [
+     "SSCAN.SR"
+    ],
+    "CLEAR": [
+     "DISPLAY.SR"
+    ]
+   },
+   "sections": {
+    "BSJST": 1,
+    "CHR": 1,
+    "CLER": 1,
+    "CURX": 1,
+    "DMSW": 1,
+    "END": 1,
+    "FNDCHR": 1,
+    "FNDTOK": 1,
+    "FRRT": 1,
+    "GETNOLIST": 3,
+    "INSC": 1,
+    "INTB": 1,
+    "INY": 1,
+    "JSTCR": 1,
+    "JSTFY": 1,
+    "JSTSW": 1,
+    "LGWD": 1,
+    "LNTB": 1,
+    "LRBD": 1,
+    "LSCN": 1,
+    "LSTSP": 1,
+    "MAZX": 1,
+    "MCHRS": 1,
+    "MODE": 1,
+    "MTOKS": 1,
+    "NREL": 1,
+    "NSPC": 1,
+    "NWID": 1,
+    "OTAB": 1,
+    "OTBL": 1,
+    "OUTWD": 1,
+    "OUTX": 1,
+    "OUTY": 1,
+    "RELT": 1,
+    "SREL": 1,
+    "STJST": 1,
+    "STXY": 1,
+    "THISLN": 1,
+    "TITL": 1
+   },
+   "title": "LNOUT"
+  },
+  {
+   "depends_on": {},
+   "equates": [
+    "BIGSTRINGOPEN",
+    "DISKRO",
+    "DISKROCH",
+    "DISKRW",
+    "DISKRWCH",
+    "DISKWO",
+    "DISKWOCH",
+    "SPECIALOPEN",
+    "STRINGOPEN"
+   ],
+   "era_comment": null,
+   "file": "luserSyms.sr",
+   "group": "core-1972",
+   "includes": [],
+   "labels": [],
+   "language": "bcpl-manifest",
+   "loc": 37,
+   "refs": {},
+   "sections": {},
+   "title": null
+  },
+  {
+   "depends_on": {
+    "MEM.SR": [
+     ".PNT"
+    ],
+    "SSCAN.SR": [
+     ".SMF"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "MAZUR.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CKSP",
+    ".CRCK",
+    ".DOSP",
+    ".JSTCR",
+    ".LSSP",
+    ".MGWD",
+    ".NSPC",
+    ".TLCHR",
+    "HUNT",
+    "JSTCR",
+    "JSTFIX",
+    "LNRT",
+    "MAZUR",
+    "MAZURC",
+    "OVFLO",
+    "RETRN",
+    "SKPRT",
+    "SVCHR",
+    "TEMP"
+   ],
+   "language": "nova-asm",
+   "loc": 104,
+   "refs": {
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".SMF": [
+     "SSCAN.SR"
+    ]
+   },
+   "sections": {
+    "CKSP": 1,
+    "CRCK": 1,
+    "DOSP": 1,
+    "END": 1,
+    "GETNOLIST": 3,
+    "JSTCR": 1,
+    "LSSP": 1,
+    "MGWD": 1,
+    "NREL": 1,
+    "NSPC": 1,
+    "SREL": 1,
+    "TITL": 1,
+    "TLCHR": 1
+   },
+   "title": "MAZUR"
+  },
+  {
+   "depends_on": {
+    "ALLOC.SR": [
+     ".REFD",
+     "OVINIT"
+    ],
+    "CRUTCH.SR": [
+     ".ERR"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".IVAL"
+    ],
+    "PAGE0.SR": [
+     ".ARA0",
+     ".ARCL",
+     ".ARGL",
+     ".ARIN",
+     ".ARME",
+     ".ARMO",
+     ".ARPC",
+     ".ARRE",
+     ".QPER",
+     "SELF",
+     "TLMEM"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "MEM.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMALL.PARMS"
+   ],
+   "labels": [
+    ".AMPC",
+    ".APC",
+    ".DLOAD",
+    ".LARG",
+    ".LINS",
+    ".LMPC",
+    ".LNST",
+    ".LOAD",
+    ".LSI",
+    ".MOVE",
+    ".NEXT",
+    ".OVIN",
+    ".PEEK",
+    ".PNT",
+    ".SA0",
+    ".SARG",
+    ".SCL",
+    ".SGL",
+    ".SINS",
+    ".SME",
+    ".SMO",
+    ".SNST",
+    ".SPC",
+    ".SRE",
+    ".SSLF",
+    ".STOR",
+    ".STREF",
+    "AC2",
+    "AMPC",
+    "APC",
+    "AXPC",
+    "AXPCC",
+    "C2V1",
+    "CNT",
+    "COR2VM",
+    "COROR",
+    "CORPT",
+    "CPTR",
+    "CR2VM",
+    "DLOADE",
+    "FIELD",
+    "JERR",
+    "LARG",
+    "LINST",
+    "LIRET",
+    "LMPC",
+    "LNST",
+    "LOADE",
+    "LSI",
+    "LSILP",
+    "LSIX",
+    "MEMBITS",
+    "MEMSIZE",
+    "MOVCT",
+    "MOVE",
+    "MOVLP",
+    "MOVRT",
+    "MOVX",
+    "NEXT",
+    "NMOVE",
+    "NOADD",
+    "PEEK",
+    "PK1",
+    "PKR2",
+    "PKRET",
+    "PKT",
+    "PNT",
+    "ROUTN",
+    "SA1",
+    "SARG",
+    "SETUP",
+    "SI1",
+    "SINST",
+    "SITMP",
+    "SNST",
+    "SOURCE",
+    "SRLSI",
+    "SRLSIC",
+    "SSELF",
+    "STORE",
+    "STREF",
+    "STRX",
+    "SV0",
+    "SV1",
+    "SV2",
+    "T",
+    "T0",
+    "T1",
+    "T3",
+    "TEST",
+    "V2C1",
+    "VM2COR",
+    "VM2CR",
+    "VMMOR",
+    "VMMPT",
+    "XPK",
+    "XPKC"
+   ],
+   "language": "nova-asm",
+   "loc": 324,
+   "refs": {
+    ".ARA0": [
+     "PAGE0.SR"
+    ],
+    ".ARCL": [
+     "PAGE0.SR"
+    ],
+    ".ARGL": [
+     "PAGE0.SR"
+    ],
+    ".ARIN": [
+     "PAGE0.SR"
+    ],
+    ".ARME": [
+     "PAGE0.SR"
+    ],
+    ".ARMO": [
+     "PAGE0.SR"
+    ],
+    ".ARPC": [
+     "PAGE0.SR"
+    ],
+    ".ARRE": [
+     "PAGE0.SR"
+    ],
+    ".ERR": [
+     "CRUTCH.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".QPER": [
+     "PAGE0.SR"
+    ],
+    ".REFD": [
+     "ALLOC.SR"
+    ],
+    "OVINIT": [
+     "ALLOC.SR"
+    ],
+    "SELF": [
+     "PAGE0.SR"
+    ],
+    "TLMEM": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "AMPC": 1,
+    "APC": 1,
+    "DLOAD": 1,
+    "END": 1,
+    "GETNOLIST": 3,
+    "LARG": 1,
+    "LINS": 1,
+    "LMPC": 1,
+    "LNST": 1,
+    "LOAD": 1,
+    "LSI": 1,
+    "MOVE": 1,
+    "NEXT": 1,
+    "NREL": 1,
+    "OVIN": 1,
+    "PEEK": 1,
+    "PNT": 1,
+    "SARG": 1,
+    "SCL": 1,
+    "SGL": 1,
+    "SINS": 1,
+    "SME": 1,
+    "SMO": 1,
+    "SNST": 1,
+    "SPC": 1,
+    "SRE": 1,
+    "SREL": 1,
+    "SSLF": 1,
+    "STOR": 1,
+    "STREF": 1,
+    "TITL": 1,
+    "ZREL": 1
+   },
+   "title": "MEM"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "NEWLN.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CHRY",
+    ".FRBT",
+    ".FRHT",
+    ".FRMY",
+    ".GTHT",
+    ".HTSW",
+    ".INY",
+    ".STXY",
+    ".WNBT",
+    ".WNHT",
+    "FMOVR",
+    "FXHIT",
+    "FXOUT",
+    "NEWLN",
+    "NEWLNC",
+    "RETRN"
+   ],
+   "language": "nova-asm",
+   "loc": 76,
+   "refs": {},
+   "sections": {
+    "CHRY": 1,
+    "END": 1,
+    "FRBT": 1,
+    "FRHT": 1,
+    "FRMY": 1,
+    "GETNOLIST": 3,
+    "GTHT": 1,
+    "HTSW": 1,
+    "INY": 1,
+    "NREL": 1,
+    "SREL": 1,
+    "STXY": 1,
+    "TITL": 1,
+    "WNBT": 1,
+    "WNHT": 1
+   },
+   "title": "NEWLN"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".FECH"
+    ],
+    "FONT.SR": [
+     ".FONT"
+    ],
+    "FUNCS.SR": [
+     ".IVAL"
+    ],
+    "PAGE0.SR": [
+     "XYBITS"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "OPEN.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMALL.PARMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CNTB",
+    ".DWDTH",
+    ".OPSW",
+    ".SVFNT",
+    "AC0",
+    "AC1",
+    "AC2",
+    "DSPHT",
+    "DSPVL",
+    "DSPWD",
+    "DSPX",
+    "DSPY",
+    "DWDTH",
+    "EXT",
+    "FECHW",
+    "GETHT",
+    "GETHTC",
+    "GETWD",
+    "GETWDC",
+    "GTMES",
+    "GTMESC",
+    "MESLP",
+    "MSCNT",
+    "MSTBL",
+    "OFIFN",
+    "OPEN",
+    "OPENC",
+    "OPRTN",
+    "RETRN",
+    "RSACS",
+    "RSACSC",
+    "RSALL",
+    "RSALLC",
+    "SVACS",
+    "SVACSC",
+    "SVALL",
+    "SVALLC",
+    "SVFNT",
+    "WDSXN",
+    "WDTMP"
+   ],
+   "language": "nova-asm",
+   "loc": 162,
+   "refs": {
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".FONT": [
+     "FONT.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    "XYBITS": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "CNTB": 1,
+    "DWDTH": 1,
+    "END": 1,
+    "GETNOLIST": 4,
+    "NREL": 1,
+    "OPSW": 1,
+    "SREL": 1,
+    "SVFNT": 1,
+    "TITL": 1
+   },
+   "title": "OPEN"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "PAGE0.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.SYMS",
+    "SMALL.PARMS"
+   ],
+   "labels": [
+    ".ARA0",
+    ".ARCL",
+    ".ARGL",
+    ".ARIN",
+    ".ARME",
+    ".ARMO",
+    ".ARPC",
+    ".ARRE",
+    ".COMP",
+    ".DHITE",
+    ".DWIDE",
+    ".FONT",
+    ".QDO",
+    ".QLARO",
+    ".QPER",
+    ".QSIZE",
+    ".QUEST",
+    "ARCLS",
+    "ATCLS",
+    "ATTN",
+    "BHMEM",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "EMPTY",
+    "ERLOC",
+    "FPCLAS",
+    "LBMSK",
+    "LSCLA",
+    "MASTER",
+    "MSMSK",
+    "MXATM",
+    "NCLAS",
+    "RBMSK",
+    "RCMSK",
+    "SCLAS",
+    "SELF",
+    "TLMEM",
+    "TOKEN",
+    "VALUE",
+    "XYBITS",
+    "XYCB",
+    "XYCB3"
+   ],
+   "language": "nova-asm",
+   "loc": 66,
+   "refs": {},
+   "sections": {
+    "ARCL": 1,
+    "ARGL": 1,
+    "ARIN": 1,
+    "ARME": 1,
+    "ARMO": 1,
+    "ARPC": 1,
+    "ARRE": 1,
+    "COMP": 1,
+    "DHITE": 1,
+    "DWIDE": 1,
+    "END": 1,
+    "FONT": 1,
+    "GETNOLIST": 2,
+    "QDO": 1,
+    "QLARO": 1,
+    "QPER": 1,
+    "QSIZE": 1,
+    "QUEST": 1,
+    "TITL": 1,
+    "ZREL": 1
+   },
+   "title": "PAGE0"
+  },
+  {
+   "depends_on": {
+    "ALTINIT.SR": [
+     "DUMMY",
+     "I60HZ",
+     "PARITY",
+     "TTG1"
+    ],
+    "CODE.SR": [
+     ".FALS",
+     "AGAIN",
+     "APRET",
+     "ATOM1",
+     "DONE1",
+     "EMPT1",
+     "EQ1",
+     "FET1",
+     "FIRSTOFCODE",
+     "GET1",
+     "ISNEW",
+     "MAT1",
+     "MEM1",
+     "MKINS",
+     "MOD",
+     "NULL",
+     "NUM1",
+     "PEEKR",
+     "PUT1",
+     "QFET",
+     "QUOT1",
+     "RPT1",
+     "RPTMK",
+     "RSELF",
+     "TO1"
+    ],
+    "CODE2.SR": [
+     "APLY1",
+     "ERR1S",
+     "FIRSTOFCODE2",
+     "FOR1",
+     "FORMK",
+     "KYBD",
+     "LEECH",
+     "STRVE",
+     "USRX",
+     "XEQ"
+    ],
+    "CRUTCH.SR": [
+     ".ERR",
+     ".QERR",
+     ".TGET",
+     ".TPUT"
+    ],
+    "FUNCS.SR": [
+     ".FIND",
+     ".GETT",
+     ".INDX",
+     ".INTN",
+     ".ISIT",
+     ".IVAL",
+     ".PUT",
+     ".SGET",
+     ".SPUT",
+     ".SRET",
+     ".SVAL",
+     ".SVLI",
+     "ALERRS",
+     "ARTBS",
+     "CACTS",
+     "FIRSTOFFUNCS",
+     "GADDR",
+     "NERR",
+     "NQERR",
+     "STCALL"
+    ],
+    "MEM.SR": [
+     ".MOVE",
+     ".PNT"
+    ],
+    "READ.SR": [
+     "ARGS",
+     "FIRSTOFREAD",
+     "ISTRG",
+     "MKATOM",
+     "RDSCAN",
+     "SEQNC",
+     "SQNX",
+     "SSTB",
+     "SVALO"
+    ],
+    "SSCAN.SR": [
+     ".GARG",
+     ".GNB",
+     ".GTB",
+     ".PNB",
+     ".PTB",
+     ".SMF",
+     ".SSCAN",
+     "FIRSTOFSSCAN",
+     "SCGTS",
+     "SCPTS",
+     "SSCOD"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "PAGE1.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.SYMS",
+    "SMALL.OPS",
+    "PAGE1.PARMS"
+   ],
+   "labels": [
+    ".DBUF",
+    "ADXYCB",
+    "CUREND",
+    "CURLEN",
+    "CURLOC",
+    "CURSOR",
+    "DELTA",
+    "INSLP",
+    "INSTALLTABLE",
+    "MOVEDEST",
+    "NEWACT",
+    "NEWINT",
+    "NEWP1C",
+    "NEWPG1",
+    "NP1X",
+    "RELLP",
+    "RELOC",
+    "RELTB",
+    "RELTB1",
+    "RELTB2",
+    "RELTB3",
+    "RELTB4",
+    "RELTB5",
+    "RELX"
+   ],
+   "language": "nova-asm",
+   "loc": 219,
+   "refs": {
+    ".ERR": [
+     "CRUTCH.SR"
+    ],
+    ".FALS": [
+     "CODE.SR"
+    ],
+    ".FIND": [
+     "FUNCS.SR"
+    ],
+    ".GARG": [
+     "SSCAN.SR"
+    ],
+    ".GETT": [
+     "FUNCS.SR"
+    ],
+    ".GNB": [
+     "SSCAN.SR"
+    ],
+    ".GTB": [
+     "SSCAN.SR"
+    ],
+    ".INDX": [
+     "FUNCS.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".ISIT": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".MOVE": [
+     "MEM.SR"
+    ],
+    ".PNB": [
+     "SSCAN.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".PTB": [
+     "SSCAN.SR"
+    ],
+    ".PUT": [
+     "FUNCS.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    ".SGET": [
+     "FUNCS.SR"
+    ],
+    ".SMF": [
+     "SSCAN.SR"
+    ],
+    ".SPUT": [
+     "FUNCS.SR"
+    ],
+    ".SRET": [
+     "FUNCS.SR"
+    ],
+    ".SSCAN": [
+     "SSCAN.SR"
+    ],
+    ".SVAL": [
+     "FUNCS.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    ".TGET": [
+     "CRUTCH.SR"
+    ],
+    ".TPUT": [
+     "CRUTCH.SR"
+    ],
+    "AGAIN": [
+     "CODE.SR"
+    ],
+    "ALERRS": [
+     "FUNCS.SR"
+    ],
+    "APLY1": [
+     "CODE2.SR"
+    ],
+    "APRET": [
+     "CODE.SR"
+    ],
+    "ARGS": [
+     "READ.SR"
+    ],
+    "ARTBS": [
+     "FUNCS.SR"
+    ],
+    "ATOM1": [
+     "CODE.SR"
+    ],
+    "CACTS": [
+     "FUNCS.SR"
+    ],
+    "DONE1": [
+     "CODE.SR"
+    ],
+    "DUMMY": [
+     "ALTINIT.SR"
+    ],
+    "EMPT1": [
+     "CODE.SR"
+    ],
+    "EQ1": [
+     "CODE.SR"
+    ],
+    "ERR1S": [
+     "CODE2.SR"
+    ],
+    "FET1": [
+     "CODE.SR"
+    ],
+    "FIRSTOFCODE": [
+     "CODE.SR"
+    ],
+    "FIRSTOFCODE2": [
+     "CODE2.SR"
+    ],
+    "FIRSTOFFUNCS": [
+     "FUNCS.SR"
+    ],
+    "FIRSTOFREAD": [
+     "READ.SR"
+    ],
+    "FIRSTOFSSCAN": [
+     "SSCAN.SR"
+    ],
+    "FOR1": [
+     "CODE2.SR"
+    ],
+    "FORMK": [
+     "CODE2.SR"
+    ],
+    "GADDR": [
+     "FUNCS.SR"
+    ],
+    "GET1": [
+     "CODE.SR"
+    ],
+    "I60HZ": [
+     "ALTINIT.SR"
+    ],
+    "ISNEW": [
+     "CODE.SR"
+    ],
+    "ISTRG": [
+     "READ.SR"
+    ],
+    "KYBD": [
+     "CODE2.SR"
+    ],
+    "LEECH": [
+     "CODE2.SR"
+    ],
+    "MAT1": [
+     "CODE.SR"
+    ],
+    "MEM1": [
+     "CODE.SR"
+    ],
+    "MKATOM": [
+     "READ.SR"
+    ],
+    "MKINS": [
+     "CODE.SR"
+    ],
+    "MOD": [
+     "CODE.SR"
+    ],
+    "NERR": [
+     "FUNCS.SR"
+    ],
+    "NQERR": [
+     "FUNCS.SR"
+    ],
+    "NULL": [
+     "CODE.SR"
+    ],
+    "NUM1": [
+     "CODE.SR"
+    ],
+    "PARITY": [
+     "ALTINIT.SR"
+    ],
+    "PEEKR": [
+     "CODE.SR"
+    ],
+    "PUT1": [
+     "CODE.SR"
+    ],
+    "QFET": [
+     "CODE.SR"
+    ],
+    "QUOT1": [
+     "CODE.SR"
+    ],
+    "RDSCAN": [
+     "READ.SR"
+    ],
+    "RPT1": [
+     "CODE.SR"
+    ],
+    "RPTMK": [
+     "CODE.SR"
+    ],
+    "RSELF": [
+     "CODE.SR"
+    ],
+    "SCGTS": [
+     "SSCAN.SR"
+    ],
+    "SCPTS": [
+     "SSCAN.SR"
+    ],
+    "SEQNC": [
+     "READ.SR"
+    ],
+    "SQNX": [
+     "READ.SR"
+    ],
+    "SSCOD": [
+     "SSCAN.SR"
+    ],
+    "SSTB": [
+     "READ.SR"
+    ],
+    "STCALL": [
+     "FUNCS.SR"
+    ],
+    "STRVE": [
+     "CODE2.SR"
+    ],
+    "SVALO": [
+     "READ.SR"
+    ],
+    "TO1": [
+     "CODE.SR"
+    ],
+    "TTG1": [
+     "ALTINIT.SR"
+    ],
+    "USRX": [
+     "CODE2.SR"
+    ],
+    "XEQ": [
+     "CODE2.SR"
+    ]
+   },
+   "sections": {
+    "BEXT": 1,
+    "DBUF": 1,
+    "END": 1,
+    "ERR": 1,
+    "FALS": 1,
+    "FIND": 1,
+    "GARG": 1,
+    "GETNOLIST": 3,
+    "GETT": 1,
+    "GNB": 1,
+    "GTB": 1,
+    "INDX": 1,
+    "INTN": 1,
+    "ISIT": 1,
+    "IVAL": 1,
+    "NREL": 1,
+    "PNB": 1,
+    "PTB": 1,
+    "PUT": 1,
+    "QERR": 1,
+    "RDX": 2,
+    "SGET": 1,
+    "SMF": 1,
+    "SPUT": 1,
+    "SREL": 1,
+    "SRET": 1,
+    "SSCAN": 1,
+    "SVAL": 1,
+    "SVLI": 1,
+    "TGET": 1,
+    "TITL": 1,
+    "TPUT": 1
+   },
+   "title": "PAGE1"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "PSTRG.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CKPR",
+    ".FRMX",
+    ".FRRT",
+    ".GTHT",
+    ".GTIN",
+    ".INHT",
+    ".INTB",
+    ".LAST",
+    ".LLBD",
+    ".LNOT",
+    ".LNTB",
+    ".LRBD",
+    ".LSLN",
+    ".MAZX",
+    ".MLBD",
+    ".MODE",
+    ".MRBD",
+    ".MZTB",
+    ".MZUR",
+    ".NWLN",
+    ".SCRL",
+    ".STMD",
+    ".STUP",
+    ".WNOV",
+    "BACKS",
+    "BGLOP",
+    "CHRMD",
+    "CR",
+    "LINOT",
+    "LOOP",
+    "MAZX",
+    "NOCR",
+    "OFBOT",
+    "PSTRG",
+    "PSTRGC",
+    "RETRN"
+   ],
+   "language": "nova-asm",
+   "loc": 113,
+   "refs": {},
+   "sections": {
+    "CKPR": 1,
+    "END": 1,
+    "FRMX": 1,
+    "FRRT": 1,
+    "GETNOLIST": 3,
+    "GTHT": 1,
+    "GTIN": 1,
+    "INHT": 1,
+    "INTB": 1,
+    "LAST": 1,
+    "LLBD": 1,
+    "LNOT": 1,
+    "LNTB": 1,
+    "LRBD": 1,
+    "LSLN": 1,
+    "MAZX": 1,
+    "MLBD": 1,
+    "MODE": 1,
+    "MRBD": 1,
+    "MZTB": 1,
+    "MZUR": 1,
+    "NREL": 1,
+    "NWLN": 1,
+    "SCRL": 1,
+    "SREL": 1,
+    "STMD": 1,
+    "STUP": 1,
+    "TITL": 1,
+    "WNOV": 1
+   },
+   "title": "PSTRG"
+  },
+  {
+   "depends_on": {
+    "ALLOC.SR": [
+     ".REFD",
+     ".REFI"
+    ],
+    "CODE.SR": [
+     "MKINS"
+    ],
+    "CRUTCH.SR": [
+     ".ERR",
+     ".QERR"
+    ],
+    "EVAL.SR": [
+     ".ARET",
+     ".ERET",
+     ".EVAL",
+     ".FECH"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".ISIT",
+     ".IVAL",
+     ".SVAL",
+     ".SVLI",
+     "STCALL"
+    ],
+    "MEM.SR": [
+     ".AMPC",
+     ".LNST",
+     ".PEEK",
+     ".PNT",
+     ".SINS",
+     ".SNST",
+     ".STREF"
+    ],
+    "PAGE0.SR": [
+     ".QLARO",
+     "C2",
+     "C5",
+     "LSCLA",
+     "MXATM",
+     "SCLAS",
+     "VALUE"
+    ],
+    "SSCAN.SR": [
+     ".GNB",
+     ".GTB",
+     ".PTB",
+     ".SMF",
+     ".SSCAN"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "READ.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMALL.PARMS"
+   ],
+   "labels": [
+    ".ARGS",
+    ".FINXT",
+    ".IST1",
+    ".MAKI",
+    ".MKATM",
+    ".PTR",
+    ".QCONT",
+    ".QNEXT",
+    ".SCALL",
+    ".SSTB",
+    "ALSX",
+    "APT",
+    "ARGS",
+    "ATMX",
+    "BYTE",
+    "BYTSW",
+    "CATOM",
+    "CKOK",
+    "CNT",
+    "COMPR",
+    "CSTR",
+    "CTBI",
+    "CTBS",
+    "CTYP",
+    "DONE",
+    "ENDSQ",
+    "FFN",
+    "FIRSTOFREAD",
+    "GROW",
+    "GROX",
+    "HASH",
+    "HASHER",
+    "HASHX",
+    "HINIT",
+    "IHASH",
+    "ILB1",
+    "ILB2",
+    "INRET",
+    "INSTL",
+    "INTLP",
+    "ISFIL",
+    "IST1",
+    "IST2",
+    "ISTRG",
+    "IUB1",
+    "LASTOFCODE",
+    "LB1",
+    "LB2",
+    "LEN",
+    "LILP",
+    "MASK",
+    "MKATC",
+    "MKATOM",
+    "NEQ",
+    "NEXLP",
+    "NOTSTR",
+    "NXBUF",
+    "NXIX",
+    "NXSTR",
+    "NXTCH",
+    "ODDB",
+    "PLEN",
+    "PREV",
+    "PTER",
+    "PTR",
+    "PUTC",
+    "PUTIT",
+    "PUTTER",
+    "RDSCAN",
+    "RDSCC",
+    "RET0",
+    "RIVAL",
+    "RPTCK",
+    "SADDR",
+    "SEQ1",
+    "SEQCNT",
+    "SEQCOD",
+    "SEQCT",
+    "SEQLA",
+    "SEQLA1",
+    "SEQNC",
+    "SEQPB",
+    "SEQT",
+    "SEQU",
+    "SEQX",
+    "SIZEC",
+    "SLEN",
+    "SMFRT",
+    "SORV",
+    "SOURCE",
+    "SQL1X",
+    "SQNX",
+    "SQNXS",
+    "SQNXT",
+    "SQNXX",
+    "SQSET",
+    "SQSX",
+    "SRCN1",
+    "SRCNX",
+    "SSEQ",
+    "SSTB",
+    "SSTBC",
+    "ST1",
+    "ST2",
+    "STEW",
+    "STR",
+    "STR.I",
+    "SVALO",
+    "SVALOC",
+    "TPC",
+    "UB1",
+    "UB2",
+    "VSEQ"
+   ],
+   "language": "nova-asm",
+   "loc": 522,
+   "refs": {
+    ".AMPC": [
+     "MEM.SR"
+    ],
+    ".ARET": [
+     "EVAL.SR"
+    ],
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".ERR": [
+     "CRUTCH.SR"
+    ],
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".GNB": [
+     "SSCAN.SR"
+    ],
+    ".GTB": [
+     "SSCAN.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".ISIT": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LNST": [
+     "MEM.SR"
+    ],
+    ".PEEK": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".PTB": [
+     "SSCAN.SR"
+    ],
+    ".QERR": [
+     "CRUTCH.SR"
+    ],
+    ".QLARO": [
+     "PAGE0.SR"
+    ],
+    ".REFD": [
+     "ALLOC.SR"
+    ],
+    ".REFI": [
+     "ALLOC.SR"
+    ],
+    ".SINS": [
+     "MEM.SR"
+    ],
+    ".SMF": [
+     "SSCAN.SR"
+    ],
+    ".SNST": [
+     "MEM.SR"
+    ],
+    ".SSCAN": [
+     "SSCAN.SR"
+    ],
+    ".STREF": [
+     "MEM.SR"
+    ],
+    ".SVAL": [
+     "FUNCS.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "C2": [
+     "PAGE0.SR"
+    ],
+    "C5": [
+     "PAGE0.SR"
+    ],
+    "LSCLA": [
+     "PAGE0.SR"
+    ],
+    "MKINS": [
+     "CODE.SR"
+    ],
+    "MXATM": [
+     "PAGE0.SR"
+    ],
+    "SCLAS": [
+     "PAGE0.SR"
+    ],
+    "STCALL": [
+     "FUNCS.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "ARGS": 1,
+    "BEXT": 1,
+    "END": 1,
+    "FINXT": 1,
+    "GETNOLIST": 3,
+    "MAKI": 1,
+    "MKATM": 1,
+    "NREL": 1,
+    "PTR": 1,
+    "QCONT": 1,
+    "QNEXT": 1,
+    "SCALL": 1,
+    "SREL": 1,
+    "SSTB": 1,
+    "TITL": 1,
+    "TXT": 1
+   },
+   "title": "RDSCAN"
+  },
+  {
+   "depends_on": {
+    "FONT.SR": [
+     ".FONT"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "SCAN.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CHR",
+    ".CNTB",
+    "CHR",
+    "CTB0",
+    "CTB1",
+    "CTB2",
+    "ENDCH",
+    "EXT",
+    "FIXUP",
+    "GOJUST",
+    "JUSTIFY",
+    "JUSTIFYC",
+    "JUSTIT",
+    "SCAN",
+    "SCANC",
+    "SCNAGAIN",
+    "SCRTN",
+    "SIXTN",
+    "WRDINC"
+   ],
+   "language": "nova-asm",
+   "loc": 102,
+   "refs": {
+    ".FONT": [
+     "FONT.SR"
+    ]
+   },
+   "sections": {
+    "CHR": 1,
+    "CNTB": 1,
+    "END": 1,
+    "GETNOLIST": 3,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "SCAN"
+  },
+  {
+   "depends_on": {
+    "SSCAN.SR": [
+     ".SSCAN"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "SCROL.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".BFLN",
+    ".BMVC",
+    ".BUF",
+    ".CHRY",
+    ".CKPR",
+    ".CRLST",
+    ".DCLST",
+    ".DMVH",
+    ".DMVW",
+    ".DMVX",
+    ".DMVY",
+    ".DSBUF",
+    ".FRMX",
+    ".FRWD",
+    ".GTHT",
+    ".GTIN",
+    ".LAST",
+    ".LSLN",
+    ".MARK",
+    ".MODE",
+    ".MZUR",
+    ".PSTG",
+    ".RELX",
+    ".RELY",
+    ".RLHT",
+    ".RLWD",
+    ".SCSTG",
+    ".SCTB",
+    ".SMVH",
+    ".SMVW",
+    ".SMVX",
+    ".SMVY",
+    ".SRBD",
+    ".SRCBF",
+    ".TPLEN",
+    ".UPDT",
+    "BCSP",
+    "CR",
+    "CRLST",
+    "DCLST",
+    "DMVH",
+    "DMVW",
+    "DMVX",
+    "DMVY",
+    "DSBUF",
+    "MVMD",
+    "RETRN",
+    "SCROL",
+    "SCROLC",
+    "SCSTG",
+    "SLBD",
+    "SMVH",
+    "SMVW",
+    "SMVX",
+    "SMVY",
+    "SRBD",
+    "SRCBF",
+    "STSCL",
+    "STSCLC",
+    "TBLSS",
+    "TPLEN"
+   ],
+   "language": "nova-asm",
+   "loc": 172,
+   "refs": {
+    ".SSCAN": [
+     "SSCAN.SR"
+    ]
+   },
+   "sections": {
+    "BFLN": 1,
+    "BMVC": 1,
+    "BUF": 1,
+    "CHRY": 1,
+    "CKPR": 1,
+    "CRLST": 1,
+    "DCLST": 1,
+    "DMVH": 1,
+    "DMVW": 1,
+    "DMVX": 1,
+    "DMVY": 1,
+    "DSBUF": 1,
+    "ENX": 1,
+    "FRMX": 1,
+    "FRWD": 1,
+    "GETNOLIST": 3,
+    "GTHT": 1,
+    "GTIN": 1,
+    "LAST": 1,
+    "LSLN": 1,
+    "MARK": 1,
+    "MODE": 1,
+    "MZUR": 1,
+    "NREL": 1,
+    "PSTG": 1,
+    "RELX": 1,
+    "RELY": 1,
+    "RLHT": 1,
+    "RLWD": 1,
+    "SCSTG": 1,
+    "SCTB": 1,
+    "SMVH": 1,
+    "SMVW": 1,
+    "SMVX": 1,
+    "SMVY": 1,
+    "SRBD": 1,
+    "SRCBF": 1,
+    "SREL": 1,
+    "TITL": 1,
+    "TPLEN": 1,
+    "UPDT": 1
+   },
+   "title": "SCROL"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "SETUP.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".BSJST",
+    ".BUF",
+    ".CHRY",
+    ".DUMSW",
+    ".FRBT",
+    ".FRHT",
+    ".FRMX",
+    ".FRMY",
+    ".FRRT",
+    ".FRWD",
+    ".HTSW",
+    ".INITSW",
+    ".INWD",
+    ".INX",
+    ".INY",
+    ".LAST",
+    ".LLBD",
+    ".LSLN",
+    ".LSTC",
+    ".LSTRG",
+    ".MLBD",
+    ".MODE",
+    ".MRBD",
+    ".MSTRG",
+    ".OPN",
+    ".OPNSW",
+    ".RPLY",
+    ".THISLINE",
+    ".WINY",
+    ".WNBT",
+    ".WNHT",
+    "BACKS",
+    "BSJST",
+    "BSRTN",
+    "CHRMD",
+    "CKCNT",
+    "DOCHR",
+    "INHT",
+    "INWD",
+    "INX",
+    "INY",
+    "LLBD",
+    "LRBD",
+    "LSTRG",
+    "MLBD",
+    "MRBD",
+    "MSTRG",
+    "OPNSW",
+    "RETRN",
+    "SETUP",
+    "SETUPC"
+   ],
+   "language": "nova-asm",
+   "loc": 139,
+   "refs": {},
+   "sections": {
+    "BSJST": 1,
+    "BUF": 1,
+    "CHRY": 1,
+    "DUMSW": 1,
+    "END": 1,
+    "FRBT": 1,
+    "FRHT": 1,
+    "FRMX": 1,
+    "FRMY": 1,
+    "FRRT": 1,
+    "FRWD": 1,
+    "GETNOLIST": 3,
+    "HTSW": 1,
+    "INITSW": 1,
+    "INWD": 1,
+    "INX": 1,
+    "INY": 1,
+    "LAST": 1,
+    "LLBD": 1,
+    "LSLN": 1,
+    "LSTC": 1,
+    "LSTRG": 1,
+    "MLBD": 1,
+    "MODE": 1,
+    "MRBD": 1,
+    "MSTRG": 1,
+    "NREL": 1,
+    "OPN": 1,
+    "OPNSW": 1,
+    "RPLY": 1,
+    "SREL": 1,
+    "THISLINE": 1,
+    "TITL": 1,
+    "WINY": 1,
+    "WNBT": 1,
+    "WNHT": 1
+   },
+   "title": "SETUP"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".EVAL"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "SETXY.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".CNTB",
+    ".DSPWD",
+    ".GTMS",
+    ".INDEX",
+    ".MDDM",
+    ".SETW",
+    ".SETY",
+    "FIFTN",
+    "RETRN",
+    "SETH",
+    "SETV",
+    "SETW",
+    "SETX",
+    "SETXY",
+    "SETXYC",
+    "SETY",
+    "SIXTN",
+    "STSXY",
+    "STSXYC",
+    "XYTBL"
+   ],
+   "language": "nova-asm",
+   "loc": 86,
+   "refs": {
+    ".EVAL": [
+     "EVAL.SR"
+    ]
+   },
+   "sections": {
+    "CNTB": 1,
+    "DSPWD": 1,
+    "END": 1,
+    "GETNOLIST": 3,
+    "GTMS": 1,
+    "INDEX": 1,
+    "MDDM": 1,
+    "NREL": 1,
+    "SETW": 1,
+    "SETY": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "SETXY"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".FECH"
+    ],
+    "FUNCS.SR": [
+     ".ISIT",
+     ".IVAL"
+    ],
+    "MEM.SR": [
+     ".LNST",
+     ".SNST"
+    ],
+    "PAGE0.SR": [
+     "C3",
+     "NCLAS"
+    ]
+   },
+   "equates": [
+    "BT",
+    "MT"
+   ],
+   "era_comment": null,
+   "file": "SMALLOC.SR",
+   "group": "files-disk",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMFILES.OPS",
+    "SMFILES.SYMS"
+   ],
+   "labels": [
+    ".BSCOP",
+    ".CCR",
+    ".CCW",
+    ".CRR",
+    ".CRW",
+    ".CWW",
+    ".DBUF",
+    ".DSKIO",
+    ".DSKRW",
+    ".GFWD",
+    ".IRCOP",
+    ".PFWD",
+    ".RFPTR",
+    ".RICOP",
+    ".SBCOP",
+    ".SRBYT",
+    ".SREW",
+    "A3",
+    "ALLOC",
+    "ALLOCC",
+    "ALLOF",
+    "ALOC1",
+    "BINST",
+    "BT31",
+    "BTAB",
+    "BTSIZ",
+    "C17",
+    "C20",
+    "C777",
+    "DALLOC",
+    "DALOCC",
+    "DCOM",
+    "DCOR",
+    "DCUR",
+    "DEAGN",
+    "DLDON",
+    "DPAGE",
+    "DSKADC",
+    "DSKADR",
+    "DSKSEC",
+    "DSKVAC",
+    "F3",
+    "FICH",
+    "FINST",
+    "FOUND",
+    "FRE",
+    "FWRAP",
+    "G3",
+    "GBDSK",
+    "GBDSKC",
+    "GLP",
+    "INDEX",
+    "LSET",
+    "M3",
+    "MTAB",
+    "NBIT",
+    "NSECT",
+    "NTRAC",
+    "NW",
+    "PAGIO",
+    "PAGIOC",
+    "PCOR",
+    "PDOIT",
+    "PNPAG",
+    "PRET",
+    "PSADR",
+    "PSPAG",
+    "SDALC",
+    "SHORTC",
+    "SHORTN",
+    "TR31",
+    "WWRAP",
+    "X3"
+   ],
+   "language": "nova-asm",
+   "loc": 407,
+   "refs": {
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".ISIT": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LNST": [
+     "MEM.SR"
+    ],
+    ".SNST": [
+     "MEM.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ],
+    "NCLAS": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "BSCOP": 1,
+    "CCR": 1,
+    "CCW": 1,
+    "CRR": 1,
+    "CRW": 1,
+    "CWW": 1,
+    "DBUF": 1,
+    "DSKIO": 1,
+    "DSKRW": 1,
+    "END": 1,
+    "GETNOLIST": 4,
+    "GFWD": 1,
+    "IRCOP": 1,
+    "NREL": 1,
+    "PFWD": 1,
+    "RDX": 2,
+    "RFPTR": 1,
+    "RICOP": 1,
+    "SBCOP": 1,
+    "SRBYT": 1,
+    "SREL": 1,
+    "SREW": 1,
+    "TITL": 1
+   },
+   "title": "SMALLOC"
+  },
+  {
+   "depends_on": {
+    "PAGE0.SR": [
+     "C4"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "SMDSK.SR",
+   "group": "files-disk",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMFILES.OPS",
+    "SMFILES.SYMS"
+   ],
+   "labels": [
+    ".HEAD",
+    "ACRET",
+    "C40",
+    "CKSTAT",
+    "CORINC",
+    "COROUT",
+    "D3",
+    "DCB1",
+    "DCB1A",
+    "DCB2",
+    "DCB2A",
+    "DCB3",
+    "DCB3A",
+    "DCBSET",
+    "DCHECK",
+    "DCHEKC",
+    "DDD",
+    "DNEXT",
+    "DREST",
+    "DSK0",
+    "DSK0C",
+    "DSKIO",
+    "DSKIOC",
+    "DSTART",
+    "DSTRTC",
+    "DTRY",
+    "J3",
+    "KBLK",
+    "KINT",
+    "LABSET",
+    "LL1",
+    "LL2",
+    "LL3",
+    "LPTR",
+    "LRET",
+    "MLABSZ",
+    "NCHECK",
+    "NUMPGS",
+    "OKVAL",
+    "ONCE",
+    "PDONE",
+    "SBITS",
+    "SRET",
+    "TOTPGS"
+   ],
+   "language": "nova-asm",
+   "loc": 307,
+   "refs": {
+    "C4": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "END": 1,
+    "GETNOLIST": 4,
+    "HEAD": 1,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "SMDSK"
+  },
+  {
+   "depends_on": {
+    "CODE.SR": [
+     ".FALS"
+    ],
+    "CRUTCH.SR": [
+     ".ERR"
+    ],
+    "EVAL.SR": [
+     ".ARET",
+     ".ERET",
+     ".EVAL",
+     ".FECH"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".IVAL",
+     ".SVAL",
+     ".SVLI"
+    ],
+    "MEM.SR": [
+     ".LINS",
+     ".LNST",
+     ".PNT"
+    ],
+    "PAGE0.SR": [
+     "VALUE"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "SMFCODE.SR",
+   "group": "files-disk",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMFILES.OPS",
+    "SMFILES.SYMS"
+   ],
+   "labels": [
+    ".DLETE",
+    ".ELOOK",
+    ".ENTER",
+    ".EOF",
+    ".GFCH",
+    ".GFSTR",
+    ".GFWD",
+    ".INLD",
+    ".LOOK",
+    ".OUTLD",
+    ".PAGIO",
+    ".PFSTR",
+    ".PFWD",
+    ".RENM",
+    ".RFPTR",
+    ".SFLUS",
+    ".SHORT",
+    ".SRBYT",
+    ".SREOF",
+    ".SREW",
+    ".SWBYT",
+    "A3",
+    "ARRET",
+    "ENTD",
+    "ENTR",
+    "ERRET",
+    "F3",
+    "FAC0",
+    "FAC1",
+    "FCODE",
+    "FCODEC",
+    "FDEL",
+    "FEOF",
+    "FERR",
+    "FEXIST",
+    "FILID",
+    "FLODM",
+    "FLUSH",
+    "FPAGE",
+    "FRSEQ",
+    "FSAVM",
+    "FSHORT",
+    "FTAB",
+    "FWSEQ",
+    "GARG",
+    "GETC",
+    "GETS",
+    "GETW",
+    "GINST",
+    "GINT1",
+    "GINT2",
+    "INOUT",
+    "IWW",
+    "LKENT",
+    "LOOK",
+    "OUTINLD",
+    "PUTS",
+    "PUTW",
+    "RELSET",
+    "RENM",
+    "REWIND",
+    "RVAL",
+    "SETEOF",
+    "SETRB",
+    "SETWB",
+    "SMSG",
+    "SPRIN"
+   ],
+   "language": "nova-asm",
+   "loc": 280,
+   "refs": {
+    ".ARET": [
+     "EVAL.SR"
+    ],
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".ERR": [
+     "CRUTCH.SR"
+    ],
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".FALS": [
+     "CODE.SR"
+    ],
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LINS": [
+     "MEM.SR"
+    ],
+    ".LNST": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".SVAL": [
+     "FUNCS.SR"
+    ],
+    ".SVLI": [
+     "FUNCS.SR"
+    ],
+    "VALUE": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "DLETE": 1,
+    "ELOOK": 1,
+    "END": 1,
+    "ENTER": 1,
+    "EOF": 1,
+    "GETNOLIST": 4,
+    "GFCH": 1,
+    "GFSTR": 1,
+    "GFWD": 1,
+    "INLD": 1,
+    "LOOK": 1,
+    "NREL": 1,
+    "OUTLD": 1,
+    "PAGIO": 1,
+    "PFSTR": 1,
+    "PFWD": 1,
+    "RENM": 1,
+    "RFPTR": 1,
+    "SFLUS": 1,
+    "SHORT": 1,
+    "SRBYT": 1,
+    "SREL": 1,
+    "SREOF": 1,
+    "SREW": 1,
+    "SWBYT": 1,
+    "TITL": 1
+   },
+   "title": "SMFCODE"
+  },
+  {
+   "depends_on": {
+    "ALLOC.SR": [
+     ".REFD"
+    ],
+    "FUNCS.SR": [
+     ".INTN",
+     ".ISIT",
+     ".IVAL"
+    ],
+    "MEM.SR": [
+     ".LNST",
+     ".SNST"
+    ],
+    "PAGE0.SR": [
+     "C3",
+     "RBMSK",
+     "SCLAS"
+    ],
+    "SSCAN.SR": [
+     ".GNB",
+     ".PNB"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "SMFILES.SR",
+   "group": "files-disk",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMFILES.OPS",
+    "SMFILES.SYMS"
+   ],
+   "labels": [
+    ".DBUF",
+    ".EOF",
+    ".GFCH",
+    ".SRBYT",
+    ".SWBYT",
+    "AC2",
+    "B2S",
+    "B3",
+    "BITTB",
+    "BLTC",
+    "BLTT",
+    "BSCOP",
+    "C1000",
+    "C400M4",
+    "CH",
+    "CNEXT",
+    "COP3",
+    "COPYC",
+    "COUNT",
+    "DSKBUF",
+    "ERR",
+    "EVPTR",
+    "FIRST",
+    "G3",
+    "GBC",
+    "GCH",
+    "GFCH",
+    "GFCHC",
+    "GFCHC1",
+    "GFS",
+    "GFSLP",
+    "GFSTR",
+    "GFSTRC",
+    "GFWD",
+    "GFWDC",
+    "GPAG",
+    "GSBC",
+    "GSTR",
+    "GW3",
+    "IRCOP",
+    "IRCOPC",
+    "LHALF",
+    "LIRET",
+    "PBC",
+    "PCH",
+    "PDIRT",
+    "PDSET",
+    "PFCH",
+    "PFCHC",
+    "PFCHC1",
+    "PFCHC2",
+    "PFCHC3",
+    "PFFIL",
+    "PFFLP",
+    "PFINT",
+    "PFS",
+    "PFSLP",
+    "PFSTR",
+    "PFSTRC",
+    "PFWD",
+    "PFWDC",
+    "PLIM",
+    "PSBC",
+    "PSTR",
+    "R3",
+    "REAL",
+    "RFPTR",
+    "RFPTRC",
+    "RFRET",
+    "RFSET",
+    "RICOP",
+    "RICOPC",
+    "RVCOPC",
+    "S2B",
+    "SAV",
+    "SBCOP",
+    "SITMP",
+    "SNSTE",
+    "T1",
+    "VIRT",
+    "VRCOPC"
+   ],
+   "language": "nova-asm",
+   "loc": 435,
+   "refs": {
+    ".GNB": [
+     "SSCAN.SR"
+    ],
+    ".INTN": [
+     "FUNCS.SR"
+    ],
+    ".ISIT": [
+     "FUNCS.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LNST": [
+     "MEM.SR"
+    ],
+    ".PNB": [
+     "SSCAN.SR"
+    ],
+    ".REFD": [
+     "ALLOC.SR"
+    ],
+    ".SNST": [
+     "MEM.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ],
+    "RBMSK": [
+     "PAGE0.SR"
+    ],
+    "SCLAS": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "DBUF": 1,
+    "END": 1,
+    "EOF": 1,
+    "GETNOLIST": 4,
+    "GFCH": 1,
+    "NREL": 1,
+    "SRBYT": 1,
+    "SREL": 1,
+    "SWBYT": 1,
+    "TITL": 1
+   },
+   "title": "SMFILES"
+  },
+  {
+   "depends_on": {
+    "FUNCS.SR": [
+     ".IVAL"
+    ],
+    "MEM.SR": [
+     ".LNST",
+     ".PNT"
+    ],
+    "PAGE0.SR": [
+     "C3",
+     "C4",
+     "LBMSK"
+    ]
+   },
+   "equates": [
+    "ALAB",
+    "IT"
+   ],
+   "era_comment": null,
+   "file": "SMFSET.SR",
+   "group": "files-disk",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMFILES.OPS",
+    "SMFILES.SYMS"
+   ],
+   "labels": [
+    ".ALLOC",
+    ".BLT",
+    ".BSCOP",
+    ".CCR",
+    ".CCW",
+    ".CWW",
+    ".DBUF",
+    ".DSK0",
+    ".DSKIO",
+    ".GBDK",
+    ".IRCOP",
+    ".RAND",
+    ".READ",
+    ".RICOP",
+    ".SBCOP",
+    "C10",
+    "C1000",
+    "C777",
+    "CDONE",
+    "DCOR",
+    "DCUR",
+    "DDERR",
+    "DERR",
+    "DSKRW",
+    "DSKRWC",
+    "FINST",
+    "FLUSH",
+    "ITAB",
+    "LARGE",
+    "ONEP",
+    "PB",
+    "PDIFF",
+    "PN",
+    "RB",
+    "RCHAIN",
+    "RDN1",
+    "RDONE",
+    "REOF",
+    "RLDR",
+    "RNB",
+    "RNEG",
+    "RONLY",
+    "RPAGE",
+    "RRDN",
+    "RTHIS",
+    "RW",
+    "RWCOR",
+    "RWENT",
+    "RWLAB",
+    "RWNPG",
+    "RWSPG",
+    "S3",
+    "SAV",
+    "SBP",
+    "SFLUSC",
+    "SFLUSH",
+    "SPAGE",
+    "SRBYTC",
+    "SRBYTE",
+    "SREOF",
+    "SREOFC",
+    "SREW",
+    "SREWC",
+    "SSADR",
+    "SWBYTC",
+    "SWBYTE",
+    "W3",
+    "WALOC",
+    "WBUF",
+    "WCORE",
+    "WDSKO",
+    "WERR",
+    "WIFD",
+    "WLAB",
+    "WNEXT",
+    "WPAGE",
+    "WPGS",
+    "WRET",
+    "WSPGS",
+    "WTHIS",
+    "WWRIT",
+    "WZER"
+   ],
+   "language": "nova-asm",
+   "loc": 433,
+   "refs": {
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LNST": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ],
+    "C4": [
+     "PAGE0.SR"
+    ],
+    "LBMSK": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "ALLOC": 1,
+    "BLT": 1,
+    "BSCOP": 1,
+    "CCR": 1,
+    "CCW": 1,
+    "CWW": 1,
+    "DBUF": 1,
+    "DSKIO": 1,
+    "END": 1,
+    "GBDK": 1,
+    "GETNOLIST": 4,
+    "IRCOP": 1,
+    "NREL": 1,
+    "RAND": 1,
+    "READ": 1,
+    "RICOP": 1,
+    "SBCOP": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "SMFSET"
+  },
+  {
+   "depends_on": {
+    "FUNCS.SR": [
+     ".ISIT"
+    ],
+    "MEM.SR": [
+     ".LNST",
+     ".PNT"
+    ],
+    "PAGE0.SR": [
+     "C3",
+     "C4",
+     "NCLAS",
+     "SCLAS"
+    ],
+    "SSCAN.SR": [
+     ".GNB"
+    ]
+   },
+   "equates": [
+    "ET",
+    "LT"
+   ],
+   "era_comment": null,
+   "file": "SMLOOK.SR",
+   "group": "files-disk",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMFILES.OPS",
+    "SMFILES.SYMS"
+   ],
+   "labels": [
+    ".ALLOC",
+    ".DALOC",
+    ".DSKAD",
+    ".DSKSC",
+    ".FCLAS",
+    ".GBDK",
+    ".GFCH",
+    ".GFWD",
+    ".LOOK",
+    ".PFCH",
+    ".PFSTR",
+    ".PFWD",
+    ".RFPTR",
+    ".RICOP",
+    ".SFLUS",
+    ".SREOF",
+    ".SREW",
+    ".SWBYT",
+    "BC",
+    "BINST",
+    "C12",
+    "C1777",
+    "C4016",
+    "CH",
+    "COUNT",
+    "DELETC",
+    "DELETE",
+    "DFINST",
+    "DFOUND",
+    "E3",
+    "EDONE",
+    "ELOOK",
+    "ELOOKC",
+    "ENT1",
+    "ENTER",
+    "ENTERC",
+    "EOF",
+    "EOF3",
+    "EOFC",
+    "EOFNO",
+    "ER2",
+    "ESTR",
+    "ETAB",
+    "EWD",
+    "FCLAS",
+    "FIND",
+    "FINST",
+    "FTYPE",
+    "L3",
+    "LBC",
+    "LCH",
+    "LINIT",
+    "LOOKC",
+    "LOOKP",
+    "LRET",
+    "LSTR",
+    "LTAB",
+    "M14",
+    "M4",
+    "MARKD",
+    "NEXE",
+    "NLEN",
+    "PUTENT",
+    "RENAM",
+    "RENAMC",
+    "SKAN",
+    "SKCH",
+    "SKECH",
+    "SKENT",
+    "SKEX",
+    "SKRN",
+    "SYSLDR",
+    "UDIR",
+    "UPLOW"
+   ],
+   "language": "nova-asm",
+   "loc": 457,
+   "refs": {
+    ".GNB": [
+     "SSCAN.SR"
+    ],
+    ".ISIT": [
+     "FUNCS.SR"
+    ],
+    ".LNST": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    "C3": [
+     "PAGE0.SR"
+    ],
+    "C4": [
+     "PAGE0.SR"
+    ],
+    "NCLAS": [
+     "PAGE0.SR"
+    ],
+    "SCLAS": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "ALLOC": 1,
+    "DALOC": 1,
+    "DSKAD": 1,
+    "DSKSC": 1,
+    "END": 1,
+    "FCLAS": 1,
+    "GBDK": 1,
+    "GETNOLIST": 4,
+    "GFCH": 1,
+    "GFWD": 1,
+    "LOOK": 1,
+    "NREL": 1,
+    "PFCH": 1,
+    "PFSTR": 1,
+    "PFWD": 1,
+    "RFPTR": 1,
+    "RICOP": 1,
+    "SFLUS": 1,
+    "SREL": 1,
+    "SREOF": 1,
+    "SREW": 1,
+    "SWBYT": 1,
+    "TITL": 1
+   },
+   "title": "SMLOOK"
+  },
+  {
+   "depends_on": {
+    "MEM.SR": [
+     ".PNT"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "SSCAN.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS"
+   ],
+   "labels": [
+    ".GARG",
+    ".GNB",
+    ".GTB",
+    ".PNB",
+    ".PTB",
+    ".SMF",
+    ".SSCAN",
+    ".getr",
+    ".scgt",
+    ".scpt",
+    "FFB",
+    "FFNB",
+    "FIRSTOFSSCAN",
+    "LASTOFCODE",
+    "LBYTE",
+    "PTB",
+    "SCGTS",
+    "SCPTS",
+    "SIZEC",
+    "SKEQ",
+    "SKNE",
+    "SSCOD",
+    "SSCODC",
+    "arg",
+    "bdadr",
+    "bdra",
+    "bdsv2",
+    "bound",
+    "byte",
+    "c12",
+    "c21",
+    "class",
+    "etc",
+    "fb",
+    "fdir",
+    "flb",
+    "flnb",
+    "garg",
+    "gnb",
+    "gnw",
+    "gpb",
+    "gpw",
+    "grgar",
+    "grgbt",
+    "grgi",
+    "grglp",
+    "grgn",
+    "grgra",
+    "gtb",
+    "gtw",
+    "itvec",
+    "lb1",
+    "lb2",
+    "op",
+    "pgadr",
+    "pgbyt",
+    "pgra",
+    "pgsv0",
+    "pgsv1",
+    "pgsv2",
+    "pnb",
+    "pnw",
+    "ppb",
+    "ppw",
+    "prdir",
+    "propa",
+    "ptlft",
+    "ptw",
+    "s1",
+    "s2",
+    "scdi",
+    "scdir",
+    "scdp",
+    "scdst",
+    "scend",
+    "scfwd",
+    "scget",
+    "scnn",
+    "scput",
+    "scsi",
+    "scsp",
+    "scsrc",
+    "smf",
+    "smfgo",
+    "smfgp",
+    "smflp",
+    "smfmf",
+    "smfnn",
+    "smfns",
+    "smfra",
+    "smfsi",
+    "smfsp",
+    "sms",
+    "smsgo",
+    "smsgp",
+    "smslp",
+    "smsmf",
+    "smsnn",
+    "smsra",
+    "smssi",
+    "smssp",
+    "ssav2",
+    "sscan",
+    "sscop",
+    "sscra",
+    "ssdat",
+    "sslen",
+    "ssmap",
+    "ssrti",
+    "ub1",
+    "ub2"
+   ],
+   "language": "nova-asm",
+   "loc": 614,
+   "refs": {
+    ".PNT": [
+     "MEM.SR"
+    ]
+   },
+   "sections": {
+    "END": 1,
+    "GARG": 1,
+    "GETNOLIST": 2,
+    "GETR": 1,
+    "GNB": 1,
+    "GTB": 1,
+    "NREL": 1,
+    "PNB": 1,
+    "PTB": 1,
+    "RDX": 2,
+    "SCGT": 1,
+    "SCPT": 1,
+    "SMF": 1,
+    "SREL": 1,
+    "SSCAN": 1,
+    "TITL": 1,
+    "ZREL": 1
+   },
+   "title": "SSCAN"
+  },
+  {
+   "depends_on": {
+    "CODE.SR": [
+     "MOD"
+    ],
+    "EVAL.SR": [
+     ".ERET",
+     ".EVAL",
+     ".FECH"
+    ],
+    "FUNCS.SR": [
+     ".IVAL",
+     ".SVAL"
+    ],
+    "MEM.SR": [
+     ".AMPC",
+     ".LINS",
+     ".LSI",
+     ".PEEK",
+     ".PNT",
+     ".SINS"
+    ],
+    "PAGE0.SR": [
+     ".QPER",
+     "XYBITS"
+    ]
+   },
+   "equates": [
+    ".FMIN",
+    ".INC",
+    ".INCF",
+    ".POS",
+    ".POSF",
+    "DELTA",
+    "DEST",
+    "DIROFF"
+   ],
+   "era_comment": null,
+   "file": "TURTL.SR",
+   "group": "core-1972",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMALL.PARMS",
+    "PAGE1.PARMS"
+   ],
+   "labels": [
+    ".BLACK",
+    ".CINIT",
+    ".CVTAB",
+    ".DNEG",
+    ".DOGO",
+    ".DSPX",
+    ".GOTO",
+    ".INSC",
+    ".LMSK",
+    ".MOD",
+    ".QGO",
+    ".QGOTO",
+    ".QTURN",
+    ".TABLE",
+    ".TFONT",
+    ".THICK",
+    ".WHITE",
+    ".XB",
+    ".XOR",
+    ".YB",
+    "BL1",
+    "BLACK",
+    "BLAKS",
+    "BP",
+    "C100",
+    "C17",
+    "C180",
+    "C32",
+    "C360",
+    "C8",
+    "C90",
+    "CCNT",
+    "CFRAME",
+    "CINIT",
+    "CINITC",
+    "CLP",
+    "COLOR",
+    "COLR",
+    "COLR4",
+    "COLRPT",
+    "COMBX",
+    "COMP",
+    "COS",
+    "CVOFF",
+    "CVTAB",
+    "CVTABC",
+    "DADD",
+    "DADT",
+    "DBA",
+    "DIREC",
+    "DIST",
+    "DNEG",
+    "DNEGC",
+    "DOCOLR",
+    "DOGO",
+    "DOGOC",
+    "DOGOTO",
+    "DPLOT",
+    "DPLOTC",
+    "FPTR",
+    "FRAME",
+    "FRM",
+    "FRM1",
+    "FRM2",
+    "FRMOFF",
+    "FX",
+    "FY",
+    "G1",
+    "G2",
+    "GFINX",
+    "GFINY",
+    "GINCX",
+    "GINCY",
+    "GLOOP",
+    "GO",
+    "GOPLOT",
+    "GORET",
+    "GOTO",
+    "GOTOC",
+    "GPIX",
+    "GTINCS",
+    "GTINS",
+    "GTINX",
+    "GTINY",
+    "GTIX",
+    "GTX",
+    "HYPOT",
+    "IFWHIT",
+    "INKING",
+    "JPX",
+    "LNIBL",
+    "LOOP",
+    "MAGIC",
+    "NEGX",
+    "NEGY",
+    "NEWTN",
+    "NEXTX",
+    "NEXTY",
+    "NIBL",
+    "PARET",
+    "PENDN",
+    "PL2A",
+    "PLOT1",
+    "PLOT2",
+    "PLOTX",
+    "PTINS",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "RELF",
+    "RETCO",
+    "SDIST",
+    "SIGN",
+    "SIN",
+    "SPOT0",
+    "SPOT2",
+    "SPOT3",
+    "SPOT4",
+    "SPOT5",
+    "SPOT6",
+    "SPOT7",
+    "SPOT8",
+    "SQRT",
+    "STATE",
+    "STAXY",
+    "STINK",
+    "SUBRT",
+    "SWA",
+    "TABLC",
+    "TABLE",
+    "TDIR",
+    "TFONT",
+    "TFONTC",
+    "THICK",
+    "THICKS",
+    "TRN",
+    "TURN",
+    "TURTL",
+    "TURTLC",
+    "TX",
+    "WH1",
+    "WHITE",
+    "WHITS",
+    "WID",
+    "WIDTH",
+    "X",
+    "XBLOK",
+    "XCNT",
+    "XMAX",
+    "XMIN",
+    "XORS",
+    "Y",
+    "YBLOK",
+    "YCNT",
+    "YMAX",
+    "YMIN"
+   ],
+   "language": "nova-asm",
+   "loc": 915,
+   "refs": {
+    ".AMPC": [
+     "MEM.SR"
+    ],
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".EVAL": [
+     "EVAL.SR"
+    ],
+    ".FECH": [
+     "EVAL.SR"
+    ],
+    ".IVAL": [
+     "FUNCS.SR"
+    ],
+    ".LINS": [
+     "MEM.SR"
+    ],
+    ".LSI": [
+     "MEM.SR"
+    ],
+    ".PEEK": [
+     "MEM.SR"
+    ],
+    ".PNT": [
+     "MEM.SR"
+    ],
+    ".QPER": [
+     "PAGE0.SR"
+    ],
+    ".SINS": [
+     "MEM.SR"
+    ],
+    ".SVAL": [
+     "FUNCS.SR"
+    ],
+    "MOD": [
+     "CODE.SR"
+    ],
+    "XYBITS": [
+     "PAGE0.SR"
+    ]
+   },
+   "sections": {
+    "BEXT": 1,
+    "BLACK": 1,
+    "CINIT": 1,
+    "CVTAB": 1,
+    "DNEG": 1,
+    "DOGO": 1,
+    "DSPX": 1,
+    "END": 1,
+    "FMIN": 1,
+    "GETNOLIST": 4,
+    "GOTO": 1,
+    "INC": 1,
+    "INCF": 1,
+    "INSC": 1,
+    "LMSK": 1,
+    "MOD": 1,
+    "NREL": 1,
+    "POS": 1,
+    "POSF": 1,
+    "QGO": 1,
+    "QGOTO": 1,
+    "QTURN": 1,
+    "RDX": 4,
+    "SREL": 1,
+    "TABLE": 1,
+    "TFONT": 1,
+    "THICK": 1,
+    "TITL": 1,
+    "WHITE": 1,
+    "XB": 1,
+    "XOR": 1,
+    "YB": 1
+   },
+   "title": "TURT"
+  },
+  {
+   "depends_on": {
+    "EVAL.SR": [
+     ".ERET"
+    ],
+    "FONT.SR": [
+     ".FONT"
+    ],
+    "MEM.SR": [
+     ".SINS"
+    ]
+   },
+   "equates": [],
+   "era_comment": null,
+   "file": "UPDAT.SR",
+   "group": "display-editor",
+   "includes": [
+    "SMALL.OPS",
+    "SMALL.SYMS",
+    "SMDISP.SYMS"
+   ],
+   "labels": [
+    ".BKSP",
+    ".FRHT",
+    ".HITSW",
+    ".LAST",
+    ".LLBD",
+    ".MARK",
+    ".MAZX",
+    ".MODE",
+    ".OUTY",
+    ".RPLY",
+    ".SVFNT",
+    ".WNOVR",
+    "BACKS",
+    "BOTH",
+    "BTHCG",
+    "CHGCK",
+    "HITSW",
+    "HTCHG",
+    "OVRWN",
+    "UPDAT",
+    "UPDATC",
+    "WINOV",
+    "WNOVR"
+   ],
+   "language": "nova-asm",
+   "loc": 116,
+   "refs": {
+    ".ERET": [
+     "EVAL.SR"
+    ],
+    ".FONT": [
+     "FONT.SR"
+    ],
+    ".SINS": [
+     "MEM.SR"
+    ]
+   },
+   "sections": {
+    "BKSP": 1,
+    "END": 1,
+    "FRHT": 1,
+    "GETNOLIST": 3,
+    "HITSW": 1,
+    "LAST": 1,
+    "LLBD": 1,
+    "MARK": 1,
+    "MAZX": 1,
+    "MODE": 1,
+    "NREL": 1,
+    "OUTY": 1,
+    "RDX": 2,
+    "RPLY": 1,
+    "SREL": 1,
+    "SVFNT": 1,
+    "TITL": 1,
+    "WNOVR": 1
+   },
+   "title": "UPDAT"
+  },
+  {
+   "depends_on": {},
+   "equates": [],
+   "era_comment": null,
+   "file": "UPDATETIMER.SR",
+   "group": "core-1972",
+   "includes": [],
+   "labels": [
+    "CMIL0",
+    "CMIL1",
+    "CSEC0",
+    "CSEC1",
+    "RTB0",
+    "RTB1",
+    "RTMSK",
+    "SECHI",
+    "SECLO",
+    "THOU",
+    "UDT",
+    "UPDATETIMER"
+   ],
+   "language": "nova-asm",
+   "loc": 58,
+   "refs": {},
+   "sections": {
+    "END": 1,
+    "ENT": 1,
+    "NREL": 1,
+    "SREL": 1,
+    "TITL": 1
+   },
+   "title": "UPDATETIMER"
+  }
+ ],
+ "findings": {
+  "absent_but_referenced": [
+   "DISPLAY.SR",
+   "FILES.SR",
+   "FONT.SR",
+   "SPLINE.SR"
+  ],
+  "claimed_exports_not_found": {
+   "ALLOC.SR": [
+    ".REFD",
+    ".REFI",
+    ".LAL4"
+   ],
+   "ALTINIT.SR": [
+    "I50HZ"
+   ],
+   "DISPLAY.SR": [
+    "DSPCH",
+    "STCLR",
+    "STBLT",
+    "STBCL",
+    "CLEAR",
+    "STCMP"
+   ],
+   "FILES.SR": [
+    "FCODE"
+   ],
+   "FLOAT.SR": [
+    "FNG"
+   ],
+   "FONT.SR": [
+    ".FONT"
+   ],
+   "MEM.SR": [
+    "QINDX",
+    "PLABEL",
+    "PINDEX",
+    "PBUFF",
+    "NPAGES",
+    "CPTAB"
+   ],
+   "PAGE0.SR": [
+    ".LOCS"
+   ],
+   "SPLINE.SR": [
+    "SPLOT"
+   ]
+  },
+  "externals_never_used": [
+   ".DIV",
+   ".MUL",
+   "ARCLS",
+   "CPTAB",
+   "DPLOT",
+   "FNG",
+   "FSN",
+   "I50HZ",
+   "NPAGES",
+   "PBUFF",
+   "PINDEX",
+   "PLABEL",
+   "PRIN1",
+   "QINDX"
+  ],
+  "present_but_unlisted": [
+   "BKSPC.SR",
+   "BLKMV.SR",
+   "CKPAR.SR",
+   "CKSTF.SR",
+   "CLEAR.SR",
+   "CLREM.SR",
+   "CLRWF.SR",
+   "CRANK.SR",
+   "DOMOD.SR",
+   "DSPCH.SR",
+   "FIRST.SR",
+   "FNDMS.SR",
+   "GTINS.SR",
+   "INSEC.SR",
+   "LNOUT.SR",
+   "MAZUR.SR",
+   "NEWLN.SR",
+   "OPEN.SR",
+   "PSTRG.SR",
+   "SCAN.SR",
+   "SCROL.SR",
+   "SETUP.SR",
+   "SETXY.SR",
+   "SMALLOC.SR",
+   "SMDSK.SR",
+   "SMFCODE.SR",
+   "SMFILES.SR",
+   "SMFSET.SR",
+   "SMLOOK.SR",
+   "UPDAT.SR",
+   "aaltinit.sr",
+   "acomm.sr",
+   "adisp.sr",
+   "adot.sr",
+   "aeasel.sr",
+   "afirst.sr",
+   "aintr.sr",
+   "ajsr.sr",
+   "aldcur.sr",
+   "amisc.sr",
+   "aopen.sr",
+   "apage0.sr",
+   "apage1.sr",
+   "apak.sr",
+   "apakend.sr",
+   "apaste.sr",
+   "atraps.sr",
+   "autil.sr",
+   "luserSyms.sr"
+  ],
+  "unresolved_includes": [
+   [
+    "ALLOC.SR",
+    "MICRO.PARMS"
+   ],
+   [
+    "ALTINIT.SR",
+    "PAGE1.PARMS"
+   ],
+   [
+    "BKSPC.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "BLKMV.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "CKPAR.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "CKSTF.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "CLEAR.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "CLREM.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "CLRWF.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "DOMOD.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "DSPCH.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "FNDMS.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "GTINS.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "INSEC.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "LNOUT.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "MAZUR.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "NEWLN.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "OPEN.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "PAGE1.SR",
+    "PAGE1.PARMS"
+   ],
+   [
+    "PSTRG.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "SCAN.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "SCROL.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "SETUP.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "SETXY.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "SMALLOC.SR",
+    "SMFILES.OPS"
+   ],
+   [
+    "SMALLOC.SR",
+    "SMFILES.SYMS"
+   ],
+   [
+    "SMDSK.SR",
+    "SMFILES.OPS"
+   ],
+   [
+    "SMDSK.SR",
+    "SMFILES.SYMS"
+   ],
+   [
+    "SMFCODE.SR",
+    "SMFILES.OPS"
+   ],
+   [
+    "SMFCODE.SR",
+    "SMFILES.SYMS"
+   ],
+   [
+    "SMFILES.SR",
+    "SMFILES.OPS"
+   ],
+   [
+    "SMFILES.SR",
+    "SMFILES.SYMS"
+   ],
+   [
+    "SMFSET.SR",
+    "SMFILES.OPS"
+   ],
+   [
+    "SMFSET.SR",
+    "SMFILES.SYMS"
+   ],
+   [
+    "SMLOOK.SR",
+    "SMFILES.OPS"
+   ],
+   [
+    "SMLOOK.SR",
+    "SMFILES.SYMS"
+   ],
+   [
+    "TURTL.SR",
+    "PAGE1.PARMS"
+   ],
+   [
+    "UPDAT.SR",
+    "SMDISP.SYMS"
+   ],
+   [
+    "aaltinit.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "aaltinit.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "aaltinit.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "aaltinit.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "aaltinit.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "acomm.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "acomm.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "acomm.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "adisp.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "adisp.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "adisp.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "adisp.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "adisp.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "adot.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "adot.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "adot.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "adot.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "adot.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "aeasel.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "aeasel.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "aeasel.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "aeasel.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "aeasel.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "aintr.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "aintr.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "aintr.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "aintr.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "aintr.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "ajsr.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "ajsr.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "ajsr.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "ajsr.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "ajsr.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "aldcur.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "aldcur.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "aldcur.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "aldcur.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "aldcur.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "amisc.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "amisc.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "amisc.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "amisc.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "amisc.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "aopen.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "aopen.sr",
+    "SMDISP.SYMS"
+   ],
+   [
+    "apage0.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "apage0.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "apage0.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "apage1.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "apage1.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "apage1.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "apage1.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "apak.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "apak.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "apak.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "apak.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "apak.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "apakend.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "apakend.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "apakend.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "apakend.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "apakend.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "apaste.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "apaste.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "apaste.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "apaste.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "apaste.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "atraps.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "atraps.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "atraps.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "atraps.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "atraps.sr",
+    "PAGE1.PARMS"
+   ],
+   [
+    "autil.sr",
+    "ANIM.OPS"
+   ],
+   [
+    "autil.sr",
+    "ANIM.PARMS"
+   ],
+   [
+    "autil.sr",
+    "ANIM.SYMS"
+   ],
+   [
+    "autil.sr",
+    "ASMALL.PARMS"
+   ],
+   [
+    "autil.sr",
+    "PAGE1.PARMS"
+   ]
+  ]
+ },
+ "totals": {
+  "externals": 226,
+  "files": 69,
+  "lines": 22438
+ }
+}

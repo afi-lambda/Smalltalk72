@@ -1,0 +1,239 @@
+{
+ "names": {
+  "AMPC": {
+   "cell": 97,
+   "target": 10198,
+   "voters": [
+    "FET1C",
+    "MAT1C",
+    "QUOT1C",
+    "TO1C"
+   ]
+  },
+  "ARET": {
+   "cell": 109,
+   "target": 4036,
+   "voters": [
+    "(seed)",
+    "LEECHC"
+   ]
+  },
+  "DLOAD": {
+   "cell": 54,
+   "target": 10141,
+   "voters": [
+    "(seed)"
+   ]
+  },
+  "ERET": {
+   "cell": 111,
+   "target": 4071,
+   "voters": [
+    "(seed)",
+    "DONE1C",
+    "EQ1C",
+    "MEM1C",
+    "NULLC",
+    "PUT1C"
+   ]
+  },
+  "EVAL": {
+   "cell": 110,
+   "target": 4023,
+   "voters": [
+    "(seed)",
+    "LEECHC",
+    "NUM1C"
+   ]
+  },
+  "FALS": {
+   "cell": 120,
+   "target": 803,
+   "voters": [
+    "(seed)",
+    "EQ1C",
+    "MAT1C",
+    "NULLC"
+   ]
+  },
+  "FECH": {
+   "cell": 112,
+   "target": 4258,
+   "voters": [
+    "APRETC",
+    "EQ1C",
+    "LEECHC",
+    "XEQC"
+   ]
+  },
+  "INDX": {
+   "cell": 122,
+   "target": 2882,
+   "voters": [
+    "NUM1C"
+   ]
+  },
+  "INTN": {
+   "cell": 121,
+   "target": 2933,
+   "voters": [
+    "FOR1C",
+    "MEM1C"
+   ]
+  },
+  "ISIT": {
+   "cell": 107,
+   "target": 2961,
+   "voters": [
+    "GET1C"
+   ]
+  },
+  "IVAL": {
+   "cell": 115,
+   "target": 2898,
+   "voters": [
+    "FOR1C",
+    "KYBDC",
+    "XEQC"
+   ]
+  },
+  "LARG": {
+   "cell": 136,
+   "target": 10148,
+   "voters": [
+    "APLY1C",
+    "FOR1C",
+    "GET1C",
+    "PUT1C"
+   ]
+  },
+  "LMPC": {
+   "cell": 139,
+   "target": 10210,
+   "voters": [
+    "TO1C"
+   ]
+  },
+  "LOAD": {
+   "cell": 53,
+   "target": 10131,
+   "voters": [
+    "(seed)"
+   ]
+  },
+  "LSI": {
+   "cell": 141,
+   "target": 10344,
+   "voters": [
+    "XEQC"
+   ]
+  },
+  "PEEK": {
+   "cell": 99,
+   "target": 10222,
+   "voters": [
+    "ATOM1C",
+    "FET1C",
+    "KYBDC",
+    "LEECHC",
+    "MAT1C",
+    "MEM1C",
+    "NUM1C"
+   ]
+  },
+  "PNT": {
+   "cell": 129,
+   "target": 10337,
+   "voters": [
+    "FET1C"
+   ]
+  },
+  "PUT": {
+   "cell": 103,
+   "target": 2641,
+   "voters": [
+    "FOR1C"
+   ]
+  },
+  "QERR": {
+   "cell": 101,
+   "target": 2851,
+   "voters": [
+    "(seed)"
+   ]
+  },
+  "REFI": {
+   "cell": 108,
+   "target": 4884,
+   "voters": [
+    "EMPT1C",
+    "EQ1C",
+    "LEECHC"
+   ]
+  },
+  "SARG": {
+   "cell": 137,
+   "target": 10152,
+   "voters": [
+    "LEECHC"
+   ]
+  },
+  "SGET": {
+   "cell": 116,
+   "target": 2534,
+   "voters": [
+    "GET1C"
+   ]
+  },
+  "SPUT": {
+   "cell": 142,
+   "target": 2566,
+   "voters": [
+    "PUT1C"
+   ]
+  },
+  "SSLF": {
+   "cell": 95,
+   "target": 10179,
+   "voters": [
+    "FET1C",
+    "MAT1C"
+   ]
+  },
+  "STOR": {
+   "cell": 55,
+   "target": 10136,
+   "voters": [
+    "(seed)"
+   ]
+  },
+  "SVAL": {
+   "cell": 105,
+   "target": 2831,
+   "voters": [
+    "(seed)",
+    "DONE1C",
+    "LEECHC"
+   ]
+  },
+  "SVLI": {
+   "cell": 106,
+   "target": 2842,
+   "voters": [
+    "FOR1C",
+    "MEM1C"
+   ]
+  },
+  "TGET": {
+   "cell": 143,
+   "target": 11295,
+   "voters": [
+    "KYBDC"
+   ]
+  }
+ },
+ "rejected": {
+  "ISNEWC": "contradicts seed: .FALS would be 0o65, seeded 0o170, .ERET would be 0o164, seeded 0o157"
+ },
+ "ambiguous": {}
+}

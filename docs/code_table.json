@@ -1,0 +1,559 @@
+[
+ {
+  "code": 0,
+  "handler": "X1",
+  "note": "",
+  "defined_in": [
+   "COMM.SR",
+   "CRUTCH.SR",
+   "FPCLAS.SR",
+   "acomm.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 1,
+  "handler": "RPT1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 2,
+  "handler": "READ1",
+  "note": "",
+  "defined_in": [
+   "CRUTCH.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 3,
+  "handler": "STRVE",
+  "note": "",
+  "defined_in": [
+   "CODE2.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 4,
+  "handler": "NUM1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_number"
+  ]
+ },
+ {
+  "code": 5,
+  "handler": "ISNEW",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_isnew"
+  ]
+ },
+ {
+  "code": 6,
+  "handler": "AGAIN",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 7,
+  "handler": "USERL",
+  "note": "",
+  "defined_in": [
+   "CRUTCH.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 8,
+  "handler": "STOP",
+  "note": "",
+  "defined_in": [
+   "CRUTCH.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 9,
+  "handler": "QUOT1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_quot"
+  ]
+ },
+ {
+  "code": 10,
+  "handler": "APLY1",
+  "note": "",
+  "defined_in": [
+   "CODE2.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 11,
+  "handler": "EMPT1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_empty"
+  ]
+ },
+ {
+  "code": 12,
+  "handler": "PUT1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_put"
+  ]
+ },
+ {
+  "code": 13,
+  "handler": "APRET",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_apret"
+  ]
+ },
+ {
+  "code": 14,
+  "handler": "RDSCAN",
+  "note": "",
+  "defined_in": [
+   "READ.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 15,
+  "handler": "EQ1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 16,
+  "handler": "FILIN",
+  "note": "",
+  "defined_in": [
+   "CRUTCH.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 17,
+  "handler": "MAT1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_match"
+  ]
+ },
+ {
+  "code": 18,
+  "handler": "FET1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_fetch"
+  ]
+ },
+ {
+  "code": 19,
+  "handler": "TO1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_to"
+  ]
+ },
+ {
+  "code": 20,
+  "handler": "KYBD",
+  "note": "",
+  "defined_in": [
+   "CODE2.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 21,
+  "handler": "TURTL",
+  "note": "",
+  "defined_in": [
+   "TURTL.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 22,
+  "handler": "SEQNC",
+  "note": "",
+  "defined_in": [
+   "READ.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 23,
+  "handler": "X1",
+  "note": "",
+  "defined_in": [
+   "COMM.SR",
+   "CRUTCH.SR",
+   "FPCLAS.SR",
+   "acomm.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 24,
+  "handler": "FOR1",
+  "note": "",
+  "defined_in": [
+   "CODE2.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 25,
+  "handler": "DONE1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 26,
+  "handler": "MEM1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_mem"
+  ]
+ },
+ {
+  "code": 27,
+  "handler": "LEECH",
+  "note": "",
+  "defined_in": [
+   "CODE2.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 28,
+  "handler": "GET1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_get"
+  ]
+ },
+ {
+  "code": 29,
+  "handler": "ATOM1",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 30,
+  "handler": "XEQ",
+  "note": "",
+  "defined_in": [
+   "CODE2.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 31,
+  "handler": "JUNTA",
+  "note": "",
+  "defined_in": [
+   "ALTINIT.SR",
+   "aaltinit.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 32,
+  "handler": "VFLUSH",
+  "note": "",
+  "defined_in": [
+   "ALTINIT.SR",
+   "aaltinit.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 33,
+  "handler": "ONEWAY",
+  "note": "",
+  "defined_in": [
+   "BLAST.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 34,
+  "handler": "TWOWAY",
+  "note": "",
+  "defined_in": [
+   "BLAST.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 35,
+  "handler": "MOUSE",
+  "note": "",
+  "defined_in": [
+   "ALTINIT.SR",
+   "aaltinit.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 36,
+  "handler": "QFET",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": [
+   "st72_prims.py:prim_qfet"
+  ]
+ },
+ {
+  "code": 37,
+  "handler": "NULL",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 38,
+  "handler": "XPAND",
+  "note": "",
+  "defined_in": [
+   "ALTINIT.SR",
+   "aaltinit.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 39,
+  "handler": "PEEKR",
+  "note": "",
+  "defined_in": [
+   "CODE.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 40,
+  "handler": "SSCOD",
+  "note": "",
+  "defined_in": [
+   "SSCAN.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 41,
+  "handler": "X1",
+  "note": "",
+  "defined_in": [
+   "COMM.SR",
+   "CRUTCH.SR",
+   "FPCLAS.SR",
+   "acomm.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 42,
+  "handler": "FPCOD",
+  "note": "",
+  "defined_in": [
+   "FPCLAS.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 43,
+  "handler": "SPLOT",
+  "note": "",
+  "defined_in": [],
+  "python": []
+ },
+ {
+  "code": 44,
+  "handler": "X1",
+  "note": "",
+  "defined_in": [
+   "COMM.SR",
+   "CRUTCH.SR",
+   "FPCLAS.SR",
+   "acomm.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 45,
+  "handler": "X1",
+  "note": "",
+  "defined_in": [
+   "COMM.SR",
+   "CRUTCH.SR",
+   "FPCLAS.SR",
+   "acomm.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 46,
+  "handler": "X1",
+  "note": "",
+  "defined_in": [
+   "COMM.SR",
+   "CRUTCH.SR",
+   "FPCLAS.SR",
+   "acomm.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 47,
+  "handler": "X1",
+  "note": "",
+  "defined_in": [
+   "COMM.SR",
+   "CRUTCH.SR",
+   "FPCLAS.SR",
+   "acomm.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 48,
+  "handler": "X1",
+  "note": "",
+  "defined_in": [
+   "COMM.SR",
+   "CRUTCH.SR",
+   "FPCLAS.SR",
+   "acomm.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 49,
+  "handler": "X1",
+  "note": "",
+  "defined_in": [
+   "COMM.SR",
+   "CRUTCH.SR",
+   "FPCLAS.SR",
+   "acomm.sr"
+  ],
+  "python": []
+ },
+ {
+  "code": 50,
+  "handler": "FCODE",
+  "note": "",
+  "defined_in": [
+   "SMFCODE.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 51,
+  "handler": "DSPCH",
+  "note": "entry --to sundry display routines including",
+  "defined_in": [
+   "DSPCH.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 52,
+  "handler": "STCLR",
+  "note": "clear --see clear for explanations",
+  "defined_in": [
+   "CLEAR.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 53,
+  "handler": "STCMP",
+  "note": "COMPblock--see clear for explanations",
+  "defined_in": [
+   "CLEAR.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 54,
+  "handler": "STBLT",
+  "note": "moveblock--see bclmv for explanations",
+  "defined_in": [
+   "BLKMV.SR"
+  ],
+  "python": []
+ },
+ {
+  "code": 55,
+  "handler": "STBCL",
+  "note": "moveandclear --see BCLMV for explanations",
+  "defined_in": [
+   "BLKMV.SR"
+  ],
+  "python": []
+ }
+]

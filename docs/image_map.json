@@ -1,0 +1,402 @@
+{
+ "table": 5902,
+ "stub_cell": 3504,
+ "stub_routine": 5959,
+ "entries": [
+  {
+   "code": 0,
+   "name": "X1",
+   "cell": 3504,
+   "routine": 5959,
+   "is_stub": true
+  },
+  {
+   "code": 1,
+   "name": "RPT1",
+   "cell": 3476,
+   "routine": 577,
+   "is_stub": false
+  },
+  {
+   "code": 2,
+   "name": "READ1",
+   "cell": 3460,
+   "routine": 15415,
+   "is_stub": false
+  },
+  {
+   "code": 3,
+   "name": "STRVE",
+   "cell": 3482,
+   "routine": 1331,
+   "is_stub": false
+  },
+  {
+   "code": 4,
+   "name": "NUM1",
+   "cell": 3465,
+   "routine": 620,
+   "is_stub": false
+  },
+  {
+   "code": 5,
+   "name": "ISNEW",
+   "cell": 3464,
+   "routine": 1205,
+   "is_stub": false
+  },
+  {
+   "code": 6,
+   "name": "AGAIN",
+   "cell": 3466,
+   "routine": 581,
+   "is_stub": false
+  },
+  {
+   "code": 7,
+   "name": "USERL",
+   "cell": 3461,
+   "routine": 15403,
+   "is_stub": false
+  },
+  {
+   "code": 8,
+   "name": "STOP",
+   "cell": 3458,
+   "routine": 15126,
+   "is_stub": false
+  },
+  {
+   "code": 9,
+   "name": "QUOT1",
+   "cell": 3467,
+   "routine": 835,
+   "is_stub": false
+  },
+  {
+   "code": 10,
+   "name": "APLY1",
+   "cell": 3484,
+   "routine": 1525,
+   "is_stub": false
+  },
+  {
+   "code": 11,
+   "name": "EMPT1",
+   "cell": 3468,
+   "routine": 904,
+   "is_stub": false
+  },
+  {
+   "code": 12,
+   "name": "PUT1",
+   "cell": 3469,
+   "routine": 892,
+   "is_stub": false
+  },
+  {
+   "code": 13,
+   "name": "APRET",
+   "cell": 3475,
+   "routine": 1194,
+   "is_stub": false
+  },
+  {
+   "code": 14,
+   "name": "RDSCAN",
+   "cell": 3499,
+   "routine": 1721,
+   "is_stub": false
+  },
+  {
+   "code": 15,
+   "name": "EQ1",
+   "cell": 3463,
+   "routine": 1179,
+   "is_stub": false
+  },
+  {
+   "code": 16,
+   "name": "FILIN",
+   "cell": 3459,
+   "routine": 15152,
+   "is_stub": false
+  },
+  {
+   "code": 17,
+   "name": "MAT1",
+   "cell": 3474,
+   "routine": 1036,
+   "is_stub": false
+  },
+  {
+   "code": 18,
+   "name": "FET1",
+   "cell": 3462,
+   "routine": 986,
+   "is_stub": false
+  },
+  {
+   "code": 19,
+   "name": "TO1",
+   "cell": 3471,
+   "routine": 1051,
+   "is_stub": false
+  },
+  {
+   "code": 20,
+   "name": "KYBD",
+   "cell": 3483,
+   "routine": 1507,
+   "is_stub": false
+  },
+  {
+   "code": 21,
+   "name": "TURTL",
+   "cell": 3487,
+   "routine": 10510,
+   "is_stub": false
+  },
+  {
+   "code": 22,
+   "name": "SEQNC",
+   "cell": 3500,
+   "routine": 1937,
+   "is_stub": false
+  },
+  {
+   "code": 23,
+   "name": "X1",
+   "cell": 3504,
+   "routine": 5959,
+   "is_stub": true
+  },
+  {
+   "code": 24,
+   "name": "FOR1",
+   "cell": 3485,
+   "routine": 1620,
+   "is_stub": false
+  },
+  {
+   "code": 25,
+   "name": "DONE1",
+   "cell": 3478,
+   "routine": 583,
+   "is_stub": false
+  },
+  {
+   "code": 26,
+   "name": "MEM1",
+   "cell": 3472,
+   "routine": 950,
+   "is_stub": false
+  },
+  {
+   "code": 27,
+   "name": "LEECH",
+   "cell": 3481,
+   "routine": 1544,
+   "is_stub": false
+  },
+  {
+   "code": 28,
+   "name": "GET1",
+   "cell": 3473,
+   "routine": 973,
+   "is_stub": false
+  },
+  {
+   "code": 29,
+   "name": "ATOM1",
+   "cell": 3470,
+   "routine": 838,
+   "is_stub": false
+  },
+  {
+   "code": 30,
+   "name": "XEQ",
+   "cell": 3486,
+   "routine": 1691,
+   "is_stub": false
+  },
+  {
+   "code": 31,
+   "name": "JUNTA",
+   "cell": 3488,
+   "routine": 11140,
+   "is_stub": false
+  },
+  {
+   "code": 32,
+   "name": "VFLUSH",
+   "cell": 3491,
+   "routine": 11203,
+   "is_stub": false
+  },
+  {
+   "code": 33,
+   "name": "ONEWAY",
+   "cell": 3455,
+   "routine": 5858,
+   "is_stub": false
+  },
+  {
+   "code": 34,
+   "name": "TWOWAY",
+   "cell": 3456,
+   "routine": 5873,
+   "is_stub": false
+  },
+  {
+   "code": 35,
+   "name": "MOUSE",
+   "cell": 3489,
+   "routine": 11419,
+   "is_stub": false
+  },
+  {
+   "code": 36,
+   "name": "QFET",
+   "cell": 3479,
+   "routine": 1250,
+   "is_stub": false
+  },
+  {
+   "code": 37,
+   "name": "NULL",
+   "cell": 3477,
+   "routine": 1190,
+   "is_stub": false
+  },
+  {
+   "code": 38,
+   "name": "XPAND",
+   "cell": 3490,
+   "routine": 11192,
+   "is_stub": false
+  },
+  {
+   "code": 39,
+   "name": "PEEKR",
+   "cell": 3480,
+   "routine": 1261,
+   "is_stub": false
+  },
+  {
+   "code": 40,
+   "name": "SSCOD",
+   "cell": 3498,
+   "routine": 2214,
+   "is_stub": false
+  },
+  {
+   "code": 41,
+   "name": "X1",
+   "cell": 3504,
+   "routine": 5959,
+   "is_stub": true
+  },
+  {
+   "code": 42,
+   "name": "FPCOD",
+   "cell": 3454,
+   "routine": 5736,
+   "is_stub": false
+  },
+  {
+   "code": 43,
+   "name": "SPLOT",
+   "cell": 3501,
+   "routine": 0,
+   "is_stub": false
+  },
+  {
+   "code": 44,
+   "name": "X1",
+   "cell": 3504,
+   "routine": 5959,
+   "is_stub": true
+  },
+  {
+   "code": 45,
+   "name": "X1",
+   "cell": 3504,
+   "routine": 5959,
+   "is_stub": true
+  },
+  {
+   "code": 46,
+   "name": "X1",
+   "cell": 3504,
+   "routine": 5959,
+   "is_stub": true
+  },
+  {
+   "code": 47,
+   "name": "X1",
+   "cell": 3504,
+   "routine": 5959,
+   "is_stub": true
+  },
+  {
+   "code": 48,
+   "name": "X1",
+   "cell": 3504,
+   "routine": 5959,
+   "is_stub": true
+  },
+  {
+   "code": 49,
+   "name": "X1",
+   "cell": 3504,
+   "routine": 5959,
+   "is_stub": true
+  },
+  {
+   "code": 50,
+   "name": "FCODE",
+   "cell": 3492,
+   "routine": 8323,
+   "is_stub": false
+  },
+  {
+   "code": 51,
+   "name": "DSPCH",
+   "cell": 3493,
+   "routine": 7002,
+   "is_stub": false
+  },
+  {
+   "code": 52,
+   "name": "STCLR",
+   "cell": 3494,
+   "routine": 6216,
+   "is_stub": false
+  },
+  {
+   "code": 53,
+   "name": "STCMP",
+   "cell": 3497,
+   "routine": 6211,
+   "is_stub": false
+  },
+  {
+   "code": 54,
+   "name": "STBLT",
+   "cell": 3495,
+   "routine": 6450,
+   "is_stub": false
+  },
+  {
+   "code": 55,
+   "name": "STBCL",
+   "cell": 3496,
+   "routine": 6449,
+   "is_stub": false
+  }
+ ],
+ "zero_cells": [
+  43
+ ]
+}

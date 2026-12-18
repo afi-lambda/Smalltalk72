@@ -1,0 +1,1121 @@
+{
+ "cells": [
+  {
+   "cell": 48,
+   "target": 10130,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 49,
+   "target": 10130,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 50,
+   "target": 10130,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 51,
+   "target": 10130,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 52,
+   "target": 10130,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 53,
+   "target": 10131,
+   "name": "LOAD",
+   "cell_name": ".LOAD",
+   "evidence": "SMALL.OPS: `LOAD = JSR @65`"
+  },
+  {
+   "cell": 54,
+   "target": 10141,
+   "name": null,
+   "cell_name": ".DLOAD",
+   "evidence": "SMALL.OPS: `DLOAD = JSR @66`"
+  },
+  {
+   "cell": 55,
+   "target": 10136,
+   "name": null,
+   "cell_name": ".STOR",
+   "evidence": "SMALL.OPS: `STOR = JSR @67`"
+  },
+  {
+   "cell": 56,
+   "target": 12514,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 57,
+   "target": 10130,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 59,
+   "target": 544,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 65,
+   "target": 2195,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 68,
+   "target": 5886,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 72,
+   "target": 2047,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 73,
+   "target": 2696,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 74,
+   "target": 2736,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 75,
+   "target": 2792,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 76,
+   "target": 2840,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 77,
+   "target": 2872,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 78,
+   "target": 2912,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 79,
+   "target": 2952,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 80,
+   "target": 2646,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 82,
+   "target": 684,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 83,
+   "target": 1020,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 84,
+   "target": 1092,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 85,
+   "target": 1148,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 86,
+   "target": 1720,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 95,
+   "target": 10179,
+   "name": null,
+   "cell_name": ".SSLF",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 96,
+   "target": 10201,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 97,
+   "target": 10198,
+   "name": null,
+   "cell_name": ".AMPC",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 98,
+   "target": 10215,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 99,
+   "target": 10222,
+   "name": "MATCHTOKEN",
+   "cell_name": ".PEEK",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 100,
+   "target": 2859,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 101,
+   "target": 2851,
+   "name": null,
+   "cell_name": ".QERR",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 102,
+   "target": 2789,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 103,
+   "target": 2641,
+   "name": null,
+   "cell_name": ".PUT",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 104,
+   "target": 2669,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 105,
+   "target": 2831,
+   "name": "SVAL",
+   "cell_name": ".SVAL",
+   "evidence": "emulator SVAL = 0o5417, the cell's content"
+  },
+  {
+   "cell": 106,
+   "target": 2842,
+   "name": null,
+   "cell_name": ".SVLI",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 107,
+   "target": 2961,
+   "name": null,
+   "cell_name": ".ISIT",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 108,
+   "target": 4884,
+   "name": null,
+   "cell_name": ".REFI",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 109,
+   "target": 4036,
+   "name": "ARET",
+   "cell_name": ".ARET",
+   "evidence": "emulator ARET = 0o7704, the cell's content"
+  },
+  {
+   "cell": 110,
+   "target": 4023,
+   "name": "EVAL",
+   "cell_name": ".EVAL",
+   "evidence": "emulator EVAL = 0o7667, the cell's content"
+  },
+  {
+   "cell": 111,
+   "target": 4071,
+   "name": "ERET",
+   "cell_name": ".ERET",
+   "evidence": "emulator ERET = 0o7747, the cell's content"
+  },
+  {
+   "cell": 112,
+   "target": 4258,
+   "name": null,
+   "cell_name": ".FECH",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 115,
+   "target": 2898,
+   "name": null,
+   "cell_name": ".IVAL",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 116,
+   "target": 2534,
+   "name": null,
+   "cell_name": ".SGET",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 117,
+   "target": 4842,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 118,
+   "target": 5096,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 119,
+   "target": 5135,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 120,
+   "target": 803,
+   "name": "RFALSE",
+   "cell_name": ".FALS",
+   "evidence": "emulator RFALSE = 0o1443, the cell's content"
+  },
+  {
+   "cell": 121,
+   "target": 2933,
+   "name": null,
+   "cell_name": ".INTN",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 122,
+   "target": 2882,
+   "name": null,
+   "cell_name": ".INDX",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 123,
+   "target": 10307,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 124,
+   "target": 11471,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 125,
+   "target": 10295,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 126,
+   "target": 10313,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 127,
+   "target": 2253,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 128,
+   "target": 2468,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 129,
+   "target": 10337,
+   "name": null,
+   "cell_name": ".PNT",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 130,
+   "target": 2384,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 131,
+   "target": 10298,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 132,
+   "target": 2450,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 133,
+   "target": 2467,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 134,
+   "target": 11473,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 135,
+   "target": 10130,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 136,
+   "target": 10148,
+   "name": null,
+   "cell_name": ".LARG",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 137,
+   "target": 10152,
+   "name": null,
+   "cell_name": ".SARG",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 138,
+   "target": 10164,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 139,
+   "target": 10210,
+   "name": null,
+   "cell_name": ".LMPC",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 140,
+   "target": 10326,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 141,
+   "target": 10344,
+   "name": null,
+   "cell_name": ".LSI",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 142,
+   "target": 2566,
+   "name": null,
+   "cell_name": ".SPUT",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 143,
+   "target": 11295,
+   "name": null,
+   "cell_name": ".TGET",
+   "evidence": "derived by source alignment (CELL_NAMES.md)"
+  },
+  {
+   "cell": 144,
+   "target": 11477,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 145,
+   "target": 2187,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 146,
+   "target": 2451,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 147,
+   "target": 2574,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 204,
+   "target": 768,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 219,
+   "target": 1264,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 220,
+   "target": 1265,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 224,
+   "target": 817,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 225,
+   "target": 821,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 226,
+   "target": 827,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 227,
+   "target": 835,
+   "name": "QUOT1C",
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 228,
+   "target": 862,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 229,
+   "target": 862,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 230,
+   "target": 781,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 231,
+   "target": 752,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 232,
+   "target": 720,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 233,
+   "target": 739,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 234,
+   "target": 569,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 235,
+   "target": 618,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 236,
+   "target": 620,
+   "name": "NUM1C",
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 237,
+   "target": 717,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 238,
+   "target": 811,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 239,
+   "target": 899,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 240,
+   "target": 920,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 241,
+   "target": 933,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 242,
+   "target": 946,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 243,
+   "target": 980,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 244,
+   "target": 959,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 245,
+   "target": 993,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 246,
+   "target": 689,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 247,
+   "target": 692,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 248,
+   "target": 646,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 249,
+   "target": 601,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 252,
+   "target": 624,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 253,
+   "target": 624,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 254,
+   "target": 624,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  },
+  {
+   "cell": 255,
+   "target": 624,
+   "name": null,
+   "cell_name": null,
+   "evidence": null
+  }
+ ],
+ "ldaf_block": {
+  "cells": [
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47
+  ],
+  "targets": [
+   43103,
+   43104,
+   43105,
+   43106,
+   43107,
+   43108,
+   43109,
+   43110
+  ]
+ },
+ "aliases": {
+  "10130": [
+   48,
+   49,
+   50,
+   51,
+   52,
+   57,
+   135
+  ],
+  "862": [
+   228,
+   229
+  ],
+  "624": [
+   252,
+   253,
+   254,
+   255
+  ]
+ },
+ "surface": [
+  {
+   "routine": "RPT1",
+   "address": 577,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "AGAIN",
+   "address": 581,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "DONE1",
+   "address": 583,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "NUM1",
+   "address": 620,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "QUOT1",
+   "address": 835,
+   "cells": []
+  },
+  {
+   "routine": "ATOM1",
+   "address": 838,
+   "cells": []
+  },
+  {
+   "routine": "PUT1",
+   "address": 892,
+   "cells": [
+    56
+   ]
+  },
+  {
+   "routine": "EMPT1",
+   "address": 904,
+   "cells": [
+    56
+   ]
+  },
+  {
+   "routine": "MEM1",
+   "address": 950,
+   "cells": [
+    56
+   ]
+  },
+  {
+   "routine": "GET1",
+   "address": 973,
+   "cells": []
+  },
+  {
+   "routine": "FET1",
+   "address": 986,
+   "cells": []
+  },
+  {
+   "routine": "MAT1",
+   "address": 1036,
+   "cells": []
+  },
+  {
+   "routine": "TO1",
+   "address": 1051,
+   "cells": []
+  },
+  {
+   "routine": "EQ1",
+   "address": 1179,
+   "cells": []
+  },
+  {
+   "routine": "NULL",
+   "address": 1190,
+   "cells": []
+  },
+  {
+   "routine": "APRET",
+   "address": 1194,
+   "cells": []
+  },
+  {
+   "routine": "ISNEW",
+   "address": 1205,
+   "cells": []
+  },
+  {
+   "routine": "QFET",
+   "address": 1250,
+   "cells": []
+  },
+  {
+   "routine": "PEEKR",
+   "address": 1261,
+   "cells": []
+  },
+  {
+   "routine": "STRVE",
+   "address": 1331,
+   "cells": []
+  },
+  {
+   "routine": "KYBD",
+   "address": 1507,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "APLY1",
+   "address": 1525,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "LEECH",
+   "address": 1544,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "FOR1",
+   "address": 1620,
+   "cells": []
+  },
+  {
+   "routine": "XEQ",
+   "address": 1691,
+   "cells": []
+  },
+  {
+   "routine": "RDSCAN",
+   "address": 1721,
+   "cells": []
+  },
+  {
+   "routine": "SEQNC",
+   "address": 1937,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "SSCOD",
+   "address": 2214,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "FPCOD",
+   "address": 5736,
+   "cells": [
+    0,
+    55
+   ]
+  },
+  {
+   "routine": "ONEWAY",
+   "address": 5858,
+   "cells": [
+    0,
+    79
+   ]
+  },
+  {
+   "routine": "TWOWAY",
+   "address": 5873,
+   "cells": [
+    0,
+    79
+   ]
+  },
+  {
+   "routine": "STCMP",
+   "address": 6211,
+   "cells": []
+  },
+  {
+   "routine": "STCLR",
+   "address": 6216,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "STBCL",
+   "address": 6449,
+   "cells": [
+    0,
+    7
+   ]
+  },
+  {
+   "routine": "STBLT",
+   "address": 6450,
+   "cells": [
+    0,
+    7
+   ]
+  },
+  {
+   "routine": "DSPCH",
+   "address": 7002,
+   "cells": []
+  },
+  {
+   "routine": "FCODE",
+   "address": 8323,
+   "cells": []
+  },
+  {
+   "routine": "TURTL",
+   "address": 10510,
+   "cells": [
+    0
+   ]
+  },
+  {
+   "routine": "JUNTA",
+   "address": 11140,
+   "cells": [
+    0,
+    12,
+    33,
+    56
+   ]
+  },
+  {
+   "routine": "XPAND",
+   "address": 11192,
+   "cells": [
+    0,
+    12,
+    33,
+    147
+   ]
+  },
+  {
+   "routine": "VFLUSH",
+   "address": 11203,
+   "cells": [
+    0,
+    12,
+    33,
+    147
+   ]
+  },
+  {
+   "routine": "MOUSE",
+   "address": 11419,
+   "cells": []
+  },
+  {
+   "routine": "STOP",
+   "address": 15126,
+   "cells": [
+    0,
+    2,
+    9
+   ]
+  },
+  {
+   "routine": "FILIN",
+   "address": 15152,
+   "cells": [
+    0,
+    2
+   ]
+  },
+  {
+   "routine": "USERL",
+   "address": 15403,
+   "cells": []
+  },
+  {
+   "routine": "READ1",
+   "address": 15415,
+   "cells": []
+  }
+ ]
+}

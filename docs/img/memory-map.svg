@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="702"
+     viewBox="0 0 1000 702" role="img" aria-label="Smalltalk-72 VMEM layout and activation record">
+<title>Smalltalk-72 VMEM layout and activation record</title>
+<desc>Data General Nova, 16-bit, 32K words. Addresses are octal: SMALL.PARMS is radix 8 unless a .RDX switches it, so NATMS 4000 is 2048 words.</desc>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+          orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b1b"/></marker>
+</defs>
+<rect x="0" y="0" width="1000" height="702" fill="#fbfbfa"/>
+<text x="30" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="bold">Smalltalk-72 VMEM layout and activation record</text>
+<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">Data General Nova, 16-bit, 32K words. Addresses are octal: SMALL.PARMS is radix 8 unless a .RDX switches it, so NATMS 4000 is 2048 words.</text>
+<rect x="34" y="96" width="236" height="66" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="44" y="115" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">atoms</text>
+<text x="260" y="115" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="end" font-weight="normal">0 – 3777</text>
+<text x="44" y="152" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">2048 atoms · recognised by address</text>
+<rect x="34" y="166" width="236" height="44" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="44" y="185" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">save area</text>
+<text x="260" y="185" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="end" font-weight="normal">4000</text>
+<text x="44" y="200" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">4 words · MSAVE</text>
+<rect x="34" y="214" width="236" height="44" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="44" y="233" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">free list</text>
+<text x="260" y="233" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="end" font-weight="normal">4004</text>
+<text x="44" y="248" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">6 words · free-list head</text>
+<rect x="34" y="262" width="236" height="44" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="44" y="281" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">top-level</text>
+<text x="260" y="281" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="end" font-weight="normal">4010</text>
+<text x="44" y="296" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">2 words · user top-level table</text>
+<rect x="34" y="310" width="236" height="52" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="44" y="329" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">small ints</text>
+<text x="260" y="329" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="end" font-weight="normal">4012 – 5013</text>
+<text x="44" y="352" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">514 words · SINT1 = -200 octal</text>
+<rect x="34" y="366" width="236" height="32" rx="6" fill="#fbfbfa" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="44" y="385" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">unused</text>
+<text x="260" y="385" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="end" font-weight="normal">5014 – 5125</text>
+<rect x="34" y="402" width="236" height="44" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="44" y="421" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">false / EMPTY</text>
+<text x="260" y="421" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="end" font-weight="normal">5126</text>
+<text x="44" y="436" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">the false object</text>
+<rect x="34" y="450" width="236" height="64" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="44" y="469" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">class blocks</text>
+<text x="260" y="469" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="end" font-weight="normal">5210 – 5610</text>
+<text x="44" y="504" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">one block per class, fixed</text>
+<text x="34" y="533" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">… 32768 words total · not to scale</text>
+<text x="320" y="112" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="14" fill="#1b1b1b" text-anchor="start" font-weight="bold">Activation record — 8 words</text>
+<text x="320" y="130.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="normal">One per message send. Every module reaches it through LDAF / STAF (LDA</text>
+<text x="320" y="144.85" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="normal">0,@50, STA 0,@50), never by direct addressing.</text>
+<rect x="320" y="158" width="92" height="28" rx="4" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.1"/>
+<text x="366" y="177" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="middle" font-weight="bold">CLAS</text>
+<text x="420" y="177" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">+0</text>
+<text x="460" y="177" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">class of this activation — the template being run</text>
+<rect x="320" y="190" width="92" height="28" rx="4" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.1"/>
+<text x="366" y="209" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="middle" font-weight="bold">PC</text>
+<text x="420" y="209" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">+1</text>
+<text x="460" y="209" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">program counter: index into the message stream</text>
+<rect x="320" y="222" width="92" height="28" rx="4" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.1"/>
+<text x="366" y="241" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="middle" font-weight="bold">MODE</text>
+<text x="420" y="241" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">+2</text>
+<text x="460" y="241" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">2 = eval, 3 = apply, &gt;3 = Nova return</text>
+<rect x="320" y="254" width="92" height="28" rx="4" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.1"/>
+<text x="366" y="273" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="middle" font-weight="bold">MESS</text>
+<text x="420" y="273" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">+3</text>
+<text x="460" y="273" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">the message stream being consumed</text>
+<rect x="320" y="286" width="92" height="28" rx="4" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.1"/>
+<text x="366" y="305" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="middle" font-weight="bold">GLOB</text>
+<text x="420" y="305" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">+4</text>
+<text x="460" y="305" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">global table used for name lookup</text>
+<rect x="320" y="318" width="92" height="28" rx="4" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.1"/>
+<text x="366" y="337" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="middle" font-weight="bold">RETN</text>
+<text x="420" y="337" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">+5</text>
+<text x="460" y="337" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">caller activation; NIL ends the return chain</text>
+<rect x="320" y="350" width="92" height="28" rx="4" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.1"/>
+<text x="366" y="369" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="middle" font-weight="bold">INST</text>
+<text x="420" y="369" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">+6</text>
+<text x="460" y="369" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">instance the message is applied to</text>
+<rect x="320" y="382" width="92" height="28" rx="4" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.1"/>
+<text x="366" y="401" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="middle" font-weight="bold">ARG0</text>
+<text x="420" y="401" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">+7</text>
+<text x="460" y="401" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">first argument slot</text>
+<text x="320" y="440" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">MODE selects the loop's job</text>
+<rect x="320" y="452" width="158" height="54" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="330" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" fill="#2f7d4f" text-anchor="start" font-weight="bold">2</text>
+<text x="362" y="474" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">EVAL</text>
+<text x="330" y="495" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">consume tokens of MESS</text>
+<rect x="488" y="452" width="158" height="54" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="498" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" fill="#2f6f9f" text-anchor="start" font-weight="bold">3</text>
+<text x="530" y="474" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">APPLY</text>
+<text x="498" y="495" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">apply VALUE to INST</text>
+<rect x="656" y="452" width="158" height="54" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="666" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="14" fill="#8f6210" text-anchor="start" font-weight="bold">&gt;3</text>
+<text x="698" y="474" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">RETURN</text>
+<text x="666" y="495" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">leave for Nova code</text>
+<text x="320" y="526" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">VMEM is never addressed directly</text>
+<text x="320" y="544.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="normal">SMALL.OPS defines five indirections; MEM.SR owns the page-0 slots .LOAD / .DLOAD / .STOR.</text>
+<rect x="320" y="564" width="104" height="25" rx="4" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.1"/>
+<text x="372" y="581" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="middle" font-weight="bold">LOAD</text>
+<text x="434" y="581" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#2f6f9f" text-anchor="start" font-weight="normal">JSR @65</text>
+<text x="544" y="581" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">AC0 ← VMEM[AC1]</text>
+<rect x="320" y="594" width="104" height="25" rx="4" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.1"/>
+<text x="372" y="611" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="middle" font-weight="bold">DLOAD</text>
+<text x="434" y="611" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#2f6f9f" text-anchor="start" font-weight="normal">JSR @66</text>
+<text x="544" y="611" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">AC0, AC1 ← VMEM[AC1]</text>
+<rect x="320" y="624" width="104" height="25" rx="4" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.1"/>
+<text x="372" y="641" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="middle" font-weight="bold">STOR</text>
+<text x="434" y="641" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#2f6f9f" text-anchor="start" font-weight="normal">JSR @67</text>
+<text x="544" y="641" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">VMEM[AC1] ← AC0</text>
+<rect x="320" y="654" width="104" height="25" rx="4" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.1"/>
+<text x="372" y="671" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="middle" font-weight="bold">LDAF</text>
+<text x="434" y="671" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#2f6f9f" text-anchor="start" font-weight="normal">LDA 0,@50</text>
+<text x="544" y="671" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">AC0 ← activation field</text>
+<rect x="320" y="684" width="104" height="25" rx="4" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.1"/>
+<text x="372" y="701" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="middle" font-weight="bold">STAF</text>
+<text x="434" y="701" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#2f6f9f" text-anchor="start" font-weight="normal">STA 0,@50</text>
+<text x="544" y="701" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">activation field ← AC0</text>
+<text x="772" y="112" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">class block addresses</text>
+<text x="772" y="128" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">literals in PAGE0.SR, octal</text>
+<text x="772" y="142" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#2f6f9f" text-anchor="start" font-weight="bold">MASTER</text>
+<text x="854" y="142" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="normal">5210</text>
+<text x="898" y="142" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">class-of-class</text>
+<text x="772" y="162" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#2f6f9f" text-anchor="start" font-weight="bold">NCLAS</text>
+<text x="854" y="162" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="normal">5260</text>
+<text x="898" y="162" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">number</text>
+<text x="772" y="182" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#2f6f9f" text-anchor="start" font-weight="bold">LSCLA</text>
+<text x="854" y="182" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="normal">5350</text>
+<text x="898" y="182" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">vector</text>
+<text x="772" y="202" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#2f6f9f" text-anchor="start" font-weight="bold">ATCLS</text>
+<text x="854" y="202" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="normal">5430</text>
+<text x="898" y="202" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">atom</text>
+<text x="772" y="222" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#2f6f9f" text-anchor="start" font-weight="bold">SCLAS</text>
+<text x="854" y="222" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="normal">5470</text>
+<text x="898" y="222" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">string</text>
+<text x="772" y="242" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#2f6f9f" text-anchor="start" font-weight="bold">ARCLS</text>
+<text x="854" y="242" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="normal">5540</text>
+<text x="898" y="242" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">arec</text>
+<text x="772" y="262" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#2f6f9f" text-anchor="start" font-weight="bold">FPCLAS</text>
+<text x="854" y="262" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="normal">5610</text>
+<text x="898" y="262" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">float</text>
+<text x="772" y="286" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8f6210" text-anchor="start" font-weight="normal">EMPTY 5126 = false</text>
+</svg>

@@ -1,0 +1,98 @@
+[
+ {
+  "addr": 599,
+  "text": "I couldn't find an enclosing repeat",
+  "entry": 583,
+  "entry_name": "DONE1C",
+  "call_at": 598,
+  "call": "JSR @145; 05443"
+ },
+ {
+  "addr": 1308,
+  "text": "Missing right bracket.",
+  "entry": 1261,
+  "entry_name": "PEEKRC",
+  "call_at": 1307,
+  "call": "JSR @145; 05443"
+ },
+ {
+  "addr": 1807,
+  "text": "end of stream.",
+  "entry": 1721,
+  "entry_name": "RDSCANC",
+  "call_at": 1806,
+  "call": "JSR @145; 05443"
+ },
+ {
+  "addr": 2726,
+  "text": "Non-atomic symbol in lookup.",
+  "entry": 2214,
+  "entry_name": "SSCODC",
+  "call_at": 2725,
+  "call": "JSR @145; 05443"
+ },
+ {
+  "addr": 2777,
+  "text": "I've run out of memory",
+  "entry": 2214,
+  "entry_name": "SSCODC",
+  "call_at": 2776,
+  "call": "JSR @145; 05443"
+ },
+ {
+  "addr": 2860,
+  "text": "Smalltalk is confused.",
+  "entry": 2214,
+  "entry_name": "SSCODC",
+  "call_at": 2859,
+  "call": "JSR .-10; 05443"
+ },
+ {
+  "addr": 4335,
+  "text": "symbol has no value.",
+  "entry": 2214,
+  "entry_name": "SSCODC",
+  "call_at": 4334,
+  "call": "JSR @145; 05443"
+ },
+ {
+  "addr": 4347,
+  "text": "Code vector missing.",
+  "entry": 2214,
+  "entry_name": "SSCODC",
+  "call_at": 4346,
+  "call": "JSR @145; 05443"
+ },
+ {
+  "addr": 5673,
+  "text": "FP EXPON TOO LARGE",
+  "entry": 2214,
+  "entry_name": "SSCODC",
+  "call_at": 5672,
+  "call": "JSR @.+171; 035461"
+ },
+ {
+  "addr": 5683,
+  "text": "FP DIV BY 0",
+  "entry": 2214,
+  "entry_name": "SSCODC",
+  "call_at": null,
+  "call": ""
+ },
+ {
+  "addr": 5689,
+  "text": "FP AC# ERROR",
+  "entry": 2214,
+  "entry_name": "SSCODC",
+  "call_at": 5683,
+  "call": "JSR 106,3"
+ },
+ {
+  "addr": 5960,
+  "text": "INVALID CODE ESCAPE.",
+  "entry": 5959,
+  "entry_name": "X1 (stub)",
+  "call_at": 5959,
+  "call": "JSR @145; 05443"
+ }
+]

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="675"
+     viewBox="0 0 1000 675" role="img" aria-label="The evaluator: one loop, one dispatch table">
+<title>The evaluator: one loop, one dispatch table</title>
+<desc>EVAL.SR consumes the token stream; COMM.SR turns @CODE into a call through a 56-entry table. Column order is data flow, not call order.</desc>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+          orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b1b"/></marker>
+</defs>
+<rect x="0" y="0" width="1000" height="675" fill="#fbfbfa"/>
+<text x="30" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="bold">The evaluator: one loop, one dispatch table</text>
+<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">EVAL.SR consumes the token stream; COMM.SR turns @CODE into a call through a 56-entry table. Column order is data flow, not call order.</text>
+<text x="30" y="100" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="bold">1 · token source</text>
+<text x="262" y="100" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="bold">2 · EVAL.SR — the loop</text>
+<text x="624" y="100" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="bold">3 · COMM.SR — CODE dispatch</text>
+<rect x="30" y="112" width="196" height="50" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="40" y="132" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">READ.SR</text>
+<text x="40" y="150" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">RDSCAN · MKATOM · SEQNC</text>
+<rect x="30" y="174" width="196" height="46" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="40" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12" fill="#1b1b1b" text-anchor="start" font-weight="normal">MESS stream</text>
+<text x="40" y="210" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">consumed token by token</text>
+<line x1="128" y1="162" x2="128" y2="174" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M 226 197 L 230 197 L 230 132 L 262 132" fill="none" stroke="#1b1b1b" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="262" y="112" width="320" height="40" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="274" y="138" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="13" fill="#1b1b1b" text-anchor="start" font-weight="bold">EL1: dispatch on MODE</text>
+<rect x="262" y="162" width="320" height="30" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="272" y="182" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#2f7d4f" text-anchor="start" font-weight="bold">MODE 2</text>
+<text x="346" y="182" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">EVAL — scan one token</text>
+<rect x="262" y="197" width="320" height="30" rx="4" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.1"/>
+<text x="272" y="217" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#2f6f9f" text-anchor="start" font-weight="bold">MODE 3</text>
+<text x="346" y="217" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">APPLY — VALUE to INST</text>
+<rect x="262" y="232" width="320" height="30" rx="4" fill="#f7efdd" stroke="#8f6210" stroke-width="1.1"/>
+<text x="272" y="252" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#8f6210" text-anchor="start" font-weight="bold">MODE &gt;3</text>
+<text x="346" y="252" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">Nova return</text>
+<rect x="262" y="273" width="320" height="98" rx="6" fill="#ffffff" stroke="#2f6f9f" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="272" y="293" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#2f6f9f" text-anchor="start" font-weight="bold">EVAL mode tests, in source order</text>
+<text x="278" y="315" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">&quot;.&quot;</text>
+<text x="336" y="315" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">self / fetch</text>
+<text x="430" y="315" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">&quot;@CODE&quot;</text>
+<text x="488" y="315" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">code escape</text>
+<text x="278" y="334" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">&quot;:&quot;</text>
+<text x="336" y="334" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">bind</text>
+<text x="430" y="334" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">&quot;%&quot;</text>
+<text x="488" y="334" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">match</text>
+<text x="278" y="353" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">&quot;!&quot;</text>
+<text x="336" y="353" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">store</text>
+<text x="430" y="353" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">NIL</text>
+<text x="488" y="353" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">fall-through</text>
+<rect x="262" y="381" width="320" height="42" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="272" y="399" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">look the token up in GLOBX</text>
+<text x="272" y="415" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">not found → unbound atom</text>
+<line x1="422" y1="379" x2="422" y2="381" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="262" y="431" width="320" height="48" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="272" y="451" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#8f6210" text-anchor="start" font-weight="bold">RUN A NEW ACTIVATION</text>
+<text x="272" y="468" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">SELF ← new arec, MODE ← 2</text>
+<line x1="422" y1="423" x2="422" y2="431" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="262" y="487" width="320" height="48" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="272" y="507" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#2f6f9f" text-anchor="start" font-weight="bold">ERET / ARET</text>
+<text x="272" y="524" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">VALUE to RETN; NIL RETN → stop</text>
+<line x1="422" y1="479" x2="422" y2="487" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M 262 511 L 236 511 L 236 132 L 258 132" fill="none" stroke="#5b5b5b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="204" y="503" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start" font-weight="normal">loop</text>
+<rect x="624" y="112" width="346" height="40" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="636" y="138" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">CODESC: step PC, read CODE no.</text>
+<rect x="624" y="162" width="346" height="38" rx="4" fill="#ffffff" stroke="#8f6210" stroke-width="1.1"/>
+<text x="634" y="178" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8f6210" text-anchor="start" font-weight="bold">bounds check</text>
+<text x="634" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">SLEU 0,1 vs CMAX, else X1</text>
+<rect x="624" y="206" width="346" height="38" rx="4" fill="#ffffff" stroke="#8f6210" stroke-width="1.1"/>
+<text x="634" y="222" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8f6210" text-anchor="start" font-weight="bold">index</text>
+<text x="634" y="238" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">ADD 0,3; LDA 3,CODE0-SET3,3</text>
+<rect x="624" y="250" width="346" height="38" rx="4" fill="#ffffff" stroke="#8f6210" stroke-width="1.1"/>
+<text x="634" y="266" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8f6210" text-anchor="start" font-weight="bold">dispatch</text>
+<text x="634" y="282" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">JMP @0,3 → handler</text>
+<line x1="797" y1="288" x2="797" y2="294" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="624" y="294" width="346" height="34" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="636" y="316" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f7d4f" text-anchor="start" font-weight="bold">CODE 0 … 55 — 56 entries</text>
+<text x="624" y="342" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="bold">handlers by owning file</text>
+<text x="624" y="357" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start" font-weight="normal">X1 is the error stub, used by 9 unused numbers</text>
+<rect x="624" y="372" width="190" height="14" rx="3" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1"/>
+<text x="822" y="383" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">CODE.SR 19</text>
+<rect x="624" y="391" width="60" height="14" rx="3" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1"/>
+<text x="692" y="402" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">CODE2.SR 6</text>
+<rect x="624" y="410" width="40" height="14" rx="3" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1"/>
+<text x="672" y="421" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">ALTINIT.SR 4</text>
+<rect x="624" y="429" width="40" height="14" rx="3" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1"/>
+<text x="672" y="440" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">CRUTCH.SR 4</text>
+<rect x="624" y="448" width="40" height="14" rx="3" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1"/>
+<text x="672" y="459" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">aaltinit.sr 4</text>
+<rect x="624" y="467" width="20" height="14" rx="3" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1"/>
+<text x="652" y="478" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">BLAST.SR 2</text>
+<rect x="624" y="486" width="20" height="14" rx="3" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1"/>
+<text x="652" y="497" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">BLKMV.SR 2</text>
+<rect x="624" y="513" width="346" height="44" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="634" y="531" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#2f6f9f" text-anchor="start" font-weight="bold">handler jumps back into EVAL</text>
+<text x="634" y="547" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">JMP @.EVAL / @.ERET — not a call/return</text>
+<rect x="30" y="575" width="940" height="74" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="44" y="597" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8f6210" text-anchor="start" font-weight="bold">Why the Python ports fight this shape</text>
+<text x="44" y="617.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">EVAL is bidirectional: a primitive jumps back into the loop instead of returning to a caller, so the loop and the primitives cannot be separated by a clean</text>
+<text x="44" y="631.175" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">interface. Re-entrant _eval_loop, ReturnSignal handling and the redo recursion guard are consequences of this design, not of the port.</text>
+</svg>

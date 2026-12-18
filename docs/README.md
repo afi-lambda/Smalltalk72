@@ -1,0 +1,76 @@
+# docs/ — Smalltalk-72 Nova source documentation
+
+A read-only clone of `github.com/pablomarx/Smalltalk72` lives one level up. These docs
+explain it. Nothing here is upstream content; `docs/` and `tools/` are untracked local
+additions.
+
+| File | Kind | Answers |
+|---|---|---|
+| `ARCHITECTURE.md` | hand-written | How the system is built: memory model, activation record, eval loop, CODE dispatch, modules, boot order, Nova→Python map, honest gaps |
+| `SOURCES_INVENTORY.md` | generated | Per file: title, build group, LOC, includes, exports, cross-file references, findings |
+| `DEPENDENCIES.md` | generated | Mermaid graph, file A → file B when A uses a B-owned external |
+| `CODE_TABLE.md` | generated | CODE 0–55: handler routine, defining file, Python mirror |
+| `sources_inventory.json` | generated | The inventory as data (`files`, `externals`, `findings`, `depended_on`) |
+| `code_table.json` | generated | The CODE table as data |
+| `img/memory-map.svg` | generated | VMEM regions + activation record + MODE + macros |
+| `img/eval-loop.svg` | generated | token stream → EVAL → CODE table → handler |
+| `img/modules.svg` | generated | module stack with in-degree counts |
+| `img/coverage.svg` | generated | the four builds, linkable vs missing |
+| `MISSING.md` | hand-written | what is absent, what it blocks, what is recoverable |
+| `RECOVERY.md` | hand-written | what the working memory image can and cannot give back, with a cost ladder |
+| `IMAGE_MAP.md` | generated | CODE 0–55 → cell → routine address in `bkupmem.js` |
+| `CELL_NAMES.md` | generated | 28 zero-page cell names derived by aligning source with disassembly, with voters and rejections |
+| `ZERO_PAGE.md` | generated | the build's real external surface: 111 page-zero cells, targets, aliases, per-routine imports |
+| `DISASM.md` | hand-written | validated disassembly, the six ground-truth checks, and one mistake worth not repeating |
+| `CFG.md` | generated | recursive-descent walk: what is proved to be code, what is proved to be data, and the computed-jump holes |
+| `TEXT_BLOCKS.md` | generated | the system's messages, with the code that prints each — length-prefixed, two gated against the sources |
+| `TRACE.md` | generated | execution trace: the CODE dispatch confirmed against the static map, and the display table read off a real run |
+| `BINDINGS.md` | generated | symbol bindings recovered by aligning source instructions with image words; cross-file and known-column flags |
+| `review/REASSEMBLY_TEST.md` | hand-written | frozen-bindings reassembly test: 49/50 words exact, 0 mismatches, 1 unsupported |
+| `EXTERNAL_SITES.md` | generated | census of external-reference sites in the 22 display-editor files (289 sites, 103 names) |
+| `review/SMDISP.SYMS.draft` | generated | 18 recovered equates for the display include, with provenance |
+| `review/DISPOSITION.md` | generated | ledger of all 25 display externals: recovered value or explicit unresolved status |
+
+Regenerate the generated ones (they must never be hand-edited):
+
+```bash
+cd ~/smalltalk72-nova-sources
+python3 tools/sources_inventory.py --print-summary
+python3 tools/code_table.py          # add --python-repo DIR to change the cross-map target
+python3 tools/diagrams.py            # rewrites docs/img/*.svg
+python3 tools/analyse_image.py       # reads bkupmem.js, rewrites docs/IMAGE_MAP.md
+python3 tools/cfg.py                 # code/data map; run before derive_cell_names
+python3 tools/derive_cell_names.py   # aligns sources with disassembly -> docs/CELL_NAMES.md
+python3 tools/zero_page_map.py       # needs CELL_NAMES; rewrites docs/ZERO_PAGE.md
+python3 tools/text_blocks.py --verify    # messages + attribution; 2 gated checks
+python3 tools/nova_disasm.py --verify   # 6 ground-truth checks; exits non-zero on failure
+python3 tools/trace.py --verify         # runs the emulator; fails if it contradicts the map
+python3 tools/align_source.py --all --write   # source/image instruction alignment -> docs/BINDINGS.md
+python3 tools/reassemble.py --freeze-file DSPCH.SR --entry 0o15532 --label DSPCHC --out docs/review/frozen_fit_dspch.json
+python3 tools/reassemble.py --frozen docs/review/frozen_fit_dspch.json --file FPCLAS.SR --entry 0o13150 --label FPCODC --words 20 --out docs/review/REASSEMBLY.md
+python3 tools/extref_census.py --write        # external-reference census -> docs/EXTERNAL_SITES.md
+python3 tools/make_draft_symms.py             # draft include + ledger -> docs/review/
+python3 tools/reassemble.py --symms docs/review/SMDISP.SYMS.draft --file CODE2.SR --entry 0o3233 --label XEQC --words 25 --out docs/review/REASSEMBLY_XEQC.md
+```
+
+Order matters for the image tools: `analyse_image` → `derive_cell_names` → `zero_page_map`,
+because each feeds the next one's names.
+
+What the tools do and do not do:
+
+- They parse only the text they are given: `.TITL`, `.GET`, section directives, col-0
+  labels, `NAME=value` equates, and the `SMALL.SYMS` external table with its `;// FILE.SR`
+  group headers.
+- Ownership of a symbol comes from `SMALL.SYMS` (the assembler's real interface), which is
+  why local labels do not create dependency edges. The tools cross-check each claimed
+  export against the file that is supposed to define it and list mismatches.
+- Nothing is inferred: anything unresolved (missing includes, absent files, unowned
+  handlers) is printed in a Findings section instead of being papered over.
+
+Known limits, counted precisely in `MISSING.md`: nine include tables and four sources
+named by `SMALL.SYMS` are absent (`SMDISP.SYMS`, `SMFILES.OPS/SYMS`, `ANIM.*`,
+`ASMALL.PARMS`, `PAGE1.PARMS`, `MICRO.PARMS`; `DISPLAY.SR`, `FILES.SR`, `FONT.SR`,
+`SPLINE.SR`). 49 of 69 files have an unresolved include, so three of the four build groups
+cannot be linked at all and their entry points are readable but not resolvable. Two of the
+four sources are merely superseded by split files that are present; `FONT.SR` and
+`SPLINE.SR` are genuinely lost.

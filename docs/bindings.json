@@ -1,0 +1,1052 @@
+{
+ "bindings": [
+  {
+   "symbol": ".AMPC",
+   "value": 97,
+   "files": [
+    "CODE2.SR",
+    "FPCLAS.SR"
+   ],
+   "known": "AMPC",
+   "cross": true
+  },
+  {
+   "symbol": ".APC",
+   "value": 96,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".ARET",
+   "value": 109,
+   "files": [
+    "CODE2.SR",
+    "DSPCH.SR",
+    "FPCLAS.SR",
+    "SMFCODE.SR"
+   ],
+   "known": "ARET",
+   "cross": true
+  },
+  {
+   "symbol": ".DHITE",
+   "value": 82,
+   "files": [
+    "ALTINIT.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".ERET",
+   "value": 111,
+   "files": [
+    "CODE2.SR",
+    "FPCLAS.SR",
+    "SMFCODE.SR"
+   ],
+   "known": "ERET",
+   "cross": true
+  },
+  {
+   "symbol": ".ERR",
+   "value": 100,
+   "files": [
+    "CODE2.SR",
+    "SMFCODE.SR"
+   ],
+   "known": null,
+   "cross": true
+  },
+  {
+   "symbol": ".EVAL",
+   "value": 110,
+   "files": [
+    "ALTINIT.SR",
+    "CODE2.SR",
+    "DSPCH.SR",
+    "FPCLAS.SR",
+    "SMFCODE.SR"
+   ],
+   "known": "EVAL",
+   "cross": true
+  },
+  {
+   "symbol": ".FALS",
+   "value": 120,
+   "files": [
+    "CODE2.SR",
+    "FPCLAS.SR",
+    "SMFCODE.SR"
+   ],
+   "known": "FALS",
+   "cross": true
+  },
+  {
+   "symbol": ".FECH",
+   "value": 112,
+   "files": [
+    "CODE2.SR",
+    "DSPCH.SR",
+    "FPCLAS.SR",
+    "SMFCODE.SR"
+   ],
+   "known": "FECH",
+   "cross": true
+  },
+  {
+   "symbol": ".GARG",
+   "value": 145,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".INDX",
+   "value": 122,
+   "files": [
+    "FPCLAS.SR"
+   ],
+   "known": "INDX",
+   "cross": false
+  },
+  {
+   "symbol": ".INTN",
+   "value": 121,
+   "files": [
+    "ALTINIT.SR",
+    "CODE2.SR",
+    "FPCLAS.SR",
+    "SMFCODE.SR"
+   ],
+   "known": "INTN",
+   "cross": true
+  },
+  {
+   "symbol": ".ISIT",
+   "value": 107,
+   "files": [
+    "DSPCH.SR",
+    "FPCLAS.SR"
+   ],
+   "known": "ISIT",
+   "cross": true
+  },
+  {
+   "symbol": ".IVAL",
+   "value": 115,
+   "files": [
+    "ALTINIT.SR",
+    "CODE2.SR",
+    "DSPCH.SR",
+    "FPCLAS.SR",
+    "SMFCODE.SR"
+   ],
+   "known": "IVAL",
+   "cross": true
+  },
+  {
+   "symbol": ".LARG",
+   "value": 136,
+   "files": [
+    "ALTINIT.SR",
+    "CODE2.SR"
+   ],
+   "known": "LARG",
+   "cross": true
+  },
+  {
+   "symbol": ".LINS",
+   "value": 125,
+   "files": [
+    "DSPCH.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".LNST",
+   "value": 131,
+   "files": [
+    "SMFCODE.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".LSI",
+   "value": 141,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": "LSI",
+   "cross": false
+  },
+  {
+   "symbol": ".MOVE",
+   "value": 140,
+   "files": [
+    "ALTINIT.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".PEEK",
+   "value": 99,
+   "files": [
+    "CODE2.SR",
+    "FPCLAS.SR"
+   ],
+   "known": "PEEK",
+   "cross": true
+  },
+  {
+   "symbol": ".PNT",
+   "value": 129,
+   "files": [
+    "ALTINIT.SR",
+    "SMFCODE.SR",
+    "SSCAN.SR"
+   ],
+   "known": "PNT",
+   "cross": true
+  },
+  {
+   "symbol": ".PTB",
+   "value": 128,
+   "files": [
+    "DSPCH.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".PUT",
+   "value": 103,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": "PUT",
+   "cross": false
+  },
+  {
+   "symbol": ".QDO",
+   "value": 87,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".QERR",
+   "value": 101,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": "QERR",
+   "cross": false
+  },
+  {
+   "symbol": ".QLARO",
+   "value": 85,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".QPER",
+   "value": 86,
+   "files": [
+    "CODE2.SR",
+    "FPCLAS.SR"
+   ],
+   "known": null,
+   "cross": true
+  },
+  {
+   "symbol": ".QUEST",
+   "value": 83,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".REFD",
+   "value": 117,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".REFI",
+   "value": 108,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": "REFI",
+   "cross": false
+  },
+  {
+   "symbol": ".SARG",
+   "value": 137,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": "SARG",
+   "cross": false
+  },
+  {
+   "symbol": ".SCGT",
+   "value": 2376,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".SCPT",
+   "value": 2381,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".SGET",
+   "value": 116,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": "SGET",
+   "cross": false
+  },
+  {
+   "symbol": ".SINS",
+   "value": 123,
+   "files": [
+    "DSPCH.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".SNST",
+   "value": 126,
+   "files": [
+    "DSPCH.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".SRET",
+   "value": 102,
+   "files": [
+    "ALTINIT.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".SSCAN",
+   "value": 127,
+   "files": [
+    "DSPCH.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".SSLF",
+   "value": 95,
+   "files": [
+    "ALTINIT.SR"
+   ],
+   "known": "SSLF",
+   "cross": false
+  },
+  {
+   "symbol": ".STREF",
+   "value": 138,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".SVAL",
+   "value": 105,
+   "files": [
+    "CODE2.SR",
+    "SMFCODE.SR"
+   ],
+   "known": "SVAL",
+   "cross": true
+  },
+  {
+   "symbol": ".SVLI",
+   "value": 106,
+   "files": [
+    "ALTINIT.SR",
+    "CODE2.SR",
+    "DSPCH.SR",
+    "FPCLAS.SR",
+    "SMFCODE.SR"
+   ],
+   "known": "SVLI",
+   "cross": true
+  },
+  {
+   "symbol": ".TGET",
+   "value": 143,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": "TGET",
+   "cross": false
+  },
+  {
+   "symbol": ".TPUT",
+   "value": 144,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".eval",
+   "value": 110,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": "EVAL",
+   "cross": false
+  },
+  {
+   "symbol": ".intn",
+   "value": 121,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": "INTN",
+   "cross": false
+  },
+  {
+   "symbol": ".isit",
+   "value": 107,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": "ISIT",
+   "cross": false
+  },
+  {
+   "symbol": ".ival",
+   "value": 115,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": "IVAL",
+   "cross": false
+  },
+  {
+   "symbol": ".refi",
+   "value": 108,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": "REFI",
+   "cross": false
+  },
+  {
+   "symbol": ".stref",
+   "value": 138,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": ".sval",
+   "value": 105,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": "SVAL",
+   "cross": false
+  },
+  {
+   "symbol": ".svli",
+   "value": 106,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": "SVLI",
+   "cross": false
+  },
+  {
+   "symbol": "ARG0",
+   "value": 7,
+   "files": [
+    "ALTINIT.SR",
+    "CODE2.SR",
+    "FPCLAS.SR"
+   ],
+   "known": null,
+   "cross": true
+  },
+  {
+   "symbol": "BHMEM",
+   "value": 63,
+   "files": [
+    "ALTINIT.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "BYTE",
+   "value": 2246,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "C12",
+   "value": 2308,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "C2",
+   "value": 88,
+   "files": [
+    "CODE2.SR",
+    "DSPCH.SR"
+   ],
+   "known": null,
+   "cross": true
+  },
+  {
+   "symbol": "C21",
+   "value": 2305,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "C3",
+   "value": 89,
+   "files": [
+    "CODE2.SR",
+    "FPCLAS.SR"
+   ],
+   "known": null,
+   "cross": true
+  },
+  {
+   "symbol": "C4",
+   "value": 90,
+   "files": [
+    "CODE2.SR",
+    "DSPCH.SR"
+   ],
+   "known": null,
+   "cross": true
+  },
+  {
+   "symbol": "C5",
+   "value": 91,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "CLAS",
+   "value": 0,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "EMPTY",
+   "value": 80,
+   "files": [
+    "FPCLAS.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "FILID+1",
+   "value": 8516,
+   "files": [
+    "SMFCODE.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "FILID+2",
+   "value": 8517,
+   "files": [
+    "SMFCODE.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "FILID+4",
+   "value": 8519,
+   "files": [
+    "SMFCODE.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "FLB",
+   "value": 2295,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "FLNB",
+   "value": 2291,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "GLOB",
+   "value": 4,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "INST",
+   "value": 6,
+   "files": [
+    "CODE2.SR",
+    "FPCLAS.SR",
+    "SMFCODE.SR"
+   ],
+   "known": null,
+   "cross": true
+  },
+  {
+   "symbol": "MESS",
+   "value": 3,
+   "files": [
+    "ALTINIT.SR",
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": true
+  },
+  {
+   "symbol": "MODE",
+   "value": 2,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "PC",
+   "value": 1,
+   "files": [
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "PROPA",
+   "value": 2282,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "SCGET",
+   "value": 2349,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "SCPUT",
+   "value": 2352,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "SELF",
+   "value": 64,
+   "files": [
+    "ALTINIT.SR",
+    "CODE2.SR"
+   ],
+   "known": null,
+   "cross": true
+  },
+  {
+   "symbol": "VALUE",
+   "value": 65,
+   "files": [
+    "CODE2.SR",
+    "DSPCH.SR",
+    "FPCLAS.SR",
+    "SMFCODE.SR"
+   ],
+   "known": null,
+   "cross": true
+  },
+  {
+   "symbol": "XYBITS",
+   "value": 60,
+   "files": [
+    "ALTINIT.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "XYCB3",
+   "value": 61,
+   "files": [
+    "ALTINIT.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "c2",
+   "value": 88,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "c3",
+   "value": 89,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "gnb+.-scget",
+   "value": 2478,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "gnb+.-smfgp",
+   "value": 2445,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "gnw+.-scget",
+   "value": 2468,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "gnw+.-smfgp",
+   "value": 2435,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "gpb+.-scget",
+   "value": 2474,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "gpb+.-smfgp",
+   "value": 2441,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "gpw+.-scget",
+   "value": 2462,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "gpw+.-smfgp",
+   "value": 2429,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "lbmsk",
+   "value": 93,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "pnb+.-scput",
+   "value": 2497,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "pnb+.-smsgp",
+   "value": 2462,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "pnw+.-scput",
+   "value": 2458,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "pnw+.-smsgp",
+   "value": 2423,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "ppb+.-scput",
+   "value": 2493,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "ppb+.-smsgp",
+   "value": 2458,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "ppw+.-scput",
+   "value": 2452,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "ppw+.-smsgp",
+   "value": 2417,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  },
+  {
+   "symbol": "rbmsk",
+   "value": 92,
+   "files": [
+    "SSCAN.SR"
+   ],
+   "known": null,
+   "cross": false
+  }
+ ],
+ "conflicts": [],
+ "files": {
+  "CODE.SR": {
+   "entry": 1190,
+   "label": "NULLC",
+   "code": 37,
+   "aligned": 4,
+   "wildcard": 0,
+   "mismatch": 0,
+   "walked": 4
+  },
+  "CRUTCH.SR": {
+   "entry": 15152,
+   "label": "FILINC",
+   "code": 16,
+   "aligned": 0,
+   "wildcard": 0,
+   "mismatch": 4,
+   "walked": 4
+  },
+  "CODE2.SR": {
+   "entry": 1691,
+   "label": "XEQC",
+   "code": 30,
+   "aligned": 18,
+   "wildcard": 0,
+   "mismatch": 0,
+   "walked": 30
+  },
+  "TURTL.SR": {
+   "entry": 10510,
+   "label": "TURTLC",
+   "code": 21,
+   "aligned": 42,
+   "wildcard": 3,
+   "mismatch": 5,
+   "walked": 82
+  },
+  "ALTINIT.SR": {
+   "entry": 11192,
+   "label": "XPANDC",
+   "code": 38,
+   "aligned": 10,
+   "wildcard": 1,
+   "mismatch": 0,
+   "walked": 11
+  },
+  "SSCAN.SR": {
+   "entry": 2214,
+   "label": "SSCODC",
+   "code": 40,
+   "aligned": 241,
+   "wildcard": 3,
+   "mismatch": 4,
+   "walked": 313
+  },
+  "FPCLAS.SR": {
+   "entry": 5736,
+   "label": "FPCODC",
+   "code": 42,
+   "aligned": 91,
+   "wildcard": 3,
+   "mismatch": 0,
+   "walked": 122
+  },
+  "SMFCODE.SR": {
+   "entry": 8323,
+   "label": "FCODEC",
+   "code": 50,
+   "aligned": 154,
+   "wildcard": 0,
+   "mismatch": 0,
+   "walked": 196
+  },
+  "DSPCH.SR": {
+   "entry": 7002,
+   "label": "DSPCHC",
+   "code": 51,
+   "aligned": 193,
+   "wildcard": 10,
+   "mismatch": 0,
+   "walked": 268
+  },
+  "CLEAR.SR": {
+   "entry": 6211,
+   "label": "STCMPC",
+   "code": 53,
+   "aligned": 5,
+   "wildcard": 0,
+   "mismatch": 0,
+   "walked": 5
+  },
+  "BLKMV.SR": {
+   "entry": 6449,
+   "label": "STBCLC",
+   "code": 55,
+   "aligned": 1,
+   "wildcard": 0,
+   "mismatch": 0,
+   "walked": 1
+  }
+ }
+}
