@@ -25,6 +25,7 @@ additions.
 | `CFG.md` | generated | recursive-descent walk: what is proved to be code, what is proved to be data, and the computed-jump holes |
 | `TEXT_BLOCKS.md` | generated | the system's messages, with the code that prints each — length-prefixed, two gated against the sources |
 | `TRACE.md` | generated | execution trace: the CODE dispatch confirmed against the static map, and the display table read off a real run |
+| `KEYBOARD_WAIT.md` | hand-written | what the CPU runs while waiting for a keystroke (`TTGETC`/`KBCKC` in `ALTINIT.SR`), gated by `tools/kb_wait.py --verify` |
 | `BINDINGS.md` | generated | symbol bindings recovered by aligning source instructions with image words; cross-file and known-column flags |
 | `review/REASSEMBLY_TEST.md` | hand-written | frozen-bindings reassembly test: 49/50 words exact, 0 mismatches, 1 unsupported |
 | `EXTERNAL_SITES.md` | generated | census of external-reference sites in the 22 display-editor files (289 sites, 103 names) |
