@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (52/52 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (54/54 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -159,7 +159,8 @@ Also implemented in the model, with the same names as the routines:
 | `KBCKC(m)` | ALTINIT.SR `0o25772` | queue empty (PR = PW) → `None`; else return KBQ[PR] and advance PR |
 | `TTGETC(m)` | ALTINIT.SR `0o26037` | the wait loop `0o26040`–`0o26045`; in the model an empty queue = the CPU idling in this loop |
 | `KYBD(m)` | CODE 20, `0o2743`, CODE2.SR `KYBDC` | VALUE=0 waits (`TTGETC`), VALUE=1 tests (`KBCKC`, false → `FALS`); the character is interned by `INRET` and returned |
-| `DSPCH(m, echo=False)` | CODE 51, `0o15532`, DSPCH.SR | displays AC0; a digit goes through the same `+` branch (`48 + digit`); other numbers in decimal with `-` for negatives (image results: `7*7` → `49`, `65` → `65`, `48+7` → `55`, `1-20` → `-19`); `echo=True` is the typed-character echo path (`'A'` shows `A`) |
+| `DSPCH(m, echo=False)` | CODE 51, `0o15532`, DSPCH.SR | displays AC0; a digit goes through the same `+` branch (`48 + digit`); other numbers in decimal with `-` for negatives (image results: `7*7` → `49`, `65` → `65`, `48+7` → `55`, `1-20` → `-19`); `echo=True` is the typed-character echo path (`'A'` shows `A`); the text is appended to `m.out` and drawn into `m.screen` through `CONVERT` at the glyph cursor (`m.scr_x`, `m.scr_y`, default result line x=16, row 543) |
+| `CONVERT(m, code, x, y)` | DSPCH.SR 0o15532 → 0o7110 → 0o15542; glyph table VMEM 0o41224 | blit the image glyph (`st72_font.FONT[code]`) into `m.screen` at pixel (x, y): row r, bit k (MSB leftmost) → pixel (x+k, y+r); `_draw_text` advances x by the glyph width |
 | `FALS`, `INRET` | cell `0o170`, CODE2.SR `INRET` | false value; `JSR @.INTN; JMP @.ERET` |
 | `doit(m, line)` | the do-it character (10) | evaluate the typed line with `NUM1`, display the result with `DSPCH` |
 | `keyboard_loop(m)` | idle loop | `KYBD` → echo `DSPCH` into the line buffer → on 10 `doit` → `KYBD` again; returns idle (`m.waiting`) when the queue is empty |
@@ -295,3 +296,5 @@ live `3+4\` trace and `st72_font.py` at generation time):
 50. `FILIN` opens a file (`m.file_in`, `tget=FGET`), else "filin choked!"
 51. `STCLR` fills (black) / clears, `STCMP` complements, clipped to the display
 52. `STBLT` moves pixels (overlay), `STBCL` clears the source outside the destination
+53. `CONVERT` blits the image glyph rows into `m.screen` at (x, y)
+54. `DSPCH` draws its text into `m.screen` with `CONVERT` and advances `x`

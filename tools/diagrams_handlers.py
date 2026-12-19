@@ -154,7 +154,7 @@ def handlers_loop(trace: list[str], m: H.Interp) -> None:
     boxes(b, 700, 710, 440, 62, WHITE, GREY_S, "next diagram: status → handler-status.svg",
           ["all 56 CODE slots, which are implemented and which are stubs."])
     boxes(b, 40, 790, 1100, 56, WHITE, GREY_S, "gates",
-          [f"st72_handlers.py --verify {len(H.IMPLEMENTED)} implemented · 52/52 checks · "
+          [f"st72_handlers.py --verify {len(H.IMPLEMENTED)} implemented · 54/54 checks · "
            "st72_pygame.py --verify 6/6 · display_parity.py 0 differing words"])
 
     open_svg(os.path.join(OUT, "handlers-loop.svg"), frame(
@@ -324,7 +324,7 @@ def handler_status() -> None:
     b.append(text(44, yy + 10, "model gaps inside the implemented part:", 10.5,
                   MUTED, weight="bold"))
     b.append(text(44, yy + 25, "EVAL is a token-loop subset (no stream templates/apply); "
-                               "DSPCH writes m.out (no CONVERT framebuffer write);",
+                               "DSPCH draws into m.screen via CONVERT (pygame layer still composes from m.out);",
                   10, MUTED, family=MONO))
     b.append(text(44, yy + 40, "SVAL/SVLI/INTN/ERET/FALS are stubs; instances and tables are "
                                "dicts; RDSCAN reads m.src text.",

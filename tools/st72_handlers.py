@@ -27,6 +27,7 @@ import argparse
 import json
 import os
 import re
+import st72_font                                     # image glyph bitmaps (generated)
 import sys
 from types import FunctionType
 from typing import Any
@@ -89,7 +90,7 @@ class Interp:
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
                  "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
-                 "halted", "tget", "file_in", "screen")
+                 "halted", "tget", "file_in", "screen", "scr_x", "scr_y")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -118,6 +119,8 @@ class Interp:
         self.tget = "TTGET"                    # CRUTCH get-char pointer: TTGET or FGET
         self.file_in: str | None = None        # text of the file opened by FILIN
         self.screen: list[int] = [0] * (684 * 32)  # display bitmap words (512x684)
+        self.scr_x = 16                        # glyph cursor: result line x=16, top row 543
+        self.scr_y = 543
 
 
 # --------------------------------------------------------------------- read helpers
@@ -1677,6 +1680,44 @@ def KYBD(m: Interp):
     return INRET(m)
 
 
+def _glyph_width(code: int) -> int:
+    ent = st72_font.FONT.get(code)
+    return int(ent[2]) if ent and ent[2] > 0 else 8
+
+
+def CONVERT(m: Interp, code: int, x: int, y: int) -> bool:
+    """The display glyph routine (DSPCH.SR, entry 0o15532 -> 0o7110 -> 0o15542; glyph
+    table at VMEM 0o41224, extracted into tools/st72_font.FONT by extract_font.py):
+    look the character's glyph up and blit its xh rows into the display bitmap.
+
+    Model: st72_font.FONT[code] = (hd, xh, width, rows); row r, glyph bit k (MSB =
+    leftmost) is OR-ed into m.screen at pixel (x + k, y + r).  Returns False when the
+    code has no glyph."""
+    ent = st72_font.FONT.get(code)
+    if ent is None or ent[1] <= 0:
+        return False
+    hd, xh, width, rows = ent
+    for r in range(xh):
+        yy = y + r
+        if not 0 <= yy < SCREEN_H:
+            continue
+        gr = rows[r]
+        for k in range(width):
+            if (gr >> (15 - k)) & 1:
+                xx = x + k
+                if 0 <= xx < SCREEN_W:
+                    m.screen[yy * RASTER + xx // 16] |= 1 << (15 - xx % 16)
+    return True
+
+
+def _draw_text(m: Interp, text: str) -> None:
+    """Blit text into m.screen through CONVERT at the model glyph cursor (m.scr_x,
+    m.scr_y), advancing x by each glyph's width."""
+    for ch in text:
+        CONVERT(m, ord(ch), m.scr_x, m.scr_y)
+        m.scr_x += _glyph_width(ord(ch))
+
+
 def DSPCH(m: Interp, echo: bool = False):
     """CODE 51, entry 0o15532 — DSPCH.SR: the display message.
 
@@ -1692,16 +1733,18 @@ def DSPCH(m: Interp, echo: bool = False):
     m.trace.append("DSPCH")
     v = m.a0 & 0xFFFF
     if echo:
-        m.out.append(chr(v))
-        return m.value
-    s = v - 0x10000 if v & 0x8000 else v
-    if 0 <= s <= 9:
-        sub = Interp(f"48+{s}")                 # 48 + digit -> character code
-        v = NUM1(sub)
-        m.trace += [f"display:{t}" for t in sub.trace]
-        m.out.append(chr(v))
+        text = chr(v)
     else:
-        m.out.append(str(s))                    # decimal digits, '-' for negative
+        s = v - 0x10000 if v & 0x8000 else v
+        if 0 <= s <= 9:
+            sub = Interp(f"48+{s}")             # 48 + digit -> character code
+            v = NUM1(sub)
+            m.trace += [f"display:{t}" for t in sub.trace]
+            text = chr(v)
+        else:
+            text = str(s)                       # decimal digits, '-' for negative
+    m.out.append(text)
+    _draw_text(m, text)                         # CONVERT into m.screen at (scr_x, scr_y)
     return m.value
 
 
@@ -2478,6 +2521,33 @@ def main() -> int:
     checks.append(("STBLT moves pixels (overlay), STBCL clears the source outside dest",
                    mv1 == 0b1010000000000000 and mv2_dst == 0b1010000000000000
                    and mv2_src == 0b0000000010100000))
+
+    # 53. CONVERT: glyph from st72_font.FONT blitted into m.screen (word-aligned '3')
+    mcv = Interp()
+    CONVERT(mcv, ord("3"), 16, 529)
+    f3 = st72_font.FONT[ord("3")]
+    ok53 = all(mcv.screen[(529 + r) * 32 + 1] == f3[3][r] for r in range(f3[1]))
+    print(f"CONVERT: '3' at (16,529) word1 row0=0o{mcv.screen[529 * 32 + 1]:o} "
+          f"(FONT row0=0o{f3[3][0]:o}), rows match: {ok53}")
+    checks.append(("CONVERT blits the image glyph rows into m.screen at (x, y)", ok53))
+
+    # 54. DSPCH draws into m.screen through CONVERT and advances the cursor
+    mdr = Interp()
+    doit(mdr, "7*7")
+    f4, f9 = st72_font.FONT[ord("4")], st72_font.FONT[ord("9")]
+    ok54 = (mdr.out == ["49"] and mdr.scr_x == 16 + 8 + 8
+            and mdr.screen[543 * 32 + 2] == 0
+            and all(mdr.screen[(543 + r) * 32 + 1] == (f4[3][r] | (f9[3][r] >> 8))
+                    for r in range(f4[1])))
+    mde = Interp()
+    put_kb(mde, ord("A"))
+    keyboard_loop(mde)
+    ok54 = ok54 and mde.screen[543 * 32 + 1] != 0 and mde.scr_x == 16 + 9
+    print(f"DSPCH: screen row 543 word1=0o{mdr.screen[543 * 32 + 1]:o} "
+          f"word2=0o{mdr.screen[543 * 32 + 2]:o}, cursor x={mdr.scr_x}; "
+          f"echo 'A' word1=0o{mde.screen[543 * 32 + 1]:o} x={mde.scr_x}")
+    checks.append(("DSPCH draws its text into m.screen with CONVERT and advances x",
+                   ok54))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
