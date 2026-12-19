@@ -30,7 +30,7 @@ additions.
 | `BOOT.md` | hand-written | reset stub to keyboard loop: 51,813 instructions, 20 CODE dispatches, `LOADE` 1954 times; `tools/boot_trace.py --verify` |
 | `GLYPH_RENDER.md` | hand-written | how a typed `3` reaches the framebuffer: font glyph at `0o73123` copied to scratch, two `CONVERT` blits; `tools/glyph_trace.py --verify` |
 | `NUM1_ASM.md` | hand-written | the `NUM1` 3+4 path as a Nova assembly listing assembled in Python; 22/22 words equal the image, run gives 7; `tools/num1_nova.py --verify` |
-| `PYTHON_HANDLERS.md` | hand-written | one Python function per CODE handler, numeric path live (3+4 -> 7); `tools/st72_handlers.py --verify` |
+| `PYTHON_HANDLERS.md` | hand-written | one Python function per CODE handler, keyboard wait loop + do-it 3+4 -> 7; `tools/st72_handlers.py --verify` |
 | `BINDINGS.md` | generated | symbol bindings recovered by aligning source instructions with image words; cross-file and known-column flags |
 | `review/REASSEMBLY_TEST.md` | hand-written | frozen-bindings reassembly test: 49/50 words exact, 0 mismatches, 1 unsupported |
 | `EXTERNAL_SITES.md` | generated | census of external-reference sites in the 22 display-editor files (289 sites, 103 names) |

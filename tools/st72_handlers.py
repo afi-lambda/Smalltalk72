@@ -43,10 +43,12 @@ class ST72Error(Exception):
 
 
 class Interp:
-    """Working state of the kernel while a handler runs: the four ACs, the value cell and
-    the text being read (the message stream in the real machine)."""
+    """Working state of the kernel while a handler runs: the four ACs, the value cell, the
+    text being read (message stream), the keyboard queue (KBPW/KBPR/KBQ, 0o26133/0o26134/
+    0o26136) and the output."""
 
-    __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace")
+    __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
+                 "kbq", "kbpr", "kbpw", "buf", "waiting")
 
     def __init__(self, src: str = "") -> None:
         self.a0 = self.a1 = self.a2 = self.a3 = 0
@@ -55,6 +57,10 @@ class Interp:
         self.pos = 0
         self.out: list[str] = []
         self.trace: list[str] = []
+        self.kbq: dict[int, int] = {}
+        self.kbpr = self.kbpw = 0o60          # both pointers start at 0o60
+        self.buf = ""                         # the typed line
+        self.waiting = False
 
 
 # --------------------------------------------------------------------- read helpers
@@ -98,6 +104,49 @@ def SVLI(m: Interp) -> None:
 def ERET(m: Interp):
     """JMP @.ERET (cell 0o157 -> 0o7747): pop and return to the evaluator."""
     m.trace.append("ERET")
+    return m.value
+
+
+# ----------------------------------------------------------- keyboard (ALTINIT.SR)
+def put_kb(m: Interp, ch) -> None:
+    """Emulator put_kb (nova_emulator.py:375): write the character at KBPW and bump KBPW.
+    KBQ holds 0o100 bytes, so PW wraps modulo 0o100 (KBMODP = 0o100)."""
+    m.kbq[m.kbpw] = ord(ch) if isinstance(ch, str) else ch
+    m.kbpw = (m.kbpw + 1) % 0o100
+
+
+def KBCKC(m: Interp) -> int | None:
+    """ALTINIT.SR `KBCKC` (0o25772) — look in the keyboard queue:
+       0o25772 LDA 0,.+141 (PR 0o26133) ; LDA 1,.+141 (PW 0o26134)
+       0o25774 SUB 0,1,SNR ; 0o25775 JMP 0,3        (equal -> return)
+       0o25776 LDA 2,@.+140 (KBQ 0o26136) ; ADD 0,2 ; LDA 0,0,2 ; JMP 1,3
+    Returns the character at PR and advances PR, or None when the queue is empty."""
+    if m.kbpr == m.kbpw:
+        return None
+    ch = m.kbq.get(m.kbpr, 0)
+    m.kbpr = (m.kbpr + 1) % 0o100
+    return ch
+
+
+def TTGETC(m: Interp) -> int | None:
+    """ALTINIT.SR `TTGETC` (0o26037) — the keyboard wait loop:
+       0o26040 LDA 0,@156 (.EVAL) ; LDA 1,.+7 (0o26050 .TRAP)
+       0o26042 SUBN 0,1,SNR ; 0o26043 JMP .-25 (interrupt -> KBINTC)
+       0o26044 JSR .-52 (KBCKC) ; 0o26045 JMP .-5   (loop until a character arrives)
+    In the model an empty queue means the CPU is idling in this loop: return None."""
+    return KBCKC(m)
+
+
+def FALS(m: Interp):
+    """JMP @.FALS (cell 0o170 -> 0o1443 RFALSE): the false value."""
+    m.trace.append("FALS")
+    m.value = -1                               # the model's false marker
+    return ERET(m)
+
+
+def INRET(m: Interp) -> int:
+    """CODE2.SR `INRET`: JSR @.INTN ; JMP @.ERET — intern the character and return it."""
+    m.value = INTN(m.a0)
     return m.value
 
 
@@ -188,6 +237,83 @@ def RSELFC(m: Interp):
     return ERET(m)
 
 
+def KYBD(m: Interp):
+    """CODE 20, entry 0o2743 — CODE2.SR `KYBDC`: the keyboard message.
+
+       peek for the `%_` message (wait for input); VALUE=0 waits (JSR @.TGET = TTGETC),
+       VALUE=1 tests whether a key is ready (JSRII .KBCK = KBCKC); a character is interned
+       by INRET (JSR @.INTN) and returned; in test mode no character gives FALSE.
+    """
+    m.trace.append("KYBD")
+    if m.value == 1:                            # KBACT: JSRII .KBCK
+        ch = KBCKC(m)
+        if ch is None:
+            return FALS(m)
+    else:                                       # VALUE=0: JSR @.TGET
+        ch = TTGETC(m)
+        if ch is None:
+            m.waiting = True                    # queue empty: CPU idles in TTGETC
+            return None
+    m.a0 = ch
+    return INRET(m)
+
+
+def DSPCH(m: Interp):
+    """CODE 51, entry 0o15532 — DSPCH.SR: the display message.
+
+       0o15532 LDA 0,101 (VALUE) ; JSR @.IVAL ; LDA 2,@.+4 (table 0o7106) ; ADDZ 0,2 ;
+       0o15536 LDA 2,0,2 ; JMP @0,2 ; entry 0o7110 -> 0o15542 draws the character.
+       A digit is turned into its character by the same '+' branch: the image runs
+       ADD 1,0 at 0o1341 with AC0=48 ('0') and AC1=7 -> 55 = '7' (TYPING_3PLUS4.md).
+    """
+    m.trace.append("DSPCH")
+    v = m.a0
+    if 0 <= v <= 9:
+        sub = Interp(f"48+{v}")                 # 48 + digit -> character code
+        v = NUM1(sub)
+        m.trace += [f"display:{t}" for t in sub.trace]
+        m.out.append(chr(v))
+    elif 32 <= v < 127:
+        m.out.append(chr(v))                    # an echo character (ASCII code)
+    else:
+        m.out.append(str(v))                    # model fallback for multi-digit results
+    return m.value
+
+
+def doit(m: Interp, line: str):
+    """The do-it character (ASCII 10 — what the emulator UI sends for a backslash):
+    evaluate the typed line through NUM1 (number class -> operator table -> INTNR) and
+    display the result with DSPCH; the line buffer is cleared."""
+    m.src = line
+    m.pos = 0
+    m.a0 = 0
+    m.value = 0
+    NUM1(m)                                     # m.value <- result
+    m.a0 = m.value if isinstance(m.value, int) else 0
+    DSPCH(m)
+    return m.value
+
+
+def keyboard_loop(m: Interp) -> Interp:
+    """The kernel's idle loop: KYBD (code 20, TTGETC/KBCKC) -> echo the character into the
+    typed line with DSPCH -> on the do-it character (10) evaluate the line with doit() ->
+    back to KYBD. Returns when the queue is empty: m.waiting is True, i.e. the CPU sits in
+    the TTGETC wait loop (ALTINIT.SR 0o26040-0o26045)."""
+    while True:
+        m.value = 0                             # VALUE=0: wait for input (KYBDC)
+        r = KYBD(m)
+        if r is None:                           # queue empty: idle in the wait loop
+            return m
+        if r == 10:                             # do-it
+            doit(m, m.buf)
+            m.buf = ""
+        else:
+            m.buf += chr(r)
+            m.a0 = r
+            DSPCH(m)
+    # unreachable
+
+
 def _not_yet(name: str, note: str) -> FunctionType:
     def handler(m: Interp):
         raise NotImplementedError(f"{name}: not transliterated yet ({note})")
@@ -222,7 +348,7 @@ def _load_table() -> list[dict]:
 
 def build_registry() -> dict[int, FunctionType]:
     """code -> function, one per CODE slot, named after the handler."""
-    implemented = {"NUM1": NUM1}
+    implemented = {"NUM1": NUM1, "KYBD": KYBD, "DSPCH": DSPCH}
     reg: dict[int, FunctionType] = {}
     for e in _load_table():
         code, name = e["code"], e["handler"]
@@ -297,6 +423,45 @@ def main() -> int:
     v7, m7 = eval_number("42")
     print(f"42 -> {v7}  trace {' -> '.join(m7.trace)}")
     checks.append(("a bare number returns self via RSELFC", v7 == 42 and "RSELFC" in m7.trace))
+
+    # 7. keyboard queue: pointers at 0o60, modulo 0o100, KBCKC pops in order
+    mq = Interp()
+    ok7 = mq.kbpr == 0o60 and mq.kbpw == 0o60 and KBCKC(mq) is None
+    put_kb(mq, "3")
+    put_kb(mq, "+")
+    got = [KBCKC(mq), KBCKC(mq), KBCKC(mq)]
+    ok7 = ok7 and got == [ord("3"), ord("+"), None] and mq.kbpr == mq.kbpw == 0o62
+    mq2 = Interp()
+    for i in range(0o100 - 0o60 + 2):
+        put_kb(mq2, 65)
+    ok7 = ok7 and mq2.kbpw == 0o2                 # wrapped past 0o100 (64-byte queue)
+    print(f"keyboard queue: start PR=PW=0o60; pop -> {got}; "
+          f"after {0o100 - 0o60 + 2} puts PW=0o{mq2.kbpw:o}")
+    checks.append(("KBCKC pops from the 0o100-byte queue and PW wraps at 0o100", ok7))
+
+    # 8. keyboard wait loop + do-it of "3+4": echo, evaluate, display 7, back to waiting
+    mk = Interp()
+    for ch in "3+4\n":
+        put_kb(mk, ch)
+    keyboard_loop(mk)
+    plain = [t for t in mk.trace if not t.startswith("display:")]
+    want = ["KYBD", "DSPCH"] * 3 + ["KYBD", "NUM1", "NUM20", "INTNR", "ERET", "DSPCH", "KYBD"]
+    print(f"keyboard loop: out={mk.out!r} waiting={mk.waiting} trace={' -> '.join(plain)}")
+    checks.append(("wait loop echoes 3 + 4, do-it computes 7 and displays it, back to waiting",
+                   mk.out == ["3", "+", "4", "7"] and mk.waiting and mk.buf == ""))
+
+    # 9. the dispatch trace of the loop is the expected KYBD/DSPCH/NUM1/NUM20/INTNR sequence
+    checks.append(("loop trace is (KYBD,DSPCH)x3, KYBD, NUM1,NUM20,INTNR,ERET, DSPCH, KYBD",
+                   plain == want))
+
+    # 10. the display of a digit runs the same 48+digit '+' branch (48+7 = 55 = '7')
+    md = Interp()
+    md.a0 = 7
+    DSPCH(md)
+    ok10 = (md.out == ["7"] and [t for t in md.trace if not t.startswith("display:")] ==
+            ["DSPCH"] and "display:NUM20" in md.trace)
+    print(f"DSPCH(7): out={md.out}, trace={' -> '.join(md.trace)}")
+    checks.append(("displaying a digit uses the 48+digit '+' branch (48+7 -> '7')", ok10))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
