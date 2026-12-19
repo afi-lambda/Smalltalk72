@@ -141,8 +141,16 @@ then back to waiting for the keyboard.
 a 512x684 window backed by the Alto display bitmap layout (32 16-bit words per scan
 line, bit 15 of a word = leftmost pixel, dirty-word repaint), but nothing is emulated —
 keys go into the model's keyboard queue (`put_kb`) and the model's own handlers produce
-the text. `ModelDisplay.press(ch)` runs `put_kb` + `keyboard_loop`; text is rasterised
-into the bitmap words with `Bitmap.blit_text` (pygame font → bits).
+the text. `ModelDisplay.press(ch)` runs `put_kb` + `keyboard_loop`; text is drawn into
+the bitmap words with the image's own glyph bitmaps (`Bitmap.draw_text` reading
+`tools/st72_font.py`).
+
+The font is extracted from the image (`tools/extract_font.py` → `tools/st72_font.py`,
+94 glyphs for ASCII 32..126; `` ` `` is skipped — the image's offset table does not
+hold a glyph block for that code): the display routine at `0o13720` looks a char up
+through the offset table at VMEM `0o41224` (`TBL + c + offset + 1` → descriptor with
+`hd`/`xh`, block `[desc?, xh rows, width word]`, width = word >> 1). The `'3'` glyph
+rows equal the ones in `GLYPH_RENDER.md`; `--verify` 3/3 checks.
 
 - keys: printable chars → `put_kb(ord(ch))`; `\` → ASCII 10 (do-it, as the emulator UI);
   Return → 13; Backspace → 8; F5 → reset; ESC → quit

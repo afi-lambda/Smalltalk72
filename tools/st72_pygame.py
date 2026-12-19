@@ -4,8 +4,9 @@
 Mirrors nova_emulator.py's AltoDisplay: a 512x684 window backed by the Alto display
 bitmap layout — 32 16-bit words per scan line, bit 15 of a word = leftmost pixel.
 Nothing is emulated: keys are pushed into the model's keyboard queue (put_kb) and the
-model's own handlers (KYBD, NUM1, DSPCH ...) produce the output; the display only
-rasterises text into the bitmap words and blits them to the window.
+model's own handlers (KYBD, NUM1, DSPCH ...) produce the output; the display draws text
+into the bitmap words with the image's own glyph bitmaps (tools/st72_font.py) and
+blits the words to the window.
 
 Keys: printable characters -> put_kb(ord(ch)); '\\' -> ASCII 10 (do-it, as in the
 emulator UI); Return -> 13; Backspace -> 8; F5 -> reset; ESC -> quit.
@@ -27,6 +28,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import st72_handlers as H            # noqa: E402  (the Python handler model)
+import st72_font                    # noqa: E402  (image glyph bitmaps, generated)
 
 SCREEN_W, SCREEN_H = 512, 684        # Alto display size, as nova_emulator.py
 RASTER = SCREEN_W // 16              # 32 words per scan line
@@ -57,16 +59,21 @@ class Bitmap:
         i = y * RASTER + x // 16
         return bool(self.words[i] & (1 << (15 - (x % 16))))
 
-    def blit_text(self, font, x: int, y: int, text: str, on: bool = True) -> None:
-        """Rasterise text with a pygame font into the bitmap words."""
-        surf = font.render(text, False, (0, 0, 0) if on else (255, 255, 255))
-        w, h = surf.get_size()
-        for yy in range(h):
-            for xx in range(w):
-                r, g, b, *rest = surf.get_at((xx, yy))
-                if (r + g + b) < 384:            # dark pixel -> 1 bit
-                    self.set_pixel(x + xx, y + yy, on)
-        return None
+    def draw_text(self, x: int, y: int, text: str) -> int:
+        """Draw text with the image's own glyph bitmaps (tools/st72_font.py).
+
+        Each glyph block gives hd (top offset in the cell), xh rows and width; a row word
+        is 16 bits with bit 15 = leftmost pixel (the same convention as the framebuffer).
+        Returns the final x after the last glyph."""
+        FONT = st72_font.FONT
+        for ch in text:
+            hd, xh, width, rows = FONT.get(ord(ch)) or FONT[32]
+            for i, row in enumerate(rows):
+                for b in range(16):
+                    if (row >> (15 - b)) & 1:
+                        self.set_pixel(x + b, y + hd + i)
+            x += width
+        return x
 
 
 class ModelDisplay:
@@ -81,7 +88,6 @@ class ModelDisplay:
         self.screen = pygame.display.set_mode((SCREEN_W, SCREEN_H))
         pygame.display.set_caption("Smalltalk-72 / Python handlers")
         self.clock = pygame.time.Clock()
-        self.font = pygame.font.SysFont("Courier New", 14)
         self.bitmap = Bitmap()
         self.prior_bits: list = [None] * (SCREEN_H * RASTER)
         self.reset()
@@ -101,15 +107,15 @@ class ModelDisplay:
     def render_text(self) -> None:
         self.bitmap.clear()
         m = self.m
-        self.bitmap.blit_text(self.font, 16, 20, "Smalltalk-72 - CODE handlers (Python)")
-        self.bitmap.blit_text(self.font, 16, 60, "in:  " + m.buf + "_")
-        self.bitmap.blit_text(self.font, 16, 84, "out: " + "".join(m.out))
+        self.bitmap.draw_text(24, 30, "Smalltalk-72 - CODE handlers (Python)")
+        self.bitmap.draw_text(24, 80, "in:  " + m.buf + "_")
+        self.bitmap.draw_text(24, 108, "out: " + "".join(m.out))
         show = m.last_result if m.last_result is not None else m.value
-        self.bitmap.blit_text(self.font, 16, 110, "value: " + str(show))
-        self.bitmap.blit_text(self.font, 16, SCREEN_H - 40,
+        self.bitmap.draw_text(24, 136, "value: " + str(show))
+        self.bitmap.draw_text(24, SCREEN_H - 48,
                               "digits + - * /   \\ = do-it   F5 reset   ESC quit")
         if m.waiting:
-            self.bitmap.blit_text(self.font, 16, 136, "state: waiting for keyboard (TTGETC)")
+            self.bitmap.draw_text(24, 164, "state: waiting for keyboard (TTGETC)")
 
     def render_screen(self, repaint: bool = False) -> None:
         """Blit the bitmap words to the window — the AltoDisplay dirty-word scheme."""
@@ -188,12 +194,17 @@ def verify() -> int:
     checks.append(("keys 3+4 + do-it produce the echo and the result 7 in the model",
                    ok2))
 
-    # 3. the text is rasterised into the bitmap words (non-zero bits, top-left area)
+    # 3. the text is drawn with the image's glyph bitmaps
     d.render_text()
     used = sum(1 for w in d.bitmap.words if w)
-    ok3 = used > 50 and used < SCREEN_H * RASTER // 2
-    print(f"render_text: {used} non-zero bitmap words")
-    checks.append(("render_text writes pixels into the bitmap words", ok3))
+    b3 = Bitmap()
+    b3.draw_text(0, 0, "3")
+    ok3 = (used > 50 and used < SCREEN_H * RASTER // 2
+           and b3.words[1 * RASTER] == 0o17400 and b3.words[10 * RASTER] == 0o76000
+           and b3.get_pixel(3, 1) and not b3.get_pixel(0, 0))
+    print(f"render_text: {used} non-zero bitmap words; glyph '3' row0=0o{b3.words[RASTER]:o} "
+          f"(image 0o17400)")
+    checks.append(("text is drawn with the image's glyph bitmaps (tools/st72_font.py)", ok3))
 
     # 4. F5 reset clears the model and the screen text
     d.reset()
