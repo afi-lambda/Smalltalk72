@@ -800,6 +800,123 @@ def PEEKR(m: Interp):
     return ARET(m)
 
 
+def APLY1(m: Interp):
+    """CODE 10, entry 0o2765 — CODE2.SR `APLY1C`: APPLY — ARG WILL RUN WITH GLOBAL'S
+    MESSAGE.
+
+       APLY1C: ONE 1,1 ; JSR @.LARG              ; AC0 = ARG1
+               SNL 0,0 ; JMP APTO                 ; NIL (ARG1 == -1) → apply to list
+               LDAF GLOB ; LDA 1,.MES ; ADD 0,1 ; LOAD   ; MESS ← GLOB.MESS
+       APLY2:  STAF MESS ; LDAF ARG0 ; JSR @.SVAL ; JMP @.ARET
+       APTO:   INC 0,0 ; STAF PC ; LDA 0,C3 ; STAF MODE ; LDA 0,SELF ; JMP APLY2
+    Model: ARG1 is the new message stream (a text string); when ARG1 is NIL (None or
+    -1) the list form applies: MODE ← apply and MESS ← SELF (model: m.inst = self_val).
+    The receiver ARG0 is stored as the value (SVAL); ARET then continues the message if
+    one follows or returns (ERET)."""
+    m.trace.append("APLY1")
+    fr = cur(m)
+    args = fr.args
+    arg0 = args[0] if args else None
+    arg1 = args[1] if len(args) > 1 else None
+    if arg1 is None or arg1 == -1:
+        fr.mode = "apply"                            # APTO: MODE ← 3 (C3)
+        m.inst = m.self_val                          # MESS ← SELF
+    else:
+        m.src = arg1 if isinstance(arg1, str) else str(arg1)   # MESS ← GLOB.MESS
+        m.pos = 0
+    m.a0 = arg0                                      # LDAF ARG0
+    SVAL(m)                                          # JSR @.SVAL
+    return ARET(m)
+
+
+def LEECH(m: Interp):
+    """CODE 27, entry 0o3010 — CODE2.SR `LEECHC`: LEECH — GENERAL OBJECT MUNGER, the
+    subscript operator `[` (and `] _ value` store).
+
+       LEECHC: LDA 0,LBRAK ; JSR @.PEEK ; SKIP ; JMP @.EVAL   ; not '[' → plain eval
+               JSR @.FECH ; JSR @.REFI ; ZER 1,1 ; JSR @.SARG ; obj → ARG0
+               LDA 0,RBRAK ; JSR @.PEEK ; SKIP ; JSRII .ER1     ; "Missing right bracket."
+               LDA 0,MPERS ('&') ; JSR @.PEEK ; ONE 0,0,SKP ; ZER 0,0
+               JSR @.REFI ; ONE 1,1 ; JSR @.SARG             ; bits flag → ARG1
+               LDA 0,.QLARO ; JSR @.PEEK ; JMP LCH1          ; '_' → store form
+               JSR LCHIN ; JMP RDBITS ...                     ; read: bits → INTN/SVLI,
+                                                              ; else SVAL; ARET
+       LCH1:   JSR @.FECH ; STA 0,NEW ; JSR LCHIN ; JMP LDBITS ; store: STREF (pointer)
+               ... ; STOR (bits) ; ARET
+       LCHIN:  FIELD = IVAL(ARG0) ; BITS = ARG1 ; AC1 = PTR + FIELD from INST
+    Model: ARG0 is the container, ARG1 the index.  Containers are Python lists / dicts
+    (pointer mode, no '&') or a 16-bit word (bit mode, `&`): the read form returns
+    container[index] (or bit index), the store form is `[ index ] _ value` (value is the
+    next token, a number or GLOB name).  INST is not memory: the model works on the
+    Python objects directly."""
+    m.trace.append("LEECH")
+    if _peek_token(m) != "[":
+        raise ST72Error("LEECH: expected '[' (image jumps to EVAL)")
+    _next_token(m)
+    args = cur(m).args
+    obj = args[0] if args else None
+    itok = _next_token(m)
+    if isinstance(obj, (list, tuple)):
+        if not itok.isdigit():
+            raise ST72Error(f"LEECH: list index must be digits: {itok!r}")
+        key: Any = int(itok)
+    elif isinstance(obj, dict):
+        key = itok
+    elif isinstance(obj, int):
+        if not itok.isdigit():
+            raise ST72Error(f"LEECH: bit index must be digits: {itok!r}")
+        key = int(itok)
+    else:
+        raise ST72Error(f"LEECH: not a container: {obj!r}")
+    if _peek_token(m) != "]":
+        raise ST72Error("LEECH: Missing right bracket.")       # JSRII .ER1 (ERR1S)
+    _next_token(m)
+    bits = False
+    if _peek_token(m) == "&":                                   # MPERS: bits, not pointer
+        _next_token(m)
+        bits = True
+    if _peek_token(m) == "_":                                   # LCH1: store form
+        _next_token(m)
+        vt = _next_token(m)                                     # JSR @.FECH
+        if vt.isdigit():
+            new = int(vt) & 0xFFFF
+        elif vt in m.glob:
+            new = m.glob[vt]
+        else:
+            raise ST72Error(f"LEECH: cannot fetch value token {vt!r}")
+        if isinstance(obj, list):
+            if not 0 <= key < len(obj):
+                raise ST72Error(f"LEECH: index {key} out of range")
+            obj[key] = new
+        elif isinstance(obj, dict):
+            obj[key] = new
+        else:                                                   # bit word: set/clear bit
+            if new & 1:
+                obj = obj | (1 << key)
+            else:
+                obj = obj & ~(1 << key)
+            if args:
+                args[0] = obj & 0xFFFF
+            cur(m).args[0] = obj & 0xFFFF
+        return ARET(m)
+    if isinstance(obj, (list, tuple)):
+        if not 0 <= key < len(obj):
+            raise ST72Error(f"LEECH: index {key} out of range")
+        val = obj[key]
+    elif isinstance(obj, dict):
+        val = obj.get(key)
+    else:                                                       # bit word
+        val = (obj >> key) & 1
+    if bits:
+        m.a0 = val & 0xFFFF
+        m.value = INTN(m.a0)
+        SVLI(m)
+        return ARET(m)
+    m.a0 = val
+    SVAL(m)
+    return ARET(m)
+
+
 def STRVE(m: Interp):
     """CODE 3, entry 0o2463 — CODE2.SR `STRVEC`: the string class (and vector) handler.
 
@@ -1224,7 +1341,7 @@ IMPLEMENTED = {
     "FET1": FET1, "STRVE": STRVE, "ISNEW": ISNEW, "APRET": APRET, "FPCOD": FPCOD,
     "SEQNC": SEQNC, "FOR1": FOR1, "RDSCAN": RDSCAN,
     "QUOT1": QUOT1, "PUT1": PUT1, "GET1": GET1, "QFET": QFET, "PEEKR": PEEKR,
-    "MEM1": MEM1,
+    "MEM1": MEM1, "APLY1": APLY1, "LEECH": LEECH,
 }
 
 
@@ -1719,6 +1836,47 @@ def main() -> int:
     checks.append(("MEM1 '_ value' stores the value at core[ARG0] (number or GLOB name)",
                    mst.mem.get(100) == 42 and st1 == 42 and mst2.mem.get(101) == 7
                    and st2 == 7))
+
+    # 42. APLY1: apply ARG1 as the new message to receiver ARG0; NIL ARG1 = apply to
+    #     list (MODE apply, MESS <- SELF)
+    map1 = Interp()
+    map1.frames.append(Frame("eval", ["receiver", "1 + 2"]))
+    APLY1(map1)
+    map2 = Interp()
+    map2.self_val = "the-self-list"
+    map2.frames.append(Frame("eval", ["receiver", None]))
+    APLY1(map2)
+    print(f"APLY1: message src={map1.src!r} pos={map1.pos} value={map1.value!r} "
+          f"mode={map1.frames[-1].mode}; NIL -> mode={map2.frames[-1].mode} "
+          f"inst={map2.inst!r}")
+    checks.append(("APLY1 sets MESS to ARG1 and receiver as value; NIL -> apply to list",
+                   map1.src == "1 + 2" and map1.pos == 0 and map1.value == "receiver"
+                   and map1.frames[-1].mode == "apply" and "APLY1" in map1.trace
+                   and map2.frames[-1].mode == "apply" and map2.inst == "the-self-list"
+                   and map2.value == "receiver"))
+
+    # 43. LEECH: subscript read/write on lists and dicts; missing ']' is the ERR1 text
+    ml1 = Interp("[ 2 ]")
+    ml1.frames.append(Frame("eval", [[10, 20, 30]]))
+    e1 = LEECH(ml1)
+    ml2 = Interp("[ a ]")
+    ml2.frames.append(Frame("eval", [{"a": 5}]))
+    e2 = LEECH(ml2)
+    lst = [10, 20, 30]
+    ml3 = Interp("[ 1 ] _ 99")
+    ml3.frames.append(Frame("eval", [lst]))
+    LEECH(ml3)
+    bad_br = False
+    try:
+        ml4 = Interp("[ 2")
+        ml4.frames.append(Frame("eval", [[1, 2]]))
+        LEECH(ml4)
+    except ST72Error as e:
+        bad_br = "Missing right bracket" in str(e)
+    print(f"LEECH: list[2] -> {e1}; dict['a'] -> {e2}; store -> {lst}; "
+          f"missing ']' raises {bad_br}")
+    checks.append(("LEECH reads list/dict subscripts, stores on '_ value', errors on ']'",
+                   e1 == 30 and e2 == 5 and lst == [10, 99, 30] and bad_br))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

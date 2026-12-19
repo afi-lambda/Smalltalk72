@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (41/41 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (43/43 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -35,6 +35,8 @@ docstring:
 | `PUT1(m)` | CODE 12, `0o1574`, CODE.SR `PUT1C` | `PUT`: ARG0 table (dict) ← ARG1 name = ARG2 value (`SPUT`), `ERET` |
 | `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
+| `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
+| `LEECH(m)` | CODE 27, `0o3010`, CODE2.SR `LEECHC` | LEECH, the subscript `[`: ARG0 container (list/dict, or int bit word with `&`), ARG1 index; read → `SVAL`/`SVLI`, `ARET`; `] _ value` → store; missing `]` → error "Missing right bracket." |
 | `QFET(m)` | CODE 36, `0o2342`, CODE.SR `QFETC` | quoted fetch: read next token (message pointer step), NIL at end, `SVAL`, `ARET` |
 | `PEEKR(m)` | CODE 39, `0o2355`, CODE.SR `PEEKC` | peek next token without consuming it, NIL at end, `SVAL`, `ARET` |
 
@@ -267,3 +269,5 @@ live `3+4\` trace and `st72_font.py` at generation time):
 39. echo of a typed key shows the character; result `65` shows `65`
 40. `MEM1` reads `core[ARG0]` and interning it; an unset word reads 0
 41. `MEM1` `_ value` stores the value at `core[ARG0]` (number or GLOB name)
+42. `APLY1` sets MESS to ARG1 and the receiver as value; NIL → apply to list
+43. `LEECH` reads list/dict subscripts, stores on `_ value`, errors on missing `]`
