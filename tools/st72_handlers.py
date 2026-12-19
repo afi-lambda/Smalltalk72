@@ -863,10 +863,11 @@ def LEECH(m: Interp):
     args = cur(m).args
     obj = args[0] if args else None
     itok = _next_token(m)
+    key: Any
     if isinstance(obj, (list, tuple)):
         if not itok.isdigit():
             raise ST72Error(f"LEECH: list index must be digits: {itok!r}")
-        key: Any = int(itok)
+        key = int(itok)
     elif isinstance(obj, dict):
         key = itok
     elif isinstance(obj, int):
