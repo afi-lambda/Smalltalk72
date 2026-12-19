@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (21/21 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (27/27 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -81,13 +81,27 @@ Run: `EVAL("x _ 3+4")` → `GLOB = {'x': 7}` (trace `ATOM1 -> NUM1 -> NUM20 -> I
 `FET1("total")` → 42; `STRVE` on `"hello"`: `length` → 5, `[1` → 101 (`'e'`), `[1 _ 90` →
 `"hZllo"`.
 
+## The rest of the `3+4` burst handlers
+
+| function | Nova | behaviour |
+|---|---|---|
+| `ISNEW(m)` | CODE 5, `0o2265`, CODE.SR `ISNEWC` | the instance slot of `GLOB[INST]` (a `Template(size)`): if filled → FALS; else allocate the instance dict (class, size, nil fields) and return it |
+| `APRET(m)` | CODE 13, `0o2252`, CODE.SR `APRETC` | `FECH` the value, unwind frames (`SRET`) back to the global frame, then `ARET` (apply) |
+| `FPCOD(m)` | CODE 42, `0o13150`, FPCLAS.SR `FPCODC` | dispatch on `VALUE`: 0 = ISNW — INST set → fetch and return the float; INST nil → operator dispatch (`+ - * / < = <= > # >=`; `.`/`)` passive return; comparisons give self or FALS); 1 = IPART; 2 = FPART |
+| `SEQNC(m)` | CODE 22, `0o3621`, READ.SR `SEQCOD` | sequence `%` messages: `contents` → the sequence (SEQCNT); `next` → step the pointer, return the next element as an integer (nil at the end, SQNXS); `_` (SEQLA) not yet; else out to EVAL |
+| `FOR1(m)` | CODE 24, `0o3124`, CODE2.SR `FOR1C` | `FOR` loop with induction variable: frame args `(var, start, stop, step, body)`; val ← start − step; loop val += step, store in `GLOB[var]`, stop when the normalised val passes stop, else run the body (`EVTK`) |
+
+`RDSCAN` (CODE 14) is the one `3+4` burst handler still a stub: `RDSCC` reads its `:mask`
+argument and walks the source characters through the `CTYP` char-class table with `GTB`,
+which is image data not yet recovered. Check 27 asserts 16 of the 17 burst handlers are
+implemented.
+
 ## Not yet transliterated
 
-Every other CODE slot (45 of 56, including `SEQNC`, `FPCOD`, `ISNEW`, `APRET`, `RDSCAN`,
-`FOR1`, `TURTL`, `MOUSE`, `STCLR`, …) is registered as a real Python function of the same
-name whose body raises `NotImplementedError` with the source file — the table is complete
-and each slot can be filled in one at a time. The behavioural notes for the 17 handlers the
-`3+4` burst reaches are in `TYPING_3PLUS4.md`.
+Every other CODE slot (39 of 56, including `RDSCAN`, `TURTL`, `MOUSE`, `STCLR`, `FILIN`,
+`LEECH`, `XEQ`, `PEEKR`, …) is registered as a real Python function of the same name whose
+body raises `NotImplementedError` with the source file — the table is complete and each
+slot can be filled in one at a time.
 
 ## Keyboard wait loop and do-it
 
@@ -118,7 +132,7 @@ then back to waiting for the keyboard.
 
 ## Verify gate
 
-`python3 tools/st72_handlers.py --verify` → 21/21:
+`python3 tools/st72_handlers.py --verify` → 27/27:
 
 1. 56 handlers registered, names equal `code_table.json`
 2. every slot is a callable function; `NUM1` implemented
@@ -141,3 +155,9 @@ then back to waiting for the keyboard.
 19. `FET1` fetches a name from GLOB (with and without the no-eval `#`)
 20. `STRVE` length, subscript load and byte store
 21. `STRVE` returns the string (INST) on a void message
+22. `ISNEW` allocates once and returns FALS when the instance exists
+23. `APRET` fetches `3+4 = 7` and unwinds the frames to the global frame
+24. `FPCOD`: load, `+`, comparison → FALS, IPART, FPART
+25. `SEQNC`: `% next` walks the string, `% contents` returns it, nil at the end
+26. `FOR1` loops the induction variable with step +1 and −1
+27. 16 of the 17 `3+4` burst handlers implemented (`RDSCAN` needs the CTYP table)

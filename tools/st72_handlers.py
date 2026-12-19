@@ -42,6 +42,17 @@ class ST72Error(Exception):
     """Kernel error (the image's .ERR path)."""
 
 
+class Template:
+    """A class template in the model: name, instance size, instance slot."""
+
+    __slots__ = ("name", "size", "instance")
+
+    def __init__(self, name: str, size: int = 0) -> None:
+        self.name = name
+        self.size = size
+        self.instance = None
+
+
 class Frame:
     """One activation record (AREC): MODE and the ARG0.. cells.
 
@@ -74,7 +85,7 @@ class Interp:
 
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
                  "kbq", "kbpr", "kbpw", "buf", "waiting",
-                 "frames", "glob", "self_val", "inst")
+                 "frames", "glob", "self_val", "inst", "seqpos")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -94,6 +105,7 @@ class Interp:
         self.glob: dict = {}                  # GLOB: name -> value
         self.self_val = None                  # SELF
         self.inst = None                      # INST
+        self.seqpos = 0                       # sequence stream pointer (SEQ)*
 
 
 # --------------------------------------------------------------------- read helpers
@@ -103,7 +115,7 @@ def _next_token(m: Interp) -> str:
         m.pos += 1
     if m.pos >= len(m.src):
         return ""
-    mm = re.match(r"\d+|[A-Za-z]+|<=|>=|\S", m.src[m.pos:])
+    mm = re.match(r"\d+\.\d+|[A-Za-z]+|<=|>=|\d+|\S", m.src[m.pos:])
     assert mm is not None
     tok = mm.group(0)
     m.pos += len(tok)
@@ -392,6 +404,10 @@ def FECH(m: Interp):
     tok = _peek_token(m)
     if tok == "":
         raise ST72Error("FECH: end of message")
+    if re.match(r"^\d+\.\d+$", tok):
+        _next_token(m)
+        m.value = float(tok)
+        return m.value
     if tok.isdigit():
         NUM1(m)
         return m.value
@@ -582,6 +598,167 @@ def EVAL(m: Interp):
         raise ST72Error(f"EVAL: unexpected token {tok!r}")
 
 
+FP_OPS = ["+", "-", "*", "/", "<", "=", "<=", ">", "#", ">="]   # FPCLAS X1 table
+
+
+def _to_float(v) -> float:
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return float(v)
+    raise ST72Error(f"not a number: {v!r}")
+
+
+def ISNEW(m: Interp):
+    """CODE 5, entry 0o2265 — CODE.SR `ISNEWC`: ISNEW? — test the instance and allocate a
+    new one if it is nil.
+
+       ISNEWC: LOAD GLOB.INSTANCE ; SNL 0,0 ; JMP @.FALS (not nil -> FALSE);
+       LOAD class def -> CLSPT ; SGET "size" ; IVAL ; INC 1 ; MKINSC (allocate and nil-fill,
+       install class) ; STOR into the instance field ; JMP @.ERET.
+    Model: GLOB[INST] is a Template(size); its `instance` slot is GLOB.INSTANCE."""
+    m.trace.append("ISNEW")
+    t = m.glob.get(m.inst)
+    if not isinstance(t, Template):
+        raise ST72Error(f"ISNEW: GLOB[{m.inst!r}] is not a template")
+    if t.instance is not None:
+        return FALS(m)
+    t.instance = {"class": t.name, "size": t.size, "fields": [None] * t.size}
+    m.a0 = t.instance
+    SVAL(m)
+    return ERET(m)
+
+
+def APRET(m: Interp):
+    """CODE 13, entry 0o2252 — CODE.SR `APRETC`: APPLY-RETURN.
+
+       APRETC: JSR @.FECH (fetch the value) ; GLOB1 <- GLOB ;
+       APR1: JSR @.SRET (return this process) ; until SELF = GLOB1 (back at the global
+       frame) ; JMP @.ARET (apply the value)."""
+    m.trace.append("APRET")
+    v = FECH(m)
+    m.a0 = v
+    SVAL(m)
+    while len(m.frames) > 1:                 # SRET up to the global (top-level) frame
+        m.frames.pop()
+    return ARET(m)
+
+
+def FPCOD(m: Interp):
+    """CODE 42, entry 0o13150 — FPCLAS.SR `FPCODC`: FLOATING-POINT CLASS.
+
+       FPCODC: LDA 0,VALUE ; JSR @.IVAL ; JSR .+1 ; ADD 0,3 ; JMP 2,3 — dispatch on the
+       value preceding the code escape: 0 -> ISNW (isnew?), 1 -> IPART, 2 -> FPART.
+       ISNW: INST not nil -> FECH the float (FLDI), return it (FST, SVLI, ARET); else OPS:
+       peek next token — '.' or ')' -> RSELF; INDX in X1 (+ - * / < = <= > # >=); not
+       known -> @.EVAL; else AMPC the operator, FECH the argument, apply: the six
+       comparisons give self if the mask matches else FALSE, arithmetic gives the result.
+       IPART: FTR truncate; FPART: fractional part."""
+    m.trace.append("FPCOD")
+    k = m.value
+    if k == 0:                                   # ISNW
+        if m.inst is not None:
+            x = _to_float(FECH(m))
+            m.a0 = x
+            SVAL(m)
+            return ARET(m)
+        tok = _peek_token(m)
+        if tok in ("", ".", ")"):                # passive return (RSELF)
+            m.a0 = m.inst
+            SVAL(m)
+            return RSELFC(m)
+        if tok not in FP_OPS:
+            return ERET(m)                       # JMP @.EVAL
+        _next_token(m)
+        arg = _to_float(FECH(m))
+        ix = FP_OPS.index(tok)
+        a = _to_float(m.self_val if m.self_val is not None else 0.0)
+        if ix < 4:
+            res = (a + arg, a - arg, a * arg, a / arg)[ix]
+            m.a0 = res
+            SVAL(m)
+            return ARET(m)
+        ok = {"<": a < arg, "=": a == arg, "<=": a <= arg, ">": a > arg,
+              "#": a != arg, ">=": a >= arg}[tok]
+        if not ok:
+            return FALS(m)
+        m.a0 = m.self_val
+        SVAL(m)
+        return ERET(m)
+    if k == 1:                                   # IPART
+        x = _to_float(m.self_val if m.self_val is not None else m.a0)
+        m.a0 = int(x)
+        SVAL(m)
+        return ARET(m)
+    if k == 2:                                   # FPART
+        x = _to_float(m.self_val if m.self_val is not None else m.a0)
+        m.a0 = x - int(x)
+        SVAL(m)
+        return ARET(m)
+    raise ST72Error(f"FPCOD: bad dispatch value {k!r}")
+
+
+def SEQNC(m: Interp):
+    """CODE 22, entry 0o3621 — READ.SR `SEQCOD`: SEQUENCE CODE.
+
+       SEQCOD: peek the next token: `_ ?` -> SEQLA (assignment form); `contents` -> SEQCNT
+       (AMPC; SQSET; SEQCT -> SVLI -> ARET: the contents); `next` -> SQNXT (AMPC; SQNXS:
+       step the stream pointer, return the next element as an integer, nil at the end);
+       else JMP @.EVAL."""
+    m.trace.append("SEQNC")
+    tok = _peek_token(m)
+    if tok == "_":
+        raise NotImplementedError("SEQNC: '% _' (SEQLA) not transliterated yet")
+    if tok == "contents":                        # SEQCNT
+        _next_token(m)
+        m.a0 = m.inst
+        SVLI(m)
+        return ARET(m)
+    if tok == "next":                            # SQNXT / SQNXS
+        _next_token(m)
+        seq = m.inst
+        if not isinstance(seq, (str, list, tuple)):
+            raise ST72Error(f"SEQNC: not a sequence: {seq!r}")
+        if m.seqpos >= len(seq):
+            m.a0 = None                          # endsq: NIL for a string / 0 for a vector
+            m.value = None
+            return ERET(m)
+        ch = seq[m.seqpos]
+        m.seqpos += 1
+        m.a0 = ord(ch) if isinstance(ch, str) else ch   # RIVAL: INTN
+        m.a0 = INTN(m.a0)
+        m.value = m.a0
+        return ERET(m)
+    return ERET(m)                               # JMP @.EVAL
+
+
+def FOR1(m: Interp):
+    """CODE 24, entry 0o3124 — CODE2.SR `FOR1C`: FOR — fast looping with induction variable.
+
+       FOR1C: FVAL <- start - step (LARG 1 start, LARG 4 step); put it in the induction
+       variable (LARG 3); FORLP: val <- val + step, store; DONE if the normalised val
+       exceeds stop (LARG ...; step < 0 complements); else evaluate the body (LARG 5,
+       EVTK) and jump back to FORLP.
+    Model: frame args = (var, start, stop, step, body); the body is a callable."""
+    m.trace.append("FOR1")
+    args = cur(m).args
+    if len(args) != 5:
+        raise ST72Error("FOR1: frame args must be (var, start, stop, step, body)")
+    var, start, stop, step, body = args
+    val = start - step                           # START-STEP (computed once before the loop)
+    m.glob[var] = val
+    while True:
+        val = val + step
+        m.glob[var] = val
+        v, s = (val, stop) if step >= 0 else (-val, -stop)
+        if v > s:                                # SLE -> JMP @.ERET
+            m.a0 = val
+            SVAL(m)
+            return ERET(m)
+        if callable(body):
+            body(m)                              # LARG 5; JSRII .EVTK
+        else:
+            raise ST72Error("FOR1: body is not callable")
+
+
 def KYBD(m: Interp):
     """CODE 20, entry 0o2743 — CODE2.SR `KYBDC`: the keyboard message.
 
@@ -691,17 +868,22 @@ def _load_table() -> list[dict]:
         return json.load(f)
 
 
+# handler name -> transliterated function (the other slots are stubs)
+IMPLEMENTED = {
+    "NUM1": NUM1, "KYBD": KYBD, "DSPCH": DSPCH, "RPT1": RPT1, "AGAIN": AGAIN,
+    "DONE1": DONE1, "NULL": NULL, "EMPT1": EMPT1, "ATOM1": ATOM1, "MAT1": MAT1,
+    "FET1": FET1, "STRVE": STRVE, "ISNEW": ISNEW, "APRET": APRET, "FPCOD": FPCOD,
+    "SEQNC": SEQNC, "FOR1": FOR1,
+}
+
+
 def build_registry() -> dict[int, FunctionType]:
     """code -> function, one per CODE slot, named after the handler."""
-    implemented = {"NUM1": NUM1, "KYBD": KYBD, "DSPCH": DSPCH,
-                   "RPT1": RPT1, "AGAIN": AGAIN, "DONE1": DONE1, "NULL": NULL,
-                   "EMPT1": EMPT1, "ATOM1": ATOM1, "MAT1": MAT1, "FET1": FET1,
-                   "STRVE": STRVE}
     reg: dict[int, FunctionType] = {}
     for e in _load_table():
         code, name = e["code"], e["handler"]
-        if name in implemented:
-            reg[code] = implemented[name]
+        if name in IMPLEMENTED:
+            reg[code] = IMPLEMENTED[name]
         else:
             src = ", ".join(e.get("defined_in") or []) or "?"
             reg[code] = _not_yet(name, src)
@@ -742,10 +924,8 @@ def main() -> int:
     checks.append(("56 handlers registered, named after the CODE table", ok1))
 
     # 2. every slot is a callable and the numeric family is implemented
-    implemented = {n for n, f in ((f.__name__, f) for f in HANDLERS.values())
-                   if "not transliterated" not in (f.__doc__ or "")}
-    ok2 = all(callable(f) for f in HANDLERS.values()) and {"NUM1"} <= implemented
-    print(f"implemented: {', '.join(sorted(implemented))}")
+    ok2 = all(callable(f) for f in HANDLERS.values()) and "NUM1" in IMPLEMENTED
+    print(f"implemented ({len(IMPLEMENTED)}): {', '.join(sorted(IMPLEMENTED))}")
     checks.append(("each slot is a callable function; NUM1 implemented", ok2))
 
     # 3. 3+4 -> 7 through NUM1 -> NUM20 -> INTNR -> ERET
@@ -935,6 +1115,101 @@ def main() -> int:
     sv = STRVE(ms4)
     print(f"STRVE passive: {sv!r}")
     checks.append(("STRVE returns the string (INST) on a void message", sv == "hello"))
+
+    # 22. ISNEW: allocate the instance once, FALS when the instance field is filled
+    mi = Interp()
+    mi.inst = "box"
+    mi.glob["box"] = Template("box", 3)
+    inst1 = ISNEW(mi)
+    inst2 = ISNEW(mi)
+    print(f"ISNEW: first -> {inst1['class'] if isinstance(inst1, dict) else inst1} "
+          f"(size {inst1['size'] if isinstance(inst1, dict) else '?'}); second -> {inst2}")
+    checks.append(("ISNEW allocates once and returns FALS when the instance exists",
+                   isinstance(inst1, dict) and inst1["size"] == 3 and inst2 == -1))
+
+    # 23. APRET: fetch value, unwind to the global frame, apply
+    mp = Interp("3+4")
+    mp.frames = [Frame("eval"), Frame("eval"), Frame("eval")]
+    apv = APRET(mp)
+    print(f"APRET: value={apv}, frames left={len(mp.frames)}")
+    checks.append(("APRET fetches 3+4 = 7 and unwinds the frames to the global frame",
+                   apv == 7 and len(mp.frames) == 1))
+
+    # 24. FPCOD: isnew? load, operator dispatch with comparisons, IPART, FPART
+    mf1 = Interp("3.5")
+    mf1.value = 0
+    mf1.inst = "f"
+    r1 = FPCOD(mf1)
+    mf2 = Interp("+ 2.5")
+    mf2.value = 0
+    mf2.inst = None
+    mf2.self_val = 1.5
+    r2 = FPCOD(mf2)
+    mf3 = Interp("> 2.5")
+    mf3.value = 0
+    mf3.inst = None
+    mf3.self_val = 1.5
+    r3 = FPCOD(mf3)
+    mf4 = Interp()
+    mf4.value = 1
+    mf4.self_val = 3.7
+    r4 = FPCOD(mf4)
+    mf5 = Interp()
+    mf5.value = 2
+    mf5.self_val = 3.7
+    r5 = FPCOD(mf5)
+    ok24 = (r1 == 3.5 and r2 == 4.0 and r3 == -1 and r4 == 3
+            and abs(r5 - 0.7) < 1e-9)
+    print(f"FPCOD: load {r1}; 1.5+2.5={r2}; 1.5>2.5 -> {r3}; IPART 3.7 -> {r4}; "
+          f"FPART 3.7 -> {r5}")
+    checks.append(("FPCOD: load, +, comparison -> FALS, IPART, FPART", ok24))
+
+    # 25. SEQNC: % contents and % next, nil at the end
+    mq = Interp("next")
+    mq.inst = "abc"
+    n1 = SEQNC(mq)
+    mq.src = "next"
+    mq.pos = 0
+    n2 = SEQNC(mq)
+    mq.src = "contents"
+    mq.pos = 0
+    cnt = SEQNC(mq)
+    mq.src = "next"
+    mq.pos = 0
+    n3 = SEQNC(mq)
+    mq.src = "next"
+    mq.pos = 0
+    n4 = SEQNC(mq)
+    print(f"SEQNC: next {n1}, {n2}, contents {cnt!r}, then {n3}, end {n4}")
+    checks.append(("SEQNC: % next walks the string, % contents returns it, nil at the end",
+                   [n1, n2, n3] == [ord("a"), ord("b"), ord("c")]
+                   and cnt == "abc" and n4 is None))
+
+    # 26. FOR1: induction variable up and down
+    up: list = []
+    def body_up(m):
+        up.append(m.glob["i"])
+    mu = Interp()
+    mu.frames = [Frame("eval", ("i", 1, 3, 1, body_up))]
+    FOR1(mu)
+    dn: list = []
+    def body_dn(m):
+        dn.append(m.glob["i"])
+    md = Interp()
+    md.frames = [Frame("eval", ("i", 3, 1, -1, body_dn))]
+    FOR1(md)
+    print(f"FOR1: up {up}; down {dn}")
+    checks.append(("FOR1 loops the induction variable with step +1 and -1",
+                   up == [1, 2, 3] and dn == [3, 2, 1]))
+
+    # 27. burst coverage: 16 of the 17 handlers the 3+4 burst reaches are implemented
+    burst = ["STRVE", "NUM1", "ATOM1", "MAT1", "SEQNC", "FPCOD", "EMPT1", "FET1",
+             "ISNEW", "DSPCH", "RDSCAN", "DONE1", "APRET", "RPT1", "FOR1", "NULL", "KYBD"]
+    done = [n for n in burst if n in IMPLEMENTED]
+    left = [n for n in burst if n not in done]
+    print(f"3+4 burst handlers implemented: {len(done)}/{len(burst)}; left: {left}")
+    checks.append(("16 of 17 burst handlers implemented (RDSCAN needs the CTYP table)",
+                   len(done) == 16 and left == ["RDSCAN"]))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
