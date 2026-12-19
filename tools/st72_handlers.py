@@ -87,7 +87,7 @@ class Interp:
     0o26136) and the output."""
 
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
-                 "kbq", "kbpr", "kbpw", "buf", "waiting",
+                 "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem")
 
     def __init__(self, src: str = "") -> None:
@@ -111,6 +111,8 @@ class Interp:
         self.seqpos = 0                       # sequence stream pointer (SEQ)*
         self.last_result = None               # value of the last do-it (display)*
         self.mem: dict[int, int] = {}          # core words for MEM1 (address -> 16-bit word)
+        self.cry = 0                           # Nova carry (XEQ / _nova_exec_alu)
+        self.skip = False                      # skip result of the last XEQ ALU op
 
 
 # --------------------------------------------------------------------- read helpers
@@ -917,6 +919,102 @@ def LEECH(m: Interp):
     return ARET(m)
 
 
+def _nova_exec_alu(m: Interp, word: int) -> None:
+    """One Nova ALU instruction on the model's ACs (a0..a3, carry m.cry), with the same
+    semantics as nova_emulator.py exec_alu: word fields src(14-13) dst(12-11) func(10-8)
+    shift(7-6) carry(5-4) noload(3) skip(2-0).  AC3 is not stored back (XEQ loads/saves
+    AC0..AC2 only).  The skip result is left in m.skip (the model has no PC)."""
+    regs = [m.a0 & 0xFFFF, m.a1 & 0xFFFF, m.a2 & 0xFFFF, m.a3 & 0xFFFF]
+    src = (word >> 13) & 3
+    dst = (word >> 11) & 3
+    func = (word >> 8) & 7
+    shift = (word >> 6) & 3
+    carry_ctl = (word >> 4) & 3
+    noload = (word >> 3) & 1
+    skip_ctl = word & 7
+    source, dest = regs[src], regs[dst]
+    carry = [m.cry, 0, 1, m.cry ^ 1][carry_ctl]
+    if func == 0:                                   # COM
+        alu = source ^ 0xFFFF
+    elif func == 1:                                 # NEG
+        alu = (source ^ 0xFFFF) + 1
+        if source == 0:
+            carry ^= 1
+    elif func == 2:                                 # MOV
+        alu = source
+    elif func == 3:                                 # INC
+        alu = source + 1
+        if source == 0xFFFF:
+            carry ^= 1
+    elif func == 4:                                 # ADC
+        alu = dest + (source ^ 0xFFFF)
+        if source < dest:
+            carry ^= 1
+    elif func == 5:                                 # SUB
+        alu = dest + ((-source) & 0xFFFF)
+        if source <= dest:
+            carry ^= 1
+    elif func == 6:                                 # ADD
+        alu = dest + source
+        if alu > 0xFFFF:
+            carry ^= 1
+    else:                                           # AND
+        alu = dest & source
+    alu &= 0xFFFF
+    if shift == 1:                                  # left
+        nc = alu >> 15
+        alu = ((alu << 1) + carry) & 0xFFFF
+        carry = nc
+    elif shift == 2:                                # right
+        nc = alu & 1
+        alu = (alu >> 1) | (carry << 15)
+        carry = nc
+    elif shift == 3:                                # swap bytes
+        alu = ((alu & 0xFF00) >> 8) | ((alu & 0x00FF) << 8)
+    if not noload:
+        regs[dst] = alu
+        m.cry = carry
+    m.a0, m.a1, m.a2, m.a3 = regs
+    m.skip = [False, True, carry == 0, carry == 1, alu == 0, alu != 0,
+              carry == 0 or alu == 0, carry != 0 and alu != 0][skip_ctl]
+
+
+def XEQ(m: Interp):
+    """CODE 30, entry 0o3233 — CODE2.SR `XEQC`: execute a Nova instruction.
+
+       XEQC: JSR @.FECH ; JSR @.IVAL ; STA 0,TOEX    ; the instruction word
+             LDAF INST ; ZER 1,1 ; JSR @.LSI (AC0X,1,3)  ; load AC0..AC2 from INST
+             LDA 0,AC0X ; LDA 1,AC1X ; LDA 2,AC2X
+       TOEX: <the instruction>
+             STA 0,AC0X ; STA 1,AC1X ; STA 2,AC2X
+             JSR @.INTN ; JSR @.SVLI                 ; value = resulting AC0
+             LDAF INST ; ONE 1,1 ; JSR @.LSI (AC0X,1,3)  ; store AC0..AC2 back
+             JMP @.ARET
+    Model: the INST core AC state (AC0X..AC2X) is the frame's args[0..2] (args[3] =
+    AC3); the word executes through _nova_exec_alu with carry m.cry and the skip
+    result in m.skip; the ACs are written back to the args, and AC0 is returned
+    interned as the value.  Memory-reference, I/O and control instructions are not
+    modelled (only ALU words)."""
+    m.trace.append("XEQ")
+    args: list[Any] = cur(m).args
+    word = FECH(m)
+    if not isinstance(word, int):
+        raise ST72Error(f"XEQ: instruction word must be a number: {word!r}")
+    word &= 0xFFFF
+    if (word >> 13) < 4:
+        raise ST72Error(f"XEQ: non-ALU Nova instruction 0o{word:o} not modelled")
+    if len(args) >= 3:                                # LSI: load AC0..AC2 from INST
+        m.a0, m.a1, m.a2 = int(args[0]) & 0xFFFF, int(args[1]) & 0xFFFF, int(args[2]) & 0xFFFF
+        if len(args) >= 4:
+            m.a3 = int(args[3]) & 0xFFFF
+    _nova_exec_alu(m, word)
+    if len(args) >= 3:                                # LSI: store AC0..AC2 back
+        args[0], args[1], args[2] = m.a0, m.a1, m.a2
+    m.value = INTN(m.a0)
+    SVLI(m)
+    return ARET(m)
+
+
 def TO1(m: Interp):
     """CODE 19, entry 0o2033 — CODE.SR `TO1C`: TO — define a class table (template).
 
@@ -1453,7 +1551,7 @@ IMPLEMENTED = {
     "SEQNC": SEQNC, "FOR1": FOR1, "RDSCAN": RDSCAN,
     "QUOT1": QUOT1, "PUT1": PUT1, "GET1": GET1, "QFET": QFET, "PEEKR": PEEKR,
     "MEM1": MEM1, "APLY1": APLY1, "LEECH": LEECH, "EQ1": EQ1, "READ1": READ1,
-    "TO1": TO1,
+    "TO1": TO1, "XEQ": XEQ,
 }
 
 
@@ -2034,6 +2132,31 @@ def main() -> int:
     checks.append(("TO1 builds the template table: act/ins/cls sections, offsets, @SIZE",
                    ok46 and tpl2.get("act") == ["x"] and tpl2.get("ins") == ["y"]
                    and _peek_token(mto2) == "5"))
+
+    # 47. XEQ: execute a Nova ALU instruction word on AC0..AC2
+    def alu_word(src, dst, func, shift=0, carry=0, noload=0, skip=0):
+        return 0o100000 | (src << 13) | (dst << 11) | (func << 8) | (shift << 6) \
+               | (carry << 4) | (noload << 3) | skip
+    w_add = alu_word(1, 0, 6)            # ADD 1,0
+    w_sub = alu_word(1, 0, 5)            # SUB 1,0
+    w_neg = alu_word(0, 1, 1)            # NEG 0,1
+    mx1 = Interp(str(w_add))
+    mx1.frames.append(Frame("eval", [3, 4, 0]))
+    x1 = XEQ(mx1)
+    mx2 = Interp(str(w_sub))
+    mx2.frames.append(Frame("eval", [3, 4, 0]))
+    x2 = XEQ(mx2)
+    mx3 = Interp(str(w_neg))
+    mx3.frames.append(Frame("eval", [5, 4, 0]))
+    x3 = XEQ(mx3)
+    mx4 = Interp(str(alu_word(1, 0, 6, skip=4)))   # ADD 1,0,SZR with 0+0
+    mx4.frames.append(Frame("eval", [0, 0, 0]))
+    XEQ(mx4)
+    print(f"XEQ: ADD 1,0 3+4 -> {x1}; SUB 1,0 3,4 -> {x2}; NEG 0,1 -> a1={mx3.a1}; "
+          f"ADD 1,0,SZR 0+0 skip={mx4.skip}")
+    checks.append(("XEQ executes Nova ALU words (ADD, SUB, NEG) and sets skip flags",
+                   x1 == 7 and mx1.cry == 0 and x2 == 0xFFFF and mx3.a1 == 0xFFFB
+                   and mx4.skip is True and x3 == 5))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

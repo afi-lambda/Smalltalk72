@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (46/46 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (47/47 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -36,6 +36,7 @@ docstring:
 | `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
+| `XEQ(m)` | CODE 30, `0o3233`, CODE2.SR `XEQC` | XEQ: execute a Nova ALU instruction word from FECH; ACs = frame args[0..2] (INST core AC0X..AC2X), `_nova_exec_alu` (same semantics as `nova_emulator.exec_alu`), write back, value = AC0 |
 | `TO1(m)` | CODE 19, `0o2033`, CODE.SR `TO1C` | TO — define a class table: name, declared atoms split into sections by `:`, template dict in GLOB (`@TITL`, `@DO`, `@SIZE`, `act`/`ins`/`cls`, atom `table` with offsets) |
 | `EQ1(m)` | CODE 15, `0o2233`, CODE.SR `EQ1C` | EQ (pointer compare): FECH both operands; equal → `ERET` (VALUE = 2nd operand), else `FALS` |
 | `READ1(m)` | CODE 2, `0o36067`, CRUTCH.SR `READ1C` | READ: take the typed line from the keyboard queue up to do-it, split tokens, nested `(` `)` → nested Python lists, `SVLI`, `ARET` |
@@ -277,3 +278,4 @@ live `3+4\` trace and `st72_font.py` at generation time):
 44. `EQ1` returns equal operands via `ERET`, `FALS` (−1) when different
 45. `READ1` reads a typed list from the queue with nested sublists
 46. `TO1` builds the template table: act/ins/cls sections, offsets, `@SIZE`
+47. `XEQ` executes Nova ALU words (ADD, SUB, NEG) and sets the skip flags
