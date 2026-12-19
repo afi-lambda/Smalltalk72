@@ -52,14 +52,14 @@
 <rect x="700" y="122" width="440" height="84" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
 <text x="712" y="143" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">HANDLERS[code](m)</text>
 <text x="712" y="161" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">56 slot functions, names from docs/code_table.json</text>
-<text x="712" y="174.7" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">32 implemented (green) · 24 stubs (grey, NotImplementedError)</text>
+<text x="712" y="174.7" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">33 implemented (green) · 23 stubs (grey, NotImplementedError)</text>
 <text x="712" y="188.39999999999998" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">build_registry() fills one entry per CODE slot</text>
 <rect x="700" y="212" width="440" height="122" rx="6" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.4"/>
-<text x="712" y="233" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f7d4f" text-anchor="start" font-weight="bold">implemented slots (32)</text>
-<text x="712" y="252" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">AGAIN, APLY1, APRET, ATOM1, DONE1, DSPCH, EMPT1, EQ1, FET1, FOR1,</text>
-<text x="712" y="267" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">FPCOD, GET1, ISNEW, KYBD, LEECH, MAT1, MEM1, NULL, NUM1, PEEKR,</text>
-<text x="712" y="282" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">PUT1, QFET, QUOT1, RDSCAN, READ1, RPT1, SEQNC, STOP, STRVE, TO1,</text>
-<text x="712" y="297" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">USERL, XEQ</text>
+<text x="712" y="233" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f7d4f" text-anchor="start" font-weight="bold">implemented slots (33)</text>
+<text x="712" y="252" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">AGAIN, APLY1, APRET, ATOM1, DONE1, DSPCH, EMPT1, EQ1, FET1, FILIN,</text>
+<text x="712" y="267" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">FOR1, FPCOD, GET1, ISNEW, KYBD, LEECH, MAT1, MEM1, NULL, NUM1,</text>
+<text x="712" y="282" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">PEEKR, PUT1, QFET, QUOT1, RDSCAN, READ1, RPT1, SEQNC, STOP, STRVE,</text>
+<text x="712" y="297" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">TO1, USERL, XEQ</text>
 <rect x="700" y="348" width="440" height="150" rx="6" fill="#ffffff" stroke="#2f6f9f" stroke-width="1.4"/>
 <text x="712" y="369" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="start" font-weight="bold">m : Interp — state the handlers share</text>
 <text x="712" y="389" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">a0 a1 a2 a3 — the four ACs</text>
@@ -85,5 +85,5 @@
 <text x="712" y="749" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">all 56 CODE slots, which are implemented and which are stubs.</text>
 <rect x="40" y="790" width="1100" height="56" rx="6" fill="#ffffff" stroke="#b9b9b2" stroke-width="1.4"/>
 <text x="52" y="811" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">gates</text>
-<text x="52" y="829" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">st72_handlers.py --verify 32 implemented · 49/49 checks · st72_pygame.py --verify 6/6 · display_parity.py 0 differing words</text>
+<text x="52" y="829" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">st72_handlers.py --verify 33 implemented · 50/50 checks · st72_pygame.py --verify 6/6 · display_parity.py 0 differing words</text>
 </svg>

@@ -89,7 +89,7 @@ class Interp:
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
                  "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
-                 "halted")
+                 "halted", "tget", "file_in")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -115,6 +115,8 @@ class Interp:
         self.cry = 0                           # Nova carry (XEQ / _nova_exec_alu)
         self.skip = False                      # skip result of the last XEQ ALU op
         self.halted = False                    # STOP (CRUTCH.SR STOPC) returned to the host
+        self.tget = "TTGET"                    # CRUTCH get-char pointer: TTGET or FGET
+        self.file_in: str | None = None        # text of the file opened by FILIN
 
 
 # --------------------------------------------------------------------- read helpers
@@ -1116,6 +1118,40 @@ def _read_list(m: Interp) -> list:
     return stack[0]
 
 
+def FILIN(m: Interp):
+    """CODE 16, entry 0o35460 — CRUTCH.SR `FILINC`: FILIN — open a file for reading.
+
+       FILINC: ZER 1,1 ; JSR @.LARG ; STA 0,FI2      ; ARG0 = the atom (file) name
+               JSR @.PNT ; FGET-. ; .TGET ← FGET      ; get-char now comes from the file
+               LDA 0,FI2 ; LDA 1,MXATM ; SLEU 0,1 ; JMP FILERR   ; must be an atom
+               LOAD (print name) ; copy pname to core
+               JSR @.PNT ; FILEOF-. ; OPENAFILE(pname, DISKROCH, FILERR)
+               SNZ 0,0 ; JMP FILERR ; STA 0,STREAM ; JMP @.EVAL
+       FILERR: .TGET ← TTGET ; JSR @.QERR ; .TXT "filin choked!"
+    Model: ARG0 is a file name (a string, or a dict with "chars"/"name"); the file is
+    read and its text stored in m.file_in with m.tget = "FGET"; an unreadable file or a
+    non-atom name restores m.tget = "TTGET" and raises ST72Error("filin choked!").  The
+    image leaves the opened file as the character source for READ/EVAL."""
+    m.trace.append("FILIN")
+    args = cur(m).args
+    arg0 = args[0] if args else None
+    name = arg0
+    if isinstance(arg0, dict):
+        name = arg0.get("chars") or arg0.get("name")
+    if not isinstance(name, str) or not name:
+        m.tget = "TTGET"
+        raise ST72Error("filin choked!")
+    try:
+        with open(name, "r", encoding="latin-1") as fh:
+            text = fh.read()
+    except OSError:
+        m.tget = "TTGET"
+        raise ST72Error("filin choked!")
+    m.tget = "FGET"
+    m.file_in = text
+    return ARET(m)
+
+
 def USERL(m: Interp):
     """CODE 7, entry 0o36053 — CRUTCH.SR `USERLC`: USER LOOP (PRINT EVAL READ).
 
@@ -1596,7 +1632,7 @@ IMPLEMENTED = {
     "SEQNC": SEQNC, "FOR1": FOR1, "RDSCAN": RDSCAN,
     "QUOT1": QUOT1, "PUT1": PUT1, "GET1": GET1, "QFET": QFET, "PEEKR": PEEKR,
     "MEM1": MEM1, "APLY1": APLY1, "LEECH": LEECH, "EQ1": EQ1, "READ1": READ1,
-    "TO1": TO1, "XEQ": XEQ, "USERL": USERL, "STOP": STOP,
+    "TO1": TO1, "XEQ": XEQ, "USERL": USERL, "STOP": STOP, "FILIN": FILIN,
 }
 
 
@@ -2223,6 +2259,37 @@ def main() -> int:
                    mus.out[:2] == ["7", "\n"]
                    and mus.frames[-1].args[0] == ["x", 1, ["y", 2]]
                    and ur == ["x", 1, ["y", 2]] and "USERL" in mus.trace))
+
+    # 50. FILIN: open a file by name (ARG0 string or dict with chars/name); failure raises
+    #     "filin choked!" and leaves the get-char source at TTGET
+    import tempfile
+    fd, fpath = tempfile.mkstemp(suffix=".st72")
+    with os.fdopen(fd, "w") as fh:
+        fh.write("hello\n")
+    mfi = Interp()
+    mfi.frames.append(Frame("eval", [fpath]))
+    FILIN(mfi)
+    ok_a = mfi.file_in == "hello\n" and mfi.tget == "FGET"
+    os.unlink(fpath)
+    mfi2 = Interp()
+    mfi2.frames.append(Frame("eval", [fpath + ".missing"]))
+    bad_open = False
+    try:
+        FILIN(mfi2)
+    except ST72Error as e:
+        bad_open = "filin choked!" in str(e)
+    mfi3 = Interp()
+    mfi3.frames.append(Frame("eval", [42]))
+    bad_atom = False
+    try:
+        FILIN(mfi3)
+    except ST72Error as e:
+        bad_atom = "filin choked!" in str(e)
+    print(f"FILIN: opened={ok_a}, missing raises {bad_open} (tget={mfi2.tget}), "
+          f"non-atom raises {bad_atom}")
+    checks.append(("FILIN opens a file (m.file_in, tget=FGET), else 'filin choked!'",
+                   ok_a and bad_open and bad_atom and mfi2.tget == "TTGET"
+                   and mfi3.tget == "TTGET" and "FILIN" in mfi.trace))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
