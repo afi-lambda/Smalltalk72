@@ -917,6 +917,61 @@ def LEECH(m: Interp):
     return ARET(m)
 
 
+def EQ1(m: Interp):
+    """CODE 15, entry 0o2233 — CODE.SR `EQ1C`: EQ — POINTER COMPARE.
+
+       EQ1C: JSR @.FECH ; JSR @.REFI ; STAF ARG0      ; first operand → ARG0
+             JSR @.FECH ; STA 0,EQX                    ; second operand → EQX
+             LDAF ARG0 ; LDA 1,EQX ; SEQ 0,1           ; equal?
+             JMP @.FALS                                ; no → false
+             JMP @.ERET                                ; yes → return (VALUE = 2nd op)
+    Model: the two FECH values are compared with == (objects are Python values; the
+    image compares pointers)."""
+    m.trace.append("EQ1")
+    v1 = FECH(m)                                     # JSR @.FECH ; STAF ARG0
+    v2 = FECH(m)                                     # JSR @.FECH ; STA 0,EQX
+    if v1 == v2:
+        return ERET(m)
+    return FALS(m)
+
+
+def READ1(m: Interp):
+    """CODE 2, entry 0o36067 — CRUTCH.SR `READ1C`: READ — read a parenthesized list
+    from the TTY.
+
+       READ1C: JSRII .READ ; JSR @.SVLI ; JMP @.ARET
+       READC:  TPUT 55, 76 (prompt characters) ; TTRD reads the typed line into the
+               buffer ; READ2 appends RPAR + NIL ; MAKLIS scans the tokens, pushing
+               nested "(" sublists on a stack, allocating the list (LSCLA) and its
+               sublists ; returns the list pointer.
+    Model: the typed line comes from the keyboard queue (KBCKC) up to the do-it code 10
+    (or an empty queue); tokens are split on whitespace, nested "(" ")" become nested
+    Python lists, digit tokens become ints and everything else stays a string.  The list
+    becomes the value (SVLI) and ARET finishes."""
+    m.trace.append("READ1")
+    chars = []
+    while True:
+        c = KBCKC(m)
+        if c is None or c == 10:
+            break
+        chars.append(chr(c))
+    toks = re.findall(r"\(|\)|[^\s()]+", "".join(chars))
+    stack: list[list] = [[]]
+    for t in toks:
+        if t == "(":
+            new: list = []
+            stack[-1].append(new)
+            stack.append(new)
+        elif t == ")":
+            if len(stack) > 1:
+                stack.pop()
+        else:
+            stack[-1].append(int(t) if t.isdigit() else t)
+    m.a0 = stack[0]
+    SVLI(m)
+    return ARET(m)
+
+
 def STRVE(m: Interp):
     """CODE 3, entry 0o2463 — CODE2.SR `STRVEC`: the string class (and vector) handler.
 
@@ -1341,7 +1396,7 @@ IMPLEMENTED = {
     "FET1": FET1, "STRVE": STRVE, "ISNEW": ISNEW, "APRET": APRET, "FPCOD": FPCOD,
     "SEQNC": SEQNC, "FOR1": FOR1, "RDSCAN": RDSCAN,
     "QUOT1": QUOT1, "PUT1": PUT1, "GET1": GET1, "QFET": QFET, "PEEKR": PEEKR,
-    "MEM1": MEM1, "APLY1": APLY1, "LEECH": LEECH,
+    "MEM1": MEM1, "APLY1": APLY1, "LEECH": LEECH, "EQ1": EQ1, "READ1": READ1,
 }
 
 
@@ -1877,6 +1932,33 @@ def main() -> int:
           f"missing ']' raises {bad_br}")
     checks.append(("LEECH reads list/dict subscripts, stores on '_ value', errors on ']'",
                    e1 == 30 and e2 == 5 and lst == [10, 99, 30] and bad_br))
+
+    # 44. EQ1: pointer compare of the two FECH values; equal -> ERET, else FALS
+    meq1 = Interp("5 5")
+    eq1 = EQ1(meq1)
+    meq2 = Interp("5 6")
+    eq2 = EQ1(meq2)
+    meq3 = Interp("v v")
+    meq3.glob["v"] = "obj"
+    eq3 = EQ1(meq3)
+    print(f"EQ1: '5 5' -> {eq1}; '5 6' -> {eq2}; 'v v' -> {eq3}")
+    checks.append(("EQ1 returns equal operands via ERET, FALS (-1) when different",
+                   eq1 == 5 and eq2 == -1 and eq3 == "obj"
+                   and "FALS" in meq2.trace and "FALS" not in meq1.trace))
+
+    # 45. READ1: read a parenthesized list from the keyboard queue, nested sublists
+    mrd1 = Interp()
+    for ch in "a 1 (b 2)\\":
+        put_kb(mrd1, 10 if ch == "\\" else ord(ch))
+    rl1 = READ1(mrd1)
+    mrd2 = Interp()
+    for ch in "( x\n":
+        put_kb(mrd2, 10 if ch == "\n" else ord(ch))
+    rl2 = READ1(mrd2)
+    print(f"READ1: 'a 1 (b 2)' -> {rl1}; '( x' -> {rl2}")
+    checks.append(("READ1 reads a typed list from the queue with nested sublists",
+                   rl1 == ["a", 1, ["b", 2]] and rl2 == [["x"]]
+                   and mrd1.value == rl1 and "READ1" in mrd1.trace))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
