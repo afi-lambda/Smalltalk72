@@ -141,23 +141,40 @@ then back to waiting for the keyboard.
 a 512x684 window backed by the Alto display bitmap layout (32 16-bit words per scan
 line, bit 15 of a word = leftmost pixel, dirty-word repaint), but nothing is emulated —
 keys go into the model's keyboard queue (`put_kb`) and the model's own handlers produce
-the text. `ModelDisplay.press(ch)` runs `put_kb` + `keyboard_loop`; text is drawn into
-the bitmap words with the image's own glyph bitmaps (`Bitmap.draw_text` reading
-`tools/st72_font.py`).
+the text. The screen layout is the one the real image draws (checked against the
+emulator, see `tools/display_parity.py`):
+
+- rows 512-513: box top border; rows 514-526: banner `Welcome to SMALLTALK [May 30]`
+  — both are image framebuffer rows (`tools/st72_font.BANNER`, extracted from
+  `bkupmem.js` at `0o124200`); box sides at cols 14-15 / 496-497, bottom rows 682-683
+- one 14-row line per line of text starting at row 528: an input line has the 16-px
+  prompt box glyph at x=16 (words `0o7740, 0o17760, ...` observed on the booted
+  screen) and characters from x=32, each advancing by its glyph width (8 px); a result
+  line (after do-it) is drawn from x=16 on the next line; the do-it echo is the 3-px
+  bar after the last character (rows base+1..8, base+10..12)
+- `ModelDisplay.press(ch)` runs `put_kb` + `keyboard_loop`, then mirrors the model's
+  echo: characters build the input line, `\` closes it with the bar, the model's new
+  `out` text becomes the result line, and a fresh input line follows. A line the model
+  rejects (`ST72Error`) is shown as an `error: ...` output line instead of crashing;
+  the model is reset to the idle loop.
+- keys: printable chars → `put_kb(ord(ch))`; `\` or Return → 10 (do-it); F5 → reset;
+  ESC → quit
+- `python3 tools/st72_pygame.py` opens the window; `--verify` runs a headless session
+  (5/5 checks: bitmap geometry, `3+4\` → out `3+47` with `last_result == 7`, screen
+  words equal to the emulator-observed layout — prompt `0o7740` at row 528 word 1,
+  `'3'` `0o17400` at row 529 word 2, `'4'`+bar `0o1070` at row 529 word 3, result `'7'`
+  `0o37400` at row 543 word 1, new prompt at row 556 — error line, reset)
+- `python3 tools/display_parity.py` → 0 differing words: the whole 512x684 bitmap is
+  word-for-word identical to nova_emulator's framebuffer after typing `3+4` + do-it
+- `docs/img/pygame_3plus4.png` — the window content for `3+4\` (same picture as
+  `typed-3plus4.png`)
 
 The font is extracted from the image (`tools/extract_font.py` → `tools/st72_font.py`,
-94 glyphs for ASCII 32..126; `` ` `` is skipped — the image's offset table does not
-hold a glyph block for that code): the display routine at `0o13720` looks a char up
-through the offset table at VMEM `0o41224` (`TBL + c + offset + 1` → descriptor with
-`hd`/`xh`, block `[desc?, xh rows, width word]`, width = word >> 1). The `'3'` glyph
-rows equal the ones in `GLYPH_RENDER.md`; `--verify` 3/3 checks.
-
-- keys: printable chars → `put_kb(ord(ch))`; `\` → ASCII 10 (do-it, as the emulator UI);
-  Return → 13; Backspace → 8; F5 → reset; ESC → quit
-- `python3 tools/st72_pygame.py` opens the window; `--verify` runs a headless session
-  (SDL dummy driver, 4/4 checks: bitmap geometry, `3+4\` → out `3+47` with
-  `last_result == 7`, rasterised pixels, reset)
-- `docs/img/pygame_3plus4.png` — the window content for `3+4\`
+94 glyphs for ASCII 32..126 plus the 16 banner rows; `` ` `` is skipped — the image's
+offset table does not hold a glyph block for that code): the display routine at
+`0o13720` looks a char up through the offset table at VMEM `0o41224` (`TBL + c +
+offset + 1` → descriptor with `hd`/`xh`, block `[desc?, xh rows, width word]`, width =
+word >> 1). The `'3'` glyph rows equal the ones in `GLYPH_RENDER.md`; `--verify` 4/4.
 
 ## Verify gate
 
