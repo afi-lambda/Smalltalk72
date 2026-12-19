@@ -29,13 +29,14 @@ Usage:
     python3 tools/st72_pygame.py                 # interactive window
     python3 tools/st72_pygame.py --verify        # scripted session (dummy video driver)
 
---verify exits 1 on failure (5 checks).
+--verify exits 1 on failure (6 checks).
 """
 from __future__ import annotations
 
 import argparse
 import os
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -59,6 +60,7 @@ PROMPT_BOX = [0o7740, 0o17760, 0o14060, 0o14060, 0o14060, 0o14060, 0o14060,
               0o14060, 0o34070, 0o57764, 0o107742, 0o172536, 0o25250, 0o17760]
 LINE_Y0, LINE_H, N_LINES = 528, 14, 11
 TEXT_X, PROMPT_X, OUT_X = 32, 16, 16
+REFRESH_S = 2.0                      # periodic full repaint (X server may drop the window)
 
 
 class Bitmap:
@@ -116,6 +118,7 @@ class ModelDisplay:
         self.clock = pygame.time.Clock()
         self.bitmap = Bitmap()
         self.prior_bits: list = [None] * (SCREEN_H * RASTER)
+        self.next_refresh = 0.0
         self.reset()
 
     # ---------------------------------------------------------------- model
@@ -207,32 +210,50 @@ class ModelDisplay:
                                   (0, 0, 0) if (w >> (15 - bit)) & 1 else (255, 255, 255))
 
     # ---------------------------------------------------------------- loop
-    def run(self) -> None:
+    def handle_events(self) -> bool:
+        """Process pending events and refresh the window. Returns False to quit.
+
+        X11 without a window manager (Termux:X11 on Android) does not keep window
+        contents: when the Android keyboard overlay hides the window and goes away,
+        the X server sends Expose and expects the client to redraw. Any expose-like
+        event therefore triggers a full repaint, and a full repaint is also forced
+        every REFRESH_S seconds as a safety net."""
         pygame = self.pygame
+        dirty = False
+        expose = (pygame.WINDOWEXPOSED, pygame.WINDOWSHOWN, pygame.WINDOWRESTORED,
+                  pygame.WINDOWFOCUSGAINED, pygame.WINDOWMOVED)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return False
+            if event.type == pygame.KEYDOWN:
+                k = event.key
+                if k == pygame.K_ESCAPE:
+                    return False
+                if k == pygame.K_F5:
+                    self.reset()
+                elif k == pygame.K_RETURN:
+                    self.press("\\")
+                elif event.unicode:
+                    self.press("\\" if event.unicode == "\\" else event.unicode)
+                dirty = True
+            elif event.type in expose:
+                self.render_screen(repaint=True)   # forget prior bits: full repaint
+                dirty = True
+        if time.monotonic() >= self.next_refresh:
+            self.render_screen(repaint=True)
+            self.next_refresh = time.monotonic() + REFRESH_S
+            dirty = True
+        if dirty:
+            pygame.display.flip()
+        return True
+
+    def run(self) -> None:
+        self.next_refresh = time.monotonic() + REFRESH_S
         self.render_screen(repaint=True)
-        pygame.display.flip()                 # show the boot screen before any key
-        while True:
-            dirty = False
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    return
-                if event.type == pygame.KEYDOWN:
-                    k = event.key
-                    if k == pygame.K_ESCAPE:
-                        pygame.quit()
-                        return
-                    if k == pygame.K_F5:
-                        self.reset()
-                    elif k == pygame.K_RETURN:
-                        self.press("\\")
-                    elif event.unicode:
-                        self.press("\\" if event.unicode == "\\" else event.unicode)
-                    dirty = True
-            if dirty:
-                self.render_screen()
-                pygame.display.flip()
+        self.pygame.display.flip()            # show the boot screen before any key
+        while self.handle_events():
             self.clock.tick(30)
+        self.pygame.quit()
 
 
 def verify() -> int:
@@ -298,6 +319,28 @@ def verify() -> int:
            and w[528 * RASTER + 1] == 0o7740)
     print(f"reset: buf={d.m.buf!r} out={d.m.out} lines={d.lines}")
     checks.append(("reset() gives a fresh model and an empty input line", ok5))
+
+    # 6. X11 window contents lost (Termux:X11 keyboard overlay): Expose and the periodic
+    #    refresh both repaint the whole screen
+    d.reset()
+    for ch in "3+4\\":
+        d.press(ch)
+    d.render_screen(repaint=True)
+    pygame = d.pygame
+    d.screen.fill((255, 255, 255))                      # simulate lost window contents
+    pygame.event.post(pygame.event.Event(pygame.WINDOWEXPOSED))
+    d.handle_events()
+    ok6a = (d.screen.get_at((14, 512))[:3] == (0, 0, 0)     # box border redrawn
+            and d.screen.get_at((100, 300))[:3] == (255, 255, 255)
+            and d.screen.get_at((21, 528))[:3] == (0, 0, 0))  # prompt box redrawn
+    d.screen.fill((255, 255, 255))                      # lost again, no Expose at all
+    d.next_refresh = 0.0
+    d.handle_events()                                   # periodic safety repaint
+    ok6b = (d.screen.get_at((14, 512))[:3] == (0, 0, 0)
+            and d.screen.get_at((21, 528))[:3] == (0, 0, 0))
+    print(f"repaint: expose={ok6a} periodic={ok6b}")
+    checks.append(("window Expose and the periodic refresh repaint the whole screen",
+                   ok6a and ok6b))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

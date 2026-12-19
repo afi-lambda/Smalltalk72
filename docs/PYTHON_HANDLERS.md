@@ -160,10 +160,17 @@ emulator, see `tools/display_parity.py`):
 - keys: printable chars → `put_kb(ord(ch))`; `\` or Return → 10 (do-it); F5 → reset;
   ESC → quit
 - `python3 tools/st72_pygame.py` opens the window; `--verify` runs a headless session
-  (5/5 checks: bitmap geometry, `3+4\` → out `3+47` with `last_result == 7`, screen
+  (6/6 checks: bitmap geometry, `3+4\` → out `3+47` with `last_result == 7`, screen
   words equal to the emulator-observed layout — prompt `0o7740` at row 528 word 1,
   `'3'` `0o17400` at row 529 word 2, `'4'`+bar `0o1070` at row 529 word 3, result `'7'`
-  `0o37400` at row 543 word 1, new prompt at row 556 — error line, reset)
+  `0o37400` at row 543 word 1, new prompt at row 556 — error line, reset, and window
+  repaint on Expose / periodic refresh)
+- X11 without a window manager (Termux:X11 on Android) does not keep window contents:
+  when the Android keyboard overlay hides the window and goes away the X server sends
+  Expose and expects the client to redraw. `handle_events()` full-repaints on any
+  expose-like event (`WINDOWEXPOSED`/`SHOWN`/`RESTORED`/`FOCUSGAINED`/`MOVED`) and
+  also forces a full repaint every 2 s as a safety net; `run()` flips once right after
+  the first render so the boot screen appears before any key
 - `python3 tools/display_parity.py` → 0 differing words: the whole 512x684 bitmap is
   word-for-word identical to nova_emulator's framebuffer after typing `3+4` + do-it
 - `docs/img/pygame_3plus4.png` — the window content for `3+4\` (same picture as
