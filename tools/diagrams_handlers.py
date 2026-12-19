@@ -154,7 +154,7 @@ def handlers_loop(trace: list[str], m: H.Interp) -> None:
     boxes(b, 700, 710, 440, 62, WHITE, GREY_S, "next diagram: status → handler-status.svg",
           ["all 56 CODE slots, which are implemented and which are stubs."])
     boxes(b, 40, 790, 1100, 56, WHITE, GREY_S, "gates",
-          [f"st72_handlers.py --verify {len(H.IMPLEMENTED)} implemented · 55/55 checks · "
+          [f"st72_handlers.py --verify {len(H.IMPLEMENTED)} implemented · 56/56 checks · "
            "st72_pygame.py --verify 6/6 · display_parity.py 0 differing words"])
 
     open_svg(os.path.join(OUT, "handlers-loop.svg"), frame(
@@ -324,7 +324,7 @@ def handler_status() -> None:
     b.append(text(44, yy + 10, "model gaps inside the implemented part:", 10.5,
                   MUTED, weight="bold"))
     b.append(text(44, yy + 25, "EVAL is a token-loop subset (no stream templates/apply); "
-                               "DSPCH draws into m.screen via CONVERT (pygame layer still composes from m.out);",
+                               "the model composes its own screen (compose_screen -> m.screen); display_parity compares it;",
                   10, MUTED, family=MONO))
     b.append(text(44, yy + 40, "SVAL/SVLI/INTN/ERET/FALS are stubs; instances and tables are "
                                "dicts; RDSCAN reads m.src text.",
@@ -390,10 +390,10 @@ def screen_and_trace(trace: list[str]) -> None:
           ["lines = [('in', '3+4', bar=True), ('out', '7', False)] + current input line 'cur'"],
           size=10.5)
     arrow(rx + rw // 2, 232, rx + rw // 2, 244)
-    boxes(b, rx, 244, rw, 74, BLUE_F, BLUE, "redraw() — compose the Alto bitmap",
-          ["bitmap.clear(); banner rows from st72_font.BANNER; box border;",
-           "each line: prompt box glyph at x=16, draw_glyph() with st72_font.FONT rows",
-           "(hd, xh, width, rows), result line at x=16, do-it bar"], size=10.5)
+    boxes(b, rx, 244, rw, 74, BLUE_F, BLUE, "compose_screen() — the model composes the bitmap",
+          ["m.screen: banner rows from st72_font.BANNER; box border; m.lines + m.cur;",
+           "each line: prompt box glyph at x=16, glyphs via CONVERT (st72_font.FONT rows),",
+           "result line at x=16, do-it bar; press(m, ch) does put_kb + loop + compose"], size=10.5)
     arrow(rx + rw // 2, 318, rx + rw // 2, 330)
     boxes(b, rx, 330, rw, 58, BLUE_F, BLUE, "render_screen() — dirty-word blit",
           ["compare 32×684 words with prior_bits → screen.set_at only changed pixels",
@@ -549,8 +549,8 @@ def keyboard_doit(trace: list[str], m: H.Interp) -> None:
            "the '\\' key (and Return) is pushed as 10.",
            "The model's doit(m, line) evaluates the line with NUM1 (number, TAB1 operator, "
            "OPS jump table), stores m.last_result, and DSPCH appends the",
-           "result to m.out; the pygame layer draws m.out into the 512×684 bitmap with the "
-           "image glyphs (display_parity.py: 0 differing words)."], size=10)
+           "result to m.out; the model composes its own 512×684 bitmap in m.screen, and "
+           "display_parity.py compares it with nova_emulator: 0 differing words."], size=10)
 
     open_svg(os.path.join(OUT, "keyboard-wait-doit.svg"), frame(
         "Keyboard wait loop and do-it",

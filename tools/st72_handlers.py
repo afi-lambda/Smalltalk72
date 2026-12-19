@@ -90,7 +90,8 @@ class Interp:
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
                  "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
-                 "halted", "tget", "file_in", "screen", "scr_x", "scr_y")
+                 "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
+                 "lines", "cur")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -121,6 +122,8 @@ class Interp:
         self.screen: list[int] = [0] * (684 * 32)  # display bitmap words (512x684)
         self.scr_x = 16                        # glyph cursor: result line x=16, top row 543
         self.scr_y = 543
+        self.lines: list[tuple[str, str, bool]] = []   # completed lines (kind, text, bar)
+        self.cur = ""                          # text of the input line being typed
 
 
 # --------------------------------------------------------------------- read helpers
@@ -1096,6 +1099,120 @@ def EQ1(m: Interp):
     if v1 == v2:
         return ERET(m)
     return FALS(m)
+
+
+# ------------------------------------------------------------ screen composition
+# Layout constants observed on the booted image screen (see st72_pygame.py,
+# display_parity.py): banner rows 512..527, box border, 14-row lines from 528.
+BOX_LEFT, BOX_RIGHT = 14, 496
+BOX_TOP, BOX_BOTTOM = 512, 682
+LINE_Y0, LINE_H, N_LINES = 528, 14, 11
+TEXT_X, PROMPT_X, OUT_X = 32, 16, 16
+PROMPT_BOX = [0o7740, 0o17760, 0o14060, 0o14060, 0o14060, 0o14060, 0o14060,
+              0o14060, 0o34070, 0o57764, 0o107742, 0o172536, 0o25250, 0o17760]
+
+
+def _set_pixel(m: Interp, x: int, y: int, on: bool = True) -> None:
+    if not (0 <= x < SCREEN_W and 0 <= y < SCREEN_H):
+        return
+    i = y * RASTER + x // 16
+    bit = 15 - (x % 16)
+    if on:
+        m.screen[i] |= 1 << bit
+    else:
+        m.screen[i] &= ~(1 << bit) & 0xFFFF
+
+
+def _draw_glyph_at(m: Interp, code: int, x: int, ybase: int) -> int:
+    """Draw one image glyph at (x, ybase + hd) via CONVERT; return the next x."""
+    ent = st72_font.FONT.get(code) or st72_font.FONT[32]
+    hd, xh, width, rows = ent
+    if xh > 0:
+        CONVERT(m, code, x, ybase + hd)
+    return x + width
+
+
+def compose_screen(m: Interp) -> list[int]:
+    """Compose the whole 512x684 bitmap in m.screen from the model's lines:
+
+      rows 512..527   banner rows from st72_font.BANNER (includes the box top border)
+      rows 512..683   box border: left cols 14-15, right cols 496-497, bottom 682-683
+      from row 528    one 14-row line per m.lines entry plus the input line being typed:
+                      input lines draw the prompt box glyph at x=16, chars from x=32
+                      (image glyphs via CONVERT) and the do-it bar after the last char;
+                      output lines start at x=16."""
+    m.screen = [0] * (SCREEN_H * RASTER)
+    for i, row in enumerate(st72_font.BANNER):
+        base = (BOX_TOP + i) * RASTER
+        m.screen[base:base + RASTER] = row
+    for y in range(BOX_TOP, BOX_BOTTOM + 2):
+        _set_pixel(m, BOX_LEFT, y)
+        _set_pixel(m, BOX_LEFT + 1, y)
+        _set_pixel(m, BOX_RIGHT, y)
+        _set_pixel(m, BOX_RIGHT + 1, y)
+    for x in range(BOX_LEFT, BOX_RIGHT + 2):
+        _set_pixel(m, x, BOX_BOTTOM)
+        _set_pixel(m, x, BOX_BOTTOM + 1)
+    lines = list(m.lines) + [("in", m.cur, False)]
+    for i, (kind, text, bar) in enumerate(lines):
+        y = LINE_Y0 + i * LINE_H
+        if kind == "in":
+            for r, w in enumerate(PROMPT_BOX):
+                if r >= LINE_H:
+                    break
+                for bit in range(16):
+                    if (w >> (15 - bit)) & 1:
+                        _set_pixel(m, PROMPT_X + bit, y + r)
+            x = TEXT_X
+            for ch in text:
+                x = _draw_glyph_at(m, ord(ch), x, y)
+            if bar:                                  # do-it echo bar (as on the image)
+                for r in list(range(1, 9)) + [10, 11, 12]:
+                    for dx in (2, 3, 4):
+                        _set_pixel(m, x + dx, y + r)
+        else:
+            x = OUT_X
+            for ch in text:
+                x = _draw_glyph_at(m, ord(ch), x, y)
+    return m.screen
+
+
+def press(m: Interp, ch: str) -> Interp:
+    """One key through the model: put_kb + keyboard_loop; the typed line and its
+    result (or an error line) become m.lines entries on do-it, and the screen bitmap
+    m.screen is recomposed.  On ST72Error the line shows "error: ..." and the
+    evaluator state is reset to idle (like a fresh Interp)."""
+    code = 10 if ch in ("\\", "\n") else ord(ch)
+    before = len(m.out)
+    err: Exception | None = None
+    put_kb(m, code)
+    try:
+        keyboard_loop(m)
+    except ST72Error as e:
+        err = e
+    new = "".join(m.out[before:])
+    if code == 10:                                   # do-it: echo line, result line, new line
+        m.lines.append(("in", m.cur, True))
+        if err is not None:
+            m.lines.append(("out", f"error: {err}", False))
+            m.buf = ""
+            m.cur = ""
+            m.value = None
+            m.last_result = None
+            m.frames = [Frame("eval")]
+            m.pos = 0
+            m.src = ""
+            m.waiting = False
+            m.out = []
+        else:
+            m.lines.append(("out", new, False))
+        m.cur = ""
+        while len(m.lines) > N_LINES - 1:
+            m.lines.pop(0)
+    else:
+        m.cur += new or ch
+    compose_screen(m)
+    return m
 
 
 def _read_list(m: Interp) -> list:
@@ -2674,6 +2791,27 @@ def main() -> int:
                    and vec == [1, 2, 3, 0] and c1 is vec
                    and dst2 == [7, 8] and c2 is dst2
                    and fill == [0, 9, 9, 0] and fb == 9))
+
+    # 56. the model composes its own 512x684 screen (press(): put_kb + keyboard_loop,
+    #     lines bookkeeping, compose_screen) — same layout as the image (display_parity)
+    mps = Interp()
+    for ch in "3+4\\":
+        press(mps, ch)
+    w = mps.screen
+    wr = lambda y, wx: w[y * RASTER + wx]            # noqa: E731
+    f7 = st72_font.FONT[ord("7")]
+    ok56 = (mps.lines == [("in", "3+4", True), ("out", "7", False)] and mps.cur == ""
+            and wr(515, 0) == st72_font.BANNER[3][0]
+            and wr(528, 1) == 0o7740
+            and wr(529, 2) == 0o17400
+            and wr(529, 3) == 0o1070
+            and all(wr(543 + r, 1) == f7[3][r] for r in range(f7[1]))
+            and wr(556, 1) == 0o7740)
+    print(f"compose_screen: lines={mps.lines}, banner=0o{wr(515, 0):o} "
+          f"prompt=0o{wr(528, 1):o} 3=0o{wr(529, 2):o} 4+bar=0o{wr(529, 3):o} "
+          f"result7=0o{wr(543, 1):o} newprompt=0o{wr(556, 1):o}")
+    checks.append(("the model composes its own screen (press: 3+4 + do-it -> layout)",
+                   ok56))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

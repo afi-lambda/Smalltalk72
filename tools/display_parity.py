@@ -3,8 +3,9 @@
 
 Boots the real emulator to the keyboard wait loop, types "3+4" and the do-it key,
 and compares its 512x684 framebuffer (nova memory at 0o124200) word for word with
-the bitmap that tools/st72_pygame.py builds for the same key sequence through the
-Python CODE-handler model (tools/st72_handlers.py).
+the bitmap the Python CODE-handler model itself composes (tools/st72_handlers.py
+compose_screen -> Interp.screen) for the same key sequence, reached through
+tools/st72_pygame.py ModelDisplay.press().
 
 Usage:
     python3 tools/display_parity.py [--repo ~/nova-emulator-st72]

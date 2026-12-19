@@ -137,5 +137,5 @@
 <text x="42" y="877" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">what the do-it character is</text>
 <text x="42" y="895" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">The Alto keyboard code for do-it is 10; in the emulator UI and in st72_pygame the '\' key (and Return) is pushed as 10.</text>
 <text x="42" y="908.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">The model's doit(m, line) evaluates the line with NUM1 (number, TAB1 operator, OPS jump table), stores m.last_result, and DSPCH appends the</text>
-<text x="42" y="921.4000000000001" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">result to m.out; the pygame layer draws m.out into the 512×684 bitmap with the image glyphs (display_parity.py: 0 differing words).</text>
+<text x="42" y="921.4000000000001" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">result to m.out; the model composes its own 512×684 bitmap in m.screen, and display_parity.py compares it with nova_emulator: 0 differing words.</text>
 </svg>

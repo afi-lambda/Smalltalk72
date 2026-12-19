@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (55/55 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (56/56 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -160,6 +160,8 @@ Also implemented in the model, with the same names as the routines:
 | `KBCKC(m)` | ALTINIT.SR `0o25772` | queue empty (PR = PW) → `None`; else return KBQ[PR] and advance PR |
 | `TTGETC(m)` | ALTINIT.SR `0o26037` | the wait loop `0o26040`–`0o26045`; in the model an empty queue = the CPU idling in this loop |
 | `KYBD(m)` | CODE 20, `0o2743`, CODE2.SR `KYBDC` | VALUE=0 waits (`TTGETC`), VALUE=1 tests (`KBCKC`, false → `FALS`); the character is interned by `INRET` and returned |
+| `press(m, ch)` | model loop with display | one key: `put_kb` + `keyboard_loop`, line bookkeeping on do-it (`m.lines`, `m.cur`), then `compose_screen(m)`; `ST72Error` → `error: ...` line and idle state |
+| `compose_screen(m)` | the image screen layout | fills `m.screen`: banner rows from `st72_font.BANNER`, box border, 14-row lines (prompt box at x=16, chars from x=32, do-it bar, results from x=16), glyphs via `CONVERT` |
 | `DSPCH(m, echo=False)` | CODE 51, `0o15532`, DSPCH.SR | displays AC0; a digit goes through the same `+` branch (`48 + digit`); other numbers in decimal with `-` for negatives (image results: `7*7` → `49`, `65` → `65`, `48+7` → `55`, `1-20` → `-19`); `echo=True` is the typed-character echo path (`'A'` shows `A`); the text is appended to `m.out` and drawn into `m.screen` through `CONVERT` at the glyph cursor (`m.scr_x`, `m.scr_y`, default result line x=16, row 543) |
 | `CONVERT(m, code, x, y)` | DSPCH.SR 0o15532 → 0o7110 → 0o15542; glyph table VMEM 0o41224 | blit the image glyph (`st72_font.FONT[code]`) into `m.screen` at pixel (x, y): row r, bit k (MSB leftmost) → pixel (x+k, y+r); `_draw_text` advances x by the glyph width |
 | `FALS`, `INRET` | cell `0o170`, CODE2.SR `INRET` | false value; `JSR @.INTN; JMP @.ERET` |
@@ -236,7 +238,7 @@ live `3+4\` trace and `st72_font.py` at generation time):
 - `docs/img/num1-dispatch.svg` — `NUM1` with `TAB1`, `X8`, the 16-entry jump table and
   the results verified against the image.
 - `docs/img/handler-status.svg` — the 56 CODE slots, implemented vs stub.
-- `docs/img/screen-and-trace.svg` — key → model → `redraw()` → dirty-word blit →
+- `docs/img/screen-and-trace.svg` — key → model `press()`/`compose_screen()` → dirty-word blit →
   Termux:X11, and the screen layout with the `display_parity.py` proof.
 - `docs/img/keyboard-wait-doit.svg` — the keyboard queue, the image's `KBCKC`/`TTGETC`
   wait loop, the model's `keyboard_loop()`, and the do-it path for `3+4\`.
@@ -300,3 +302,4 @@ live `3+4\` trace and `st72_font.py` at generation time):
 53. `CONVERT` blits the image glyph rows into `m.screen` at (x, y)
 54. `DSPCH` draws its text into `m.screen` with `CONVERT` and advances `x`
 55. `SSCOD` find first/last byte and non-byte, fill, copy both ways
+56. the model composes its own screen (`press`: 3+4 + do-it → image layout)
