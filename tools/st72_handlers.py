@@ -3345,7 +3345,7 @@ def main() -> int:
     mf.value = 23
     FCODE(mf)                                        # RENM: data -> renamed
     ren_ok = ("renamed" in mf.files and "data" not in mf.files
-              and mf.inst["name"] == "renamed")
+              and isinstance(mf.inst, dict) and mf.inst.get("name") == "renamed")
     mf.value = 15
     FCODE(mf)                                        # FDEL
     mf.value = 24
