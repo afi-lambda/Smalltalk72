@@ -88,7 +88,8 @@ class Interp:
 
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
                  "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
-                 "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem")
+                 "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
+                 "halted")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -113,6 +114,7 @@ class Interp:
         self.mem: dict[int, int] = {}          # core words for MEM1 (address -> 16-bit word)
         self.cry = 0                           # Nova carry (XEQ / _nova_exec_alu)
         self.skip = False                      # skip result of the last XEQ ALU op
+        self.halted = False                    # STOP (CRUTCH.SR STOPC) returned to the host
 
 
 # --------------------------------------------------------------------- read helpers
@@ -1089,20 +1091,10 @@ def EQ1(m: Interp):
     return FALS(m)
 
 
-def READ1(m: Interp):
-    """CODE 2, entry 0o36067 — CRUTCH.SR `READ1C`: READ — read a parenthesized list
-    from the TTY.
-
-       READ1C: JSRII .READ ; JSR @.SVLI ; JMP @.ARET
-       READC:  TPUT 55, 76 (prompt characters) ; TTRD reads the typed line into the
-               buffer ; READ2 appends RPAR + NIL ; MAKLIS scans the tokens, pushing
-               nested "(" sublists on a stack, allocating the list (LSCLA) and its
-               sublists ; returns the list pointer.
-    Model: the typed line comes from the keyboard queue (KBCKC) up to the do-it code 10
-    (or an empty queue); tokens are split on whitespace, nested "(" ")" become nested
-    Python lists, digit tokens become ints and everything else stays a string.  The list
-    becomes the value (SVLI) and ARET finishes."""
-    m.trace.append("READ1")
+def _read_list(m: Interp) -> list:
+    """The typed line from the keyboard queue up to the do-it code 10 (or an empty
+    queue), split into tokens; nested "(" ")" become nested Python lists, digit tokens
+    become ints.  Shared by READ1 and USERL (both call CRUTCH.SR READC in the image)."""
     chars = []
     while True:
         c = KBCKC(m)
@@ -1121,7 +1113,60 @@ def READ1(m: Interp):
                 stack.pop()
         else:
             stack[-1].append(int(t) if t.isdigit() else t)
-    m.a0 = stack[0]
+    return stack[0]
+
+
+def USERL(m: Interp):
+    """CODE 7, entry 0o36053 — CRUTCH.SR `USERLC`: USER LOOP (PRINT EVAL READ).
+
+       USERLC: LDA 0,VALUE ; JSR POCTC ; JSR CRLFC      ; print the value + CR LF
+               LDAF ARG0 ; JSR @.REFD                  ; free the previous list
+               NIL 0,0 ; STAF ARG0                     ; ARG0 ← NIL
+               JSRII .READ ; STAF ARG0 ; INC 0,0 ; STAF PC ; JMP @.EVAL
+    Model: the value and a newline go to m.out (POCTC / CRLFC); the typed list is read
+    with _read_list and installed as ARG0 (frame args[0]); it becomes the new value and
+    ARET finishes.  Evaluating the list (JMP @.EVAL) is not modelled."""
+    m.trace.append("USERL")
+    m.out.append("" if m.value is None else str(m.value))     # POCTC
+    m.out.append("\n")                                          # CRLFC
+    args: list[Any] = cur(m).args
+    if args:
+        args[0] = None                                       # REFD ; STAF ARG0 = NIL
+    else:
+        args.append(None)
+    lst = _read_list(m)                                      # JSRII .READ
+    args[0] = lst                                            # STAF ARG0
+    m.a0 = lst
+    SVLI(m)
+    return ARET(m)
+
+
+def STOP(m: Interp):
+    """CODE 8, entry 0o35426 — CRUTCH.SR `STOPC`: STOP.
+
+       STOPC: JSRII .CR2V (COR2VM: save the core state) ; LDA 2,BSTACK ; JMP @BRETURN
+    Model: the interpreter stops — m.halted is set and the current value returned (there
+    is no BCPL return stack or core paging in the model)."""
+    m.trace.append("STOP")
+    m.halted = True
+    return m.value
+
+
+def READ1(m: Interp):
+    """CODE 2, entry 0o36067 — CRUTCH.SR `READ1C`: READ — read a parenthesized list
+    from the TTY.
+
+       READ1C: JSRII .READ ; JSR @.SVLI ; JMP @.ARET
+       READC:  TPUT 55, 76 (prompt characters) ; TTRD reads the typed line into the
+               buffer ; READ2 appends RPAR + NIL ; MAKLIS scans the tokens, pushing
+               nested "(" sublists on a stack, allocating the list (LSCLA) and its
+               sublists ; returns the list pointer.
+    Model: the typed line comes from the keyboard queue (KBCKC) up to the do-it code 10
+    (or an empty queue); tokens are split on whitespace, nested "(" ")" become nested
+    Python lists, digit tokens become ints and everything else stays a string.  The list
+    becomes the value (SVLI) and ARET finishes."""
+    m.trace.append("READ1")
+    m.a0 = _read_list(m)
     SVLI(m)
     return ARET(m)
 
@@ -1551,7 +1596,7 @@ IMPLEMENTED = {
     "SEQNC": SEQNC, "FOR1": FOR1, "RDSCAN": RDSCAN,
     "QUOT1": QUOT1, "PUT1": PUT1, "GET1": GET1, "QFET": QFET, "PEEKR": PEEKR,
     "MEM1": MEM1, "APLY1": APLY1, "LEECH": LEECH, "EQ1": EQ1, "READ1": READ1,
-    "TO1": TO1, "XEQ": XEQ,
+    "TO1": TO1, "XEQ": XEQ, "USERL": USERL, "STOP": STOP,
 }
 
 
@@ -2157,6 +2202,27 @@ def main() -> int:
     checks.append(("XEQ executes Nova ALU words (ADD, SUB, NEG) and sets skip flags",
                    x1 == 7 and mx1.cry == 0 and x2 == 0xFFFF and mx3.a1 == 0xFFFB
                    and mx4.skip is True and x3 == 5))
+
+    # 48. STOP: halt the interpreter (CRUTCH.SR STOPC returns to the host loop)
+    mstop = Interp()
+    mstop.value = 5
+    sres = STOP(mstop)
+    print(f"STOP: returns {sres}, halted={mstop.halted}, trace={mstop.trace}")
+    checks.append(("STOP halts the model and returns the current value",
+                   sres == 5 and mstop.halted is True and "STOP" in mstop.trace))
+
+    # 49. USERL: print value + newline, then read a list from the queue into ARG0
+    mus = Interp()
+    mus.value = 7
+    for ch in "x 1 (y 2)":
+        put_kb(mus, ord(ch))
+    put_kb(mus, 10)
+    ur = USERL(mus)
+    print(f"USERL: out={mus.out!r}, ARG0={mus.frames[-1].args[0]!r}, value={ur!r}")
+    checks.append(("USERL prints the value + newline and reads the typed list into ARG0",
+                   mus.out[:2] == ["7", "\n"]
+                   and mus.frames[-1].args[0] == ["x", 1, ["y", 2]]
+                   and ur == ["x", 1, ["y", 2]] and "USERL" in mus.trace))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
