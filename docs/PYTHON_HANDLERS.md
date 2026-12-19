@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (15/15 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (21/21 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -64,13 +64,30 @@ In the model the body of a repeat is a Python callable stored in `ARG0` (standin
 message-stream body the real `EVTKS` evaluates). Checks 11–15 run `NULL`, `DONE1`, `AGAIN`,
 a `RPT1` loop (`AGAIN` twice, `DONE1` on the third pass → value 30) and `EMPT1`.
 
+## Atoms, fetch, strings, and the EVAL loop
+
+| function | Nova | behaviour |
+|---|---|---|
+| `FECH(m)` | JSR @.FECH, EVAL.SR `FETCH` | evaluate the next token: number → `NUM1` (number + operator + operand); atom → its `GLOB` binding |
+| `ARET(m)` | JMP @.ARET, `0o7704` | after a value: peek next token; `.`/end → `ERET` (passive); else MODE ← `apply` |
+| `ATOM1(m)` | CODE 29, `0o1506`, CODE.SR `ATOM1C` | INST nil → NEWAT (name → atom); peek next: `_` → FECH value, PUT in GLOB; `eval` → FIND binding; `=` → FECH and compare (equal → value, else FALS); end → `RSELFC`; `chars` not modelled |
+| `MAT1(m)` | CODE 17, `0o2014`, CODE.SR `MAT1C` | read a token name, peek the next message token: equal → ERET (the name), else FALS |
+| `FET1(m)` | CODE 18, `0o1732`, CODE.SR `FET1C` | read a name, look it up in GLOB (trailing `#` = no-eval form); unbound → error "symbol has no value" |
+| `STRVE(m)` | CODE 3, `0o2463`, CODE2.SR `STRVEC` | string instance: `[` subscript (FECH index, bounds check, `_` → byte store, else byte load as integer), `length` → INRET, `.`/nil/`?` → passive return of INST; `eval` (list eval) and new-structure paths not modelled |
+| `EVAL(m)` | EVAL.SR `EVAL`/`EL1`/`EMODE` | the model evaluator loop: `.` → nil; number → `NUM1`; `:` → `FET1`; atom → `ATOM1` (INST = the atom) |
+
+Run: `EVAL("x _ 3+4")` → `GLOB = {'x': 7}` (trace `ATOM1 -> NUM1 -> NUM20 -> INTNR -> ERET
+-> ERET`); `5 = 5` → 5, `5 = 6` → FALS; `MAT1("x x")` → `x`, `MAT1("x y")` → FALS;
+`FET1("total")` → 42; `STRVE` on `"hello"`: `length` → 5, `[1` → 101 (`'e'`), `[1 _ 90` →
+`"hZllo"`.
+
 ## Not yet transliterated
 
-Every other CODE slot (48 of 56, including `STRVE`, `ATOM1`, `MAT1`, `SEQNC`, `FPCOD`,
-`FET1`, `ISNEW`, `APRET`, `RDSCAN`, `FOR1`, …) is registered as a real Python function of
-the same name whose body raises `NotImplementedError` with the source file — the table is
-complete and each slot can be filled in one at a time. The behavioural notes for the 17
-handlers the `3+4` burst reaches are in `TYPING_3PLUS4.md`.
+Every other CODE slot (45 of 56, including `SEQNC`, `FPCOD`, `ISNEW`, `APRET`, `RDSCAN`,
+`FOR1`, `TURTL`, `MOUSE`, `STCLR`, …) is registered as a real Python function of the same
+name whose body raises `NotImplementedError` with the source file — the table is complete
+and each slot can be filled in one at a time. The behavioural notes for the 17 handlers the
+`3+4` burst reaches are in `TYPING_3PLUS4.md`.
 
 ## Keyboard wait loop and do-it
 
@@ -101,7 +118,7 @@ then back to waiting for the keyboard.
 
 ## Verify gate
 
-`python3 tools/st72_handlers.py --verify` → 15/15:
+`python3 tools/st72_handlers.py --verify` → 21/21:
 
 1. 56 handlers registered, names equal `code_table.json`
 2. every slot is a callable function; `NUM1` implemented
@@ -118,3 +135,9 @@ then back to waiting for the keyboard.
 13. `AGAIN` unwinds to the repeat frame and signals the loop
 14. `RPT1` loops the body with AGAIN and leaves on DONE1 with the value (3 passes, 30)
 15. `EMPT1` returns INST on a void message and falls out to EVAL otherwise
+16. `EVAL('x _ 3+4')` assigns `GLOB[x] = 7` through `ATOM1` + `NUM1`
+17. `ATOM1` `=` returns the value when equal, FALS otherwise
+18. `MAT1` matches the next token and returns FALS otherwise
+19. `FET1` fetches a name from GLOB (with and without the no-eval `#`)
+20. `STRVE` length, subscript load and byte store
+21. `STRVE` returns the string (INST) on a void message

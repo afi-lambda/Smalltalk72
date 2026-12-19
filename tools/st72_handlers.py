@@ -382,6 +382,206 @@ def EMPT1(m: Interp):
     raise NotImplementedError(f"EMPT1: operator {tok!r} not transliterated yet")
 
 
+# ----------------------------------------------------------- evaluator helpers (EVAL.SR)
+def FECH(m: Interp):
+    """JSR @.FECH (EVAL.SR `FETCH`): evaluate the next message token and return its value.
+
+       FETCH: MOV 3,0 ; STAF MODE ; JSR @.AMPC ; STA 0,TOKEN ; JMP EVTK1 -> EFIND
+       Model: a number token goes through NUM1 (number class, including a following
+       operator + operand); an atom looks up its binding in GLOB."""
+    tok = _peek_token(m)
+    if tok == "":
+        raise ST72Error("FECH: end of message")
+    if tok.isdigit():
+        NUM1(m)
+        return m.value
+    _next_token(m)
+    if tok == ".":
+        return None
+    if tok in m.glob:
+        m.value = m.glob[tok]
+        return m.value
+    raise ST72Error(f"symbol has no value: {tok!r}")
+
+
+def ARET(m: Interp):
+    """JMP @.ARET (EVAL.SR `ARET`, 0o7704): after a value is in VALUE, peek the next token —
+    '.' or nil -> ERET (passive); otherwise MODE <- apply (C3) and back to EVAL."""
+    tok = _peek_token(m)
+    if tok in ("", "."):
+        return ERET(m)
+    cur(m).mode = "apply"
+    return ERET(m)
+
+
+# ------------------------------------------------------- handlers: atoms, fetch, strings
+def ATOM1(m: Interp):
+    """CODE 29, entry 0o1506 — CODE.SR `ATOM1C`: ATOM PROCESS.
+
+       ATOM1C: if INST is nil -> NEWAT (FECH the string, MKATOM, return it).
+       Else peek the next token:
+         "_"     -> ATM2: FECH the value, PUT it under this atom in GLOB, ERET
+         "chars" -> ATM3: LOAD the atom's print name (not modelled: no atom memory)
+         "eval"  -> ATM4: FIND the atom in GLOB and return its binding (ARET)
+         "="     -> ATM5: FECH, compare with INST: equal -> ERET else FALS
+         else    -> RS1: end of message -> RSELFC (the atom itself)
+    """
+    m.trace.append("ATOM1")
+    if m.inst is None:                                 # NEWAT
+        name = _next_token(m)
+        if not re.match(r"[A-Za-z_]", name or ""):
+            raise ST72Error(f"ATOM1: NEWAT needs a name, got {name!r}")
+        m.inst = name
+        m.a0 = name
+        SVAL(m)
+        return ARET(m)
+    tok = _peek_token(m)
+    if tok == "_":                                     # ATM2: assignment
+        _next_token(m)
+        val = FECH(m)                                  # JSR @.FECH
+        m.glob[m.inst] = val                           # JSR @.PUT GLOB,INST,VAL
+        m.a0 = val
+        SVAL(m)
+        return ERET(m)
+    if tok == "chars":                                 # ATM3
+        raise NotImplementedError("ATOM1: 'chars' (print name) not transliterated yet")
+    if tok == "eval":                                  # ATM4: binding lookup
+        _next_token(m)
+        if m.inst not in m.glob:
+            raise ST72Error(f"symbol has no value: {m.inst!r}")
+        m.a0 = m.glob[m.inst]
+        SVAL(m)
+        return ARET(m)
+    if tok == "=":                                     # ATM5: compare
+        _next_token(m)
+        v = FECH(m)
+        if v == m.inst:
+            m.a0 = v
+            SVAL(m)
+            return ERET(m)
+        return FALS(m)
+    if tok in ("", "."):                               # RS1: end of message
+        m.a0 = m.inst
+        SVAL(m)
+        return RSELFC(m)
+    raise ST72Error(f"ATOM1: unexpected message token {tok!r}")
+
+
+def MAT1(m: Interp):
+    """CODE 17, entry 0o2014 — CODE.SR `MAT1C`: MATCH.
+
+       MAT1C: JSR @.AMPC (token name -> TGLOB); set self to the global environment
+       (SSLF); LDA 0,TGLOB ; JSR @.PEEK — peek at GLOB.MESS.PC.1: match -> MAT2
+       (restore self, ERET); no match -> restore self, JMP @.FALS."""
+    m.trace.append("MAT1")
+    name = _next_token(m)
+    if name == "":
+        raise ST72Error("MAT1: no token name")
+    if _peek_token(m) == name:
+        m.a0 = name
+        SVAL(m)
+        return ERET(m)
+    return FALS(m)
+
+
+def FET1(m: Interp):
+    """CODE 18, entry 0o1732 — CODE.SR `FET1C`: NESTED FETCHES.
+
+       FET1C: JSR @.AMPC (token name -> TOKEN); save MESS/GLOB into MESSX/GLOBX (SSLF);
+       peek the next token: `:"` (QUOTE) -> FETQ; `:#` (QNOEV) -> FETNE (look up in
+       GLOBX without evaluating); else JSRII .EFIND (look up and apply the token in the
+       saved global environment). Model: a trailing '#' is the no-eval marker; the name
+       is looked up in GLOB."""
+    m.trace.append("FET1")
+    name = _next_token(m)
+    if not re.match(r"[A-Za-z_]", name or ""):
+        raise ST72Error(f"FET1: not a name: {name!r}")
+    if _peek_token(m) == "#":                          # FETNE: :# no-eval fetch
+        _next_token(m)
+    if name in m.glob:
+        m.a0 = m.glob[name]
+        SVAL(m)
+        return ERET(m)
+    raise ST72Error(f"symbol has no value: {name!r}")
+
+
+def STRVE(m: Interp):
+    """CODE 3, entry 0o2463 — CODE2.SR `STRVEC`: the string class (and vector) handler.
+
+       STRVEC: INST nil -> STV4 (new structure; not modelled).
+       STRVA: peek the next token: "[" -> STV1 subscript (FECH index, bounds-checked;
+       "_" -> STVST store byte, else STRLD load byte as an integer); "length" -> STV2
+       (length, INRET); "eval" -> STV3 list eval (vectors; not modelled); '.'/nil/"?" ->
+       PASRT (return INST)."""
+    m.trace.append("STRVE")
+    if not isinstance(m.inst, str):
+        raise NotImplementedError("STRVE: only string instances are modelled")
+    tok = _peek_token(m)
+    if tok == "[":                                     # STV1: subscript
+        _next_token(m)
+        sub = FECH(m)
+        if not isinstance(sub, int) or isinstance(sub, bool):
+            raise ST72Error(f"STRVE: subscript not an integer: {sub!r}")
+        if sub < 0 or sub >= len(m.inst):
+            raise ST72Error("Subscript out of bounds")
+        if _peek_token(m) == "_":                      # STVST: store
+            _next_token(m)
+            v = FECH(m)
+            ch = chr(v) if isinstance(v, int) else str(v)[0]
+            m.inst = m.inst[:sub] + ch + m.inst[sub + 1:]
+            m.a0 = m.inst
+            SVAL(m)
+            return ARET(m)
+        m.a0 = ord(m.inst[sub])                        # STRLD + INRET
+        INRET(m)
+        return ARET(m)
+    if tok == "length":                                # STV2
+        _next_token(m)
+        m.a0 = len(m.inst)
+        INRET(m)
+        return ARET(m)
+    if tok == "eval":
+        raise NotImplementedError("STRVE: 'eval' (list eval) not transliterated yet")
+    if tok in ("", ".", "?"):                          # PASRT: return INST
+        m.a0 = m.inst
+        SVAL(m)
+        return ERET(m)
+    raise ST72Error(f"STRVE: unexpected message token {tok!r}")
+
+
+def EVAL(m: Interp):
+    """EVAL.SR `EVAL`/`EL1`/`EMODE` — the evaluator loop (model subset).
+
+    Reads tokens from the message stream (m.src at m.pos) until it is exhausted:
+      '.'        -> end of message: value <- nil (EM1)
+      number     -> NUM1 (number class: number, then operator + operand)
+      ':'        -> FET1 (fetch and apply a name in the global environment)
+      atom       -> ATOM1 (INST = the atom: lookup / "_" assignment / "eval" / "=")
+    The image's class lookup (TORI: small int -> NCLAS, instance/template -> class code)
+    is the model's token classification."""
+    while True:
+        tok = _peek_token(m)
+        if tok == "":
+            return m.value
+        if tok == ".":
+            _next_token(m)
+            m.value = None
+            continue
+        if tok.isdigit():
+            NUM1(m)
+            continue
+        if tok == ":":
+            _next_token(m)
+            FET1(m)
+            continue
+        if re.match(r"[A-Za-z_]", tok):
+            _next_token(m)
+            m.inst = tok
+            ATOM1(m)
+            continue
+        raise ST72Error(f"EVAL: unexpected token {tok!r}")
+
+
 def KYBD(m: Interp):
     """CODE 20, entry 0o2743 — CODE2.SR `KYBDC`: the keyboard message.
 
@@ -495,7 +695,8 @@ def build_registry() -> dict[int, FunctionType]:
     """code -> function, one per CODE slot, named after the handler."""
     implemented = {"NUM1": NUM1, "KYBD": KYBD, "DSPCH": DSPCH,
                    "RPT1": RPT1, "AGAIN": AGAIN, "DONE1": DONE1, "NULL": NULL,
-                   "EMPT1": EMPT1}
+                   "EMPT1": EMPT1, "ATOM1": ATOM1, "MAT1": MAT1, "FET1": FET1,
+                   "STRVE": STRVE}
     reg: dict[int, FunctionType] = {}
     for e in _load_table():
         code, name = e["code"], e["handler"]
@@ -672,6 +873,68 @@ def main() -> int:
     print(f"EMPT1: void -> {re1} (RSELF/INST), token 'xyz' -> {re2} (falls out to EVAL)")
     checks.append(("EMPT1 returns INST on a void message and falls out otherwise",
                    re1 == 42 and "RSELF" in me.trace and re2 is None and "ERET" in me2.trace))
+
+    # 16. EVAL runs an assignment line: x _ 3+4 -> GLOB[x] = 7
+    ma = Interp("x _ 3+4")
+    EVAL(ma)
+    print(f"EVAL('x _ 3+4'): GLOB={ma.glob} value={ma.value} trace={' -> '.join(ma.trace)}")
+    checks.append(("EVAL('x _ 3+4') assigns GLOB[x] = 7 through ATOM1 + NUM1",
+                   ma.glob.get("x") == 7 and ma.value == 7))
+
+    # 17. ATOM1 "=" compare branch
+    mq1 = Interp("= 5")
+    mq1.inst = 5
+    q1 = ATOM1(mq1)
+    mq2 = Interp("= 6")
+    mq2.inst = 5
+    q2 = ATOM1(mq2)
+    print(f"ATOM1 '=': 5 = 5 -> {q1}; 5 = 6 -> {q2} (FALS -1)")
+    checks.append(("ATOM1 '=' returns the value when equal, FALS otherwise",
+                   q1 == 5 and q2 == -1))
+
+    # 18. MAT1 matches the next message token against the read name
+    mm1 = Interp("x x")
+    mm1.inst = "x"
+    r1 = MAT1(mm1)
+    mm2 = Interp("x y")
+    mm2.inst = "x"
+    r2 = MAT1(mm2)
+    print(f"MAT1: 'x x' -> {r1!r}; 'x y' -> {r2} (FALS -1)")
+    checks.append(("MAT1 matches the next token and returns FALS otherwise",
+                   r1 == "x" and r2 == -1))
+
+    # 19. FET1 looks a name up in GLOB
+    mf = Interp("total")
+    mf.glob["total"] = 42
+    rv_f = FET1(mf)
+    mf2 = Interp("total #")
+    mf2.glob["total"] = 42
+    rv_f2 = FET1(mf2)
+    print(f"FET1: 'total' -> {rv_f}; 'total #' (no-eval) -> {rv_f2}")
+    checks.append(("FET1 fetches a name from GLOB (with and without the no-eval #)",
+                   rv_f == 42 and rv_f2 == 42))
+
+    # 20. STRVE: length, subscript load, subscript store
+    ms = Interp("length")
+    ms.inst = "hello"
+    slen = STRVE(ms)
+    ms2 = Interp("[1")
+    ms2.inst = "hello"
+    sch = STRVE(ms2)
+    ms3 = Interp("[1 _ 90")
+    ms3.inst = "hello"
+    STRVE(ms3)
+    print(f"STRVE: length={slen}; [1 -> {sch} (ord('e')={ord('e')}); "
+          f"[1 _ 90 -> {ms3.inst!r}")
+    checks.append(("STRVE length, subscript load and byte store",
+                   slen == 5 and sch == ord("e") and ms3.inst == "hZllo"))
+
+    # 21. STRVE passive return: no message token -> the string itself
+    ms4 = Interp("")
+    ms4.inst = "hello"
+    sv = STRVE(ms4)
+    print(f"STRVE passive: {sv!r}")
+    checks.append(("STRVE returns the string (INST) on a void message", sv == "hello"))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
