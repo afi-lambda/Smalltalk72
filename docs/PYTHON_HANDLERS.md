@@ -135,6 +135,22 @@ which is the same shape as the emulator trace (`TYPING_3PLUS4.md`): one `KYBD`/`
 per typed character, then on do-it `NUM1` → `NUM20` ADD → `INTNR` → `DSPCH` for the result,
 then back to waiting for the keyboard.
 
+## pygame front-end
+
+`tools/st72_pygame.py` uses pygame the same way `nova_emulator.py`'s `AltoDisplay` does:
+a 512x684 window backed by the Alto display bitmap layout (32 16-bit words per scan
+line, bit 15 of a word = leftmost pixel, dirty-word repaint), but nothing is emulated —
+keys go into the model's keyboard queue (`put_kb`) and the model's own handlers produce
+the text. `ModelDisplay.press(ch)` runs `put_kb` + `keyboard_loop`; text is rasterised
+into the bitmap words with `Bitmap.blit_text` (pygame font → bits).
+
+- keys: printable chars → `put_kb(ord(ch))`; `\` → ASCII 10 (do-it, as the emulator UI);
+  Return → 13; Backspace → 8; F5 → reset; ESC → quit
+- `python3 tools/st72_pygame.py` opens the window; `--verify` runs a headless session
+  (SDL dummy driver, 4/4 checks: bitmap geometry, `3+4\` → out `3+47` with
+  `last_result == 7`, rasterised pixels, reset)
+- `docs/img/pygame_3plus4.png` — the window content for `3+4\`
+
 ## Verify gate
 
 `python3 tools/st72_handlers.py --verify` → 28/28:

@@ -85,7 +85,7 @@ class Interp:
 
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
                  "kbq", "kbpr", "kbpw", "buf", "waiting",
-                 "frames", "glob", "self_val", "inst", "seqpos")
+                 "frames", "glob", "self_val", "inst", "seqpos", "last_result")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -106,6 +106,7 @@ class Interp:
         self.self_val = None                  # SELF
         self.inst = None                      # INST
         self.seqpos = 0                       # sequence stream pointer (SEQ)*
+        self.last_result = None               # value of the last do-it (display)*
 
 
 # --------------------------------------------------------------------- read helpers
@@ -870,6 +871,7 @@ def doit(m: Interp, line: str):
     m.a0 = 0
     m.value = 0
     NUM1(m)                                     # m.value <- result
+    m.last_result = m.value
     m.a0 = m.value if isinstance(m.value, int) else 0
     DSPCH(m)
     return m.value
