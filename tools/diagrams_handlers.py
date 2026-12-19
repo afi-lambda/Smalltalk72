@@ -156,7 +156,7 @@ def handlers_loop(trace: list[str], m: H.Interp) -> None:
     boxes(b, 700, 710, 440, 62, WHITE, GREY_S, "next diagram: status → handler-status.svg",
           ["all 56 CODE slots, which are implemented and which are stubs."])
     boxes(b, 40, 790, 1100, 56, WHITE, GREY_S, "gates",
-          [f"st72_handlers.py --verify {n_impl} slots implemented · 60/60 checks · "
+          [f"st72_handlers.py --verify {n_impl} slots implemented · 63/63 checks · "
            "st72_pygame.py --verify 6/6 · display_parity.py 0 differing words"])
 
     open_svg(os.path.join(OUT, "handlers-loop.svg"), frame(
@@ -333,7 +333,7 @@ def handler_status() -> None:
                   10, MUTED, family=MONO))
     y1 = y0 + 166
     boxes(b, 30, y1, 1120, 46, BLUE_F, BLUE, "gates",
-          [f"st72_handlers.py --verify 60/60 · st72_pygame.py --verify 6/6 · "
+          [f"st72_handlers.py --verify 63/63 · st72_pygame.py --verify 6/6 · "
            "display_parity.py: 0 differing words · extract_font.py --verify 4/4"])
     open_svg(os.path.join(OUT, "handler-status.svg"), frame(
         "The 56 CODE slots: which handlers exist in the Python model",
@@ -545,7 +545,7 @@ def keyboard_doit(trace: list[str], m: H.Interp) -> None:
           ["While no key is typed the CPU executes only 0o25772..0o26001 (KBCKC) and "
            "0o26040..0o26047 (TTGETC): 100 % of the waiting phase.",
            "kb_wait.py --verify 4/4 (wait loop, PR == PW at idle, GETC dequeues, ESC -> KBINTC); "
-           "model: st72_handlers.py --verify 60/60."], size=10)
+           "model: st72_handlers.py --verify 63/63."], size=10)
     boxes(b, 30, 856, 1120, 84, BLUE_F, BLUE, "what the do-it character is",
           ["The Alto keyboard code for do-it is 10; in the emulator UI and in st72_pygame "
            "the '\\' key (and Return) is pushed as 10.",

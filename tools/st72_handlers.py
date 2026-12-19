@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import math
 import re
 import st72_font                                     # image glyph bitmaps (generated)
 import sys
@@ -91,7 +92,7 @@ class Interp:
                  "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
                  "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
-                 "lines", "cur", "dhite")
+                 "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -125,6 +126,9 @@ class Interp:
         self.lines: list[tuple[str, str, bool]] = []   # completed lines (kind, text, bar)
         self.cur = ""                          # text of the input line being typed
         self.dhite = 684                       # .DHITE (cell 0o122): display height in rows
+        self.mouse_x = 0                       # Alto mouse X (emulator MOUSE_X_ADDR 0o424)
+        self.mouse_y = 0                       # Alto mouse Y (emulator MOUSE_Y_ADDR 0o425)
+        self.mouse_btn = 0o177777              # button word 0o177030, active low (no button)
 
 
 # --------------------------------------------------------------------- read helpers
@@ -1322,6 +1326,175 @@ def _rect_move(m: Interp, sx: int, w: int, sy: int, dx: int, dy: int, h: int,
                 m.screen[yy * RASTER + xx // 16] &= ~(1 << (15 - xx % 16)) & 0xFFFF
 
 
+# ------------------------------------------------------------ turtle + mouse + ether
+def _turtle_setpix(m: Interp, x: int, y: int, color: int) -> None:
+    if not (0 <= x < SCREEN_W and 0 <= y < SCREEN_H):
+        return
+    i = y * RASTER + x // 16
+    bit = 1 << (15 - x % 16)
+    if color == 1:                               # 1 = black ink
+        m.screen[i] |= bit
+    elif color == 0:                             # 0 = white (erase)
+        m.screen[i] &= ~bit & 0xFFFF
+    else:                                        # 2 = xor
+        m.screen[i] ^= bit
+
+
+def _turtle_line(m: Interp, x0: float, y0: float, x1: float, y1: float,
+                 color: int, width: int) -> None:
+    """Rasterise a turtle vector into m.screen (Bresenham; width 1..8 thickened by a
+    square of half-size (w-1)//2 around each point)."""
+    x0i, y0i, x1i, y1i = int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))
+    w = max(1, min(8, int(width or 1)))
+    dx, dy = abs(x1i - x0i), abs(y1i - y0i)
+    sx = 1 if x0i < x1i else -1
+    sy = 1 if y0i < y1i else -1
+    err = dx - dy
+    off = (w - 1) // 2
+    while True:
+        for ox in range(-off, off + 1):
+            for oy in range(-off, off + 1):
+                _turtle_setpix(m, x0i + ox, y0i + oy, color)
+        if x0i == x1i and y0i == y1i:
+            break
+        e2 = 2 * err
+        if e2 > -dy:
+            err -= dy
+            x0i += sx
+        if e2 < dx:
+            err += dx
+            y0i += sy
+
+
+def TURTL(m: Interp):
+    """CODE 21 — TURTL.SR `TURTLC`: turtle graphics.
+
+       TURTLC: LDAF INST ; SNN 0,0 ; JMP @.EVAL     ; INST nil -> let Smalltalk ISNEW
+               peek next token: '.' or NIL -> PARET  ; value = INST, ERET
+               'go'   -> GO:   AMPC ; GTINS ; FECH length ; DOGOC ; PTINS ; JMP TURTLC
+               'goto' -> GOTO: AMPC ; GTINS ; FECH x ; FECH y ; draw vector ; PTINS
+               'turn' -> TURN: AMPC ; FECH deg ; DIREC = (DIREC + deg) mod 360 ;
+                               JMP TURTLC
+               else   -> JMP @.EVAL
+       Instance fields (TURTL.SR): STATE, PENDN (=0 pen up), COLOR (0 white, 1 black,
+       2 xor), WIDTH (clamped 0..8), DIREC (0..359, up=270), X/FX, Y/FY, FRM.
+    Model: the turtle instance is a dict in m.inst with those field names (PENDN,
+    COLOR, WIDTH, DIREC, X, FX, Y, FY); lines are rasterised into m.screen with
+    dx = cos(dir)*len, dy = sin(dir)*len (y grows downward, so up = 270);
+    FX/FY hold the fractional part as a float; the Smalltalk clipping frame FRM is
+    not applied.  With pen up (PENDN = 0) the turtle moves without drawing."""
+    m.trace.append("TURTL")
+    if m.inst is None:
+        return ERET(m)                           # JMP @.EVAL (ISNEW in Smalltalk)
+    if not isinstance(m.inst, dict):
+        raise ST72Error(f"TURTL: INST is not a turtle state dict: {m.inst!r}")
+    st = m.inst
+    for k, v in (("PENDN", 0), ("COLOR", 0), ("WIDTH", 1), ("DIREC", 0),
+                 ("X", 0), ("FX", 0), ("Y", 0), ("FY", 0)):
+        st.setdefault(k, v)
+    while True:
+        tok = _peek_token(m)
+        if tok in ("", "."):
+            m.a0 = st
+            SVAL(m)
+            return ERET(m)                       # PARET
+        if tok == "go":
+            _next_token(m)
+            dist = int(FECH(m))
+            rad = math.radians(st["DIREC"])
+            x0 = st["X"] + st["FX"]
+            y0 = st["Y"] + st["FY"]
+            ddx, ddy = math.cos(rad) * dist, math.sin(rad) * dist
+            if st["PENDN"] != 0:
+                _turtle_line(m, x0, y0, x0 + ddx, y0 + ddy, st["COLOR"], st["WIDTH"])
+            tot = x0 + ddx
+            st["X"] = math.floor(tot)
+            st["FX"] = tot - st["X"]
+            tot = y0 + ddy
+            st["Y"] = math.floor(tot)
+            st["FY"] = tot - st["Y"]
+            continue
+        if tok == "goto":
+            _next_token(m)
+            nx, ny = int(FECH(m)), int(FECH(m))  # GTINX (X), GTINY (Y)
+            x0 = st["X"] + st["FX"]
+            y0 = st["Y"] + st["FY"]
+            if st["PENDN"] != 0:
+                _turtle_line(m, x0, y0, nx, ny, st["COLOR"], st["WIDTH"])
+            st["X"], st["FX"], st["Y"], st["FY"] = nx, 0, ny, 0   # GFINX/GFINY
+            continue
+        if tok == "turn":
+            _next_token(m)
+            deg = int(FECH(m))
+            st["DIREC"] = (st["DIREC"] + deg) % 360
+            continue
+        return ERET(m)                           # JMP @.EVAL (out to Smalltalk)
+
+
+def MOUSE(m: Interp):
+    """CODE 35 — ALTINIT.SR `MOUSEC`: the mouse call.
+
+       MOUSEC: ZER 1,1 ; JSR @.LARG ; JSR @.IVAL       ; arg = ARG0
+               SP 0,0 ; JMP MERR                         ; negative -> error
+               LDA 1,C8 (8) ; SLT 0,1 ; JMP MXY          ; arg < 8 -> buttons
+               LDA 2,BLOC (0o177030) ; LDA 1,0,2 ; COM 1,1 ; AND 1,0
+       MRET:   JSR @.INTN ; JSR @.SVLI ; JMP @.EVAL
+       MXY:    arg-8 ; SZR -> MERR (arg > 9) ; LDA 2,MLOC (XMOUS)
+               arg == 0 -> X: LDA 0,0,2 ; adjust by the DCB tab word
+               else     -> Y: LDA 0,1,2
+       MERR:   JSR @.QERR ; .TXT "Mouse arg not in range 0-9."
+    Model: arg 0..7 -> (~m.mouse_btn) & arg (button word 0o177030 is active low;
+    m.mouse_btn defaults to 0o177777 = no button down); arg 8 -> m.mouse_x, arg 9 ->
+    m.mouse_y; the DCB tab-word centering adjustment of X is not modelled; other args
+    (negative or > 9) raise the QERR text."""
+    m.trace.append("MOUSE")
+    a = cur(m).args
+    if not a:
+        raise ST72Error("MOUSE: frame has no ARG0")
+    arg = _arg_int(a[0])
+    if arg < 0 or arg > 9:
+        raise ST72Error("Mouse arg not in range 0-9.")
+    if arg < 8:
+        res = (~m.mouse_btn) & arg & 0xFFFF      # COM 1,1 ; AND 1,0
+    elif arg == 8:
+        res = m.mouse_x & 0xFFFF
+    else:
+        res = m.mouse_y & 0xFFFF
+    m.a0 = res
+    m.value = INTN(res)
+    SVLI(m)
+    return ERET(m)
+
+
+def ONEWAY(m: Interp):
+    """CODE 33 — BLAST.SR `ONEC` (file header TWOWAY.SR): transmit one Ethernet packet.
+
+       ONEC: jsr blast (zero the post/interrupt/load locations; SIO command 3 ether
+             reset; SIO command 1 ether output; wait until @eploc != 0) ;
+             jmp exit (JSR @.INTN ; JSR @.SVAL ; JSR @.ARET) — post code in AC0.
+    Model: there is no Ethernet device; the packet is not transmitted and the post
+    code is 0 (the model returns 0 as the value)."""
+    m.trace.append("ONEWAY")
+    m.a0 = 0
+    m.value = INTN(0)
+    SVAL(m)
+    return ARET(m)
+
+
+def TWOWAY(m: Interp):
+    """CODE 34 — BLAST.SR `TWOC`: send a packet, then start the receiver.
+
+       TWOC: jsr blast (send; post code in AC0) ; mov 0,2 (save post code) ;
+             zero eploc ; SIO command 2 (bits for ether input) ; mov 2,0 ;
+             jmp exit (INTN ; SVAL ; ARET) — transmit post code in AC0.
+    Model: no Ethernet device: nothing is sent or received and the post code is 0."""
+    m.trace.append("TWOWAY")
+    m.a0 = 0
+    m.value = INTN(0)
+    SVAL(m)
+    return ARET(m)
+
+
 def X1(m: Interp):
     """CODE 0/23/41/44..49 — COMM.SR `X1C`: INVALID CODE ESCAPE.
 
@@ -2094,6 +2267,7 @@ IMPLEMENTED = {
     "TO1": TO1, "XEQ": XEQ, "USERL": USERL, "STOP": STOP, "FILIN": FILIN,
     "STCLR": STCLR, "STCMP": STCMP, "STBLT": STBLT, "STBCL": STBCL, "SSCOD": SSCOD,
     "X1": X1, "VFLUSH": VFLUSH, "JUNTA": JUNTA, "XPAND": XPAND,
+    "TURTL": TURTL, "MOUSE": MOUSE, "ONEWAY": ONEWAY, "TWOWAY": TWOWAY,
 }
 
 
@@ -2916,6 +3090,64 @@ def main() -> int:
     checks.append(("XPAND clamps DHITE at MINHT=56 and reduces by the arg",
                    h0 == 684 and h1 == 584 and h2 == 56 and h3 == 140
                    and "XPAND" in mh.trace))
+
+    # 61. MOUSE: arg 0..7 buttons (word 0o177030 active low), 8 = X, 9 = Y, else MERR
+    mm1 = Interp()
+    mm1.frames.append(Frame("eval", [2]))
+    b_up = MOUSE(mm1)                                 # no button down -> 0
+    mm1.mouse_btn = 0o177776                          # button 1 down (bit 0 low)
+    mm1.frames[-1].args = [1]
+    b1 = MOUSE(mm1)
+    mm1.frames[-1].args = [2]
+    b2 = MOUSE(mm1)
+    mm1.mouse_x, mm1.mouse_y = 123, 45
+    mm1.frames[-1].args = [8]
+    mx = MOUSE(mm1)
+    mm1.frames[-1].args = [9]
+    my = MOUSE(mm1)
+    bad_m = []
+    for arg in (-1, 10):
+        mm1.frames[-1].args = [arg]
+        try:
+            MOUSE(mm1)
+        except ST72Error as e:
+            bad_m.append("Mouse arg not in range 0-9." in str(e))
+    print(f"MOUSE: buttons up->{b_up}, btn1(a=1)->{b1}, btn1(a=2)->{b2}; "
+          f"X->{mx}, Y->{my}; bad args raise {bad_m}")
+    checks.append(("MOUSE: buttons active-low AND arg, X/Y for 8/9, MERR for bad arg",
+                   b_up == 0 and b1 == 1 and b2 == 0 and mx == 123 and my == 45
+                   and bad_m == [True, True] and "MOUSE" in mm1.trace))
+
+    # 62. TURTL: go / turn / goto on the model display bitmap
+    st = {"PENDN": 1, "COLOR": 1, "WIDTH": 1, "DIREC": 0, "X": 10, "FX": 0,
+          "Y": 10, "FY": 0}
+    mt = Interp("go 20 turn 90 go 10 goto 5 40 .")
+    mt.inst = st
+    tr = TURTL(mt)
+    def px(mm, x, y):
+        return bool(mm.screen[y * RASTER + x // 16] & (1 << (15 - x % 16)))
+    ok62 = (px(mt, 20, 10) and px(mt, 30, 10) and px(mt, 30, 15)
+            and px(mt, 30, 20) and px(mt, 5, 40) and not px(mt, 20, 11)
+            and st["DIREC"] == 90 and st["X"] == 5 and st["Y"] == 40
+            and tr is st)
+    st2 = {"PENDN": 0, "COLOR": 1, "WIDTH": 1, "DIREC": 0, "X": 10, "FX": 0,
+           "Y": 10, "FY": 0}
+    mt2 = Interp("go 20 .")
+    mt2.inst = st2
+    TURTL(mt2)
+    ok62 = ok62 and not any(mt2.screen) and st2["X"] == 30
+    print(f"TURTL: dir={st['DIREC']} pos=({st['X']},{st['Y']}); penup draws nothing={not any(mt2.screen)}")
+    checks.append(("TURTL go/turn/goto draw into m.screen; pen up only moves",
+                   ok62 and "TURTL" in mt.trace))
+
+    # 63. ONEWAY / TWOWAY (BLAST.SR ether): no device in the model -> post code 0
+    me1 = Interp()
+    me2 = Interp()
+    e1, e2 = ONEWAY(me1), TWOWAY(me2)
+    print(f"ONEWAY -> {e1}, TWOWAY -> {e2}")
+    checks.append(("ONEWAY/TWOWAY return post code 0 (no Ethernet device in the model)",
+                   e1 == 0 and e2 == 0 and "ONEWAY" in me1.trace
+                   and "TWOWAY" in me2.trace))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

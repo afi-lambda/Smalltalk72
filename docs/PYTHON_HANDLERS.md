@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (60/60 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (63/63 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -36,6 +36,10 @@ docstring:
 | `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
+| `TURTL(m)` | CODE 21, TURTL.SR `TURTLC` | turtle graphics: instance dict in `m.inst` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`); tokens `go <len>`, `goto <x> <y>`, `turn <deg>` drawn into `m.screen` (Bresenham, width 1..8); `.`/end → value = instance; pen up only moves |
+| `MOUSE(m)` | CODE 35, ALTINIT.SR `MOUSEC` | arg 0..7 → `(~m.mouse_btn) & arg` (word 0o177030 active low, default 0o177777), 8 → `m.mouse_x`, 9 → `m.mouse_y`; negative/>9 → "Mouse arg not in range 0-9." (DCB tab adjustment not modelled) |
+| `ONEWAY(m)` | CODE 33, BLAST.SR `ONEC` | transmit one Ethernet packet → model has no device: packet not sent, post code 0 |
+| `TWOWAY(m)` | CODE 34, BLAST.SR `TWOC` | send + start receiver → model: nothing sent/received, post code 0 |
 | `X1(m)` | CODE 0/23/41/44–49, COMM.SR `X1C` | unused CODE slots + out-of-range code numbers: `JSR @.QERR` "INVALID CODE ESCAPE." → raises `ST72Error` |
 | `VFLUSH(m)` | CODE 32, ALTINIT.SR `FLUSHC` | dummy in this build (`JMP @.EVAL`, no paging): no-op, value untouched |
 | `JUNTA(m)` | CODE 31, ALTINIT.SR `JUNTAC` | expand VMEM to fill the Alto / allocate + clear display: model clears `m.screen` (relocation not modelled) |
@@ -147,12 +151,11 @@ All 17 handlers the `3+4` burst reaches are implemented (check 27).
 
 ## Not yet transliterated
 
-6 of the 56 CODE slots are still stubs — real Python functions of the same name whose
-body raises `NotImplementedError` with the source file: `TURTL`(21), `ONEWAY`(33),
-`TWOWAY`(34), `MOUSE`(35), `SPLOT`(43, cell zero — not linked in this build), `FCODE`(50).
-The table is complete and each slot can be filled in one at a time;
-`docs/img/handler-status.svg` shows the current state (50 slots implemented via 42
-functions — `X1` covers the 9 unlinked slots — and 6 stubs).
+2 of the 56 CODE slots are still stubs — real Python functions of the same name whose
+body raises `NotImplementedError` with the source file: `SPLOT`(43, cell zero — not
+linked in this build) and `FCODE`(50, the 24-command SMFCODE.SR file table).
+`docs/img/handler-status.svg` shows the current state (54 slots implemented via 46
+functions — `X1` covers the 9 unlinked slots — and 2 stubs).
 
 ## Keyboard wait loop and do-it
 
@@ -311,3 +314,6 @@ live `3+4\` trace and `st72_font.py` at generation time):
 58. `VFLUSH` (`FLUSHC` dummy) leaves the value untouched
 59. `JUNTA` clears the model display (`m.screen` all zero)
 60. `XPAND` clamps `DHITE` at `MINHT=56` and reduces by the arg
+61. `MOUSE`: buttons active-low AND arg, X/Y for 8/9, MERR for bad arg
+62. `TURTL` `go`/`turn`/`goto` draw into `m.screen`; pen up only moves
+63. `ONEWAY`/`TWOWAY` return post code 0 (no Ethernet device in the model)
