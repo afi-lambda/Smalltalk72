@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (28/28 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (32/32 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -17,7 +17,7 @@ docstring:
 
 | function | Nova | behaviour |
 |---|---|---|
-| `NUM1(m)` | CODE 4, entry `0o1154`, CODE.SR `NUM1C` | reads a number token into AC0, peeks the next token, looks it up in `TAB1`; if not an operator → `RSELFC`; else `OPIX` (AC2) = index, operand → AC1, dispatch `OPS[OPIX]` |
+| `NUM1(m)` | CODE 4, entry `0o1154`, CODE.SR `NUM1C` | reads a number token into AC0, peeks the next token, looks it up in `TAB1`; if not an operator → `RSELFC`; else `OPIX` (AC2) = index, operand → AC1, dispatch `OPS[OPIX]`.  For the `&` prefix (`&/ &+ &* &-`) the second token is looked up in `X8` (slots 12..15), else the `CHOKE` error |
 | `CHOKE(m)` | `0o1220` | slot 0 (`&`) → error |
 | `NUM20(m)` | `0o1341` | `ADD 1,0; JMP INTNR` |
 | `NUM21(m)` | `0o1343` | `MOV 0,2; ZER 0,0; JSR @.MUL; MOV 1,0; JMP INTNR` |
@@ -29,7 +29,22 @@ docstring:
 
 `OPS` is the operator jump table (`0o1261 + i`): `[CHOKE, NUM20, NUM21, NUM22, NUM23,
 NUM25, NUM25A, NUM24, NUM24A, NUM26A, NUM26, NUM27]` for
-`TAB1 = & + * - / = # < <= >= > MOD`.
+`TAB1 = & + * - / = # < <= >= > mod`; the four logical forms `&/ &+ &* &-` are looked up in
+`X8` after a `&` (slots 12..15).  In the running image the `mod` token is case-sensitive
+(lowercase `mod` gave `7 mod 3` -> `1`; `MOD` did not return to the wait loop).
+
+The complete operator jump table (CODE.SR `NUM20`..`NUM33`, 16 entries, image table at
+`0o1261`..`0o1300`) is now transliterated: `NUM25` `=`, `NUM25A` `#`, `NUM24` `<`,
+`NUM24A` `<=`, `NUM26A` `>=`, `NUM26` `>`, `NUM27` `mod` (via `MODC`), `NUM30` `&/`
+(shift), `NUM31` `&+` (or), `NUM32` `&*` (and), `NUM33` `&-` (xor) — plus `RFALSE`
+(`0o1443`, the active false return with its `?`-clause peek: the model's FALS marker).
+Comparisons return the left operand on true (the image's RSELFC "self") and the FALS
+marker on false.  Verified against the emulator: `3 < 4` -> `3`, `4 < 3` -> `false`,
+`4 = 4` -> `4`, `4 = 5` -> `false`, `5 > 4` -> `5`, `4 > 5` -> `false`, `7 mod 3` ->
+`1`, `1 &/ 3` -> `8`, `2 &/ 3` -> `16`, `6 &+ 1` -> `7`, `6 &* 3` -> `2`, `6 &- 3` ->
+`5` (decoded from the image's result line); `<=`/`>=`/`#` tokens did not reach the
+image's operators through the reader (`4 <= 5` looped, `4 # 5` showed the second
+number) — the handlers themselves are transliterated from CODE.SR.
 
 Runs:
 
@@ -185,7 +200,7 @@ word >> 1). The `'3'` glyph rows equal the ones in `GLYPH_RENDER.md`; `--verify`
 
 ## Verify gate
 
-`python3 tools/st72_handlers.py --verify` → 28/28:
+`python3 tools/st72_handlers.py --verify` → 32/32:
 
 1. 56 handlers registered, names equal `code_table.json`
 2. every slot is a callable function; `NUM1` implemented
@@ -215,3 +230,7 @@ word >> 1). The `'3'` glyph rows equal the ones in `GLYPH_RENDER.md`; `--verify`
 26. `FOR1` loops the induction variable with step +1 and −1
 27. all 17 handlers of the `3+4` burst are implemented
 28. `RDSCAN` reads a digit run, a letter run, one char for mask 0, digits+ops for mask 3
+29. comparisons `= # < <= > >=`: self (left value) on true, FALS (−1) on false
+30. `mod`: `7 mod 3 = 1`, `9 mod 4 = 1`, `-7 mod 3 = 2`, `mod 0` raises
+31. logical ops: `&/` shift (left and right), `&+` or, `&*` and, `&-` xor
+32. `&` followed by a bad token is the `CHOKE` error

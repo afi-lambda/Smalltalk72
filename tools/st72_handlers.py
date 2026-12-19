@@ -35,7 +35,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 # CODE.SR lines 81-93: the operator table searched by NUM1 (index = OPIX)
-TAB1 = ["&", "+", "*", "-", "/", "=", "#", "<", "<=", ">=", ">", "MOD"]
+# CODE.SR TAB1 (lines 81-93): the operator table NUM1 searches.  Index = OPIX.
+# Entry 0 is the "&" prefix; the four 2-char logical forms are looked up in X8 after it.
+TAB1 = ["&", "+", "*", "-", "/", "=", "#", "<", "<=", ">=", ">", "mod"]
+X8 = ["/", "+", "*", "-"]                   # CODE.SR X8: &/ shift, &+ or, &* and, &- xor
 
 
 class ST72Error(Exception):
@@ -201,6 +204,20 @@ def INRET(m: Interp) -> int:
     return m.value
 
 
+def RFALSE(m: Interp):
+    """CODE.SR `RFALSE` (0o1443) — ACTIVE RETURN OF FALSE (the .FALS cell 0o170 → 0o1443):
+
+       LDA 0,.QUEST ; JSR @.PEEK ; JMP REM1   ; peek "?": if present skip the ?-clause
+       LDA 0,EMPTY ; JMP ARET                 ; no "?": EMPTY, applied to the next token
+       REM1: JSR @.AMPC ; LDA 0,EMPTY ; JSR @.SVAL ; JMP @.ERET
+    Model: EMPTY is the FALS marker (-1); a "?" is consumed and the value returned ERET
+    (the rest of the ?-clause is left to the evaluator)."""
+    m.trace.append("RFALSE")
+    if _peek_token(m) == "?":
+        _next_token(m)
+    return FALS(m)
+
+
 # --------------------------------------------------------------------- handlers
 def NUM1(m: Interp):
     """CODE 4, entry 0o1154 — CODE.SR `NUM1C`: the NUMBER class.
@@ -221,6 +238,12 @@ def NUM1(m: Interp):
         return RSELFC(m)                # not an operator: return the number
     m.a2 = TAB1.index(op)               # STA 2,OPIX
     _next_token(m)                      # consume the operator
+    if m.a2 == 0:                       # "&": X5 looks the second token up in X8
+        m.trace.append("NUM1:&")
+        op2 = _next_token(m)            # JSR @.AMPC
+        if op2 not in X8:
+            raise ST72Error(f"NUM1: & not followed by / + * -: {op2!r}")   # JMP CHOKE
+        m.a2 = 12 + X8.index(op2)       # OPIX = TAB1 + index (slots 12..15)
     operand = _next_token(m)
     if not operand.isdigit():
         raise ST72Error(f"NUM1: operand is not a number: {operand!r}")
@@ -270,6 +293,117 @@ def NUM23(m: Interp):
     if (a < 0) != (b < 0):
         q = -q
     m.a0 = q & 0xFFFF
+    return INTNR(m)
+
+
+def NUM25(m: Interp):
+    """CODE.SR `NUM25` (0o1421) — EQUAL: `SEQ 0,1 ; JMP @.FALS ; JMP RSELFC`
+       (image: SUBN 0,1,SZR ; JMP @170 ; JMP 0o1335).  Equal -> return self (left
+       value); not equal -> FALS."""
+    m.trace.append("NUM25")
+    if (m.a0 & 0xFFFF) == (m.a1 & 0xFFFF):
+        return RSELFC(m)
+    return FALS(m)
+
+
+def NUM25A(m: Interp):
+    """CODE.SR `NUM25A` (0o1416) — NOT EQUAL: `SNE 0,1 ; JMP @.FALS ; JMP RSELFC`
+       (image: SUBN 0,1,SNR ; JMP @170 ; JMP 0o1335).  Not equal -> self; equal -> FALS."""
+    m.trace.append("NUM25A")
+    if (m.a0 & 0xFFFF) != (m.a1 & 0xFFFF):
+        return RSELFC(m)
+    return FALS(m)
+
+
+def NUM24(m: Interp):
+    """CODE.SR `NUM24` (0o1426) — LESS THAN: `MOV 0,2 ; MOV 1,0 ; MOV 2,1 ; JMP NUM26`
+       — swap the two operands and run the greater-than test on them.  The image's
+       true return (RSELFC) gives the instance (= left operand, e.g. `3 < 4` -> 3), so
+       the model tests AC1 > AC0 without clobbering AC0."""
+    m.trace.append("NUM24")
+    if _s16(m.a1) > _s16(m.a0):
+        return RSELFC(m)
+    return RFALSE(m)
+
+
+def NUM24A(m: Interp):
+    """CODE.SR `NUM24A` (0o1424) — LESS/EQUAL: `SNE 0,1 ; JMP RSELFC` — if the operands
+       differ fall through to NUM24 (less-than); if equal return self."""
+    m.trace.append("NUM24A")
+    if (m.a0 & 0xFFFF) == (m.a1 & 0xFFFF):
+        return RSELFC(m)
+    return NUM24(m)
+
+
+def NUM26A(m: Interp):
+    """CODE.SR `NUM26A` (0o1432) — GREATER/EQUAL: `SNE 0,1 ; JMP RSELFC` — if the operands
+       differ fall through to NUM26 (greater-than); if equal return self."""
+    m.trace.append("NUM26A")
+    if (m.a0 & 0xFFFF) == (m.a1 & 0xFFFF):
+        return RSELFC(m)
+    return NUM26(m)
+
+
+def NUM26(m: Interp):
+    """CODE.SR `NUM26` (0o1434) — GREATER THAN:
+       `SUBZR 2,2 ; AND 1,2 ; ADDL 0,2 ; ADC# 1,0,SNC ; JMP RFALSE ; JMP RSELFC`
+       — the signed-compare sequence (works for -30000 < 30000).  True -> self; else
+       RFALSE (the false return, with the "?"-clause check)."""
+    m.trace.append("NUM26")
+    if _s16(m.a0) > _s16(m.a1):
+        return RSELFC(m)
+    return RFALSE(m)
+
+
+def NUM27(m: Interp):
+    """CODE.SR `NUM27` (0o1372) — MOD: `MOV 1,2 ; MOV 0,1 ; JSR MODC ; JMP INTNR`.
+       MODC (0o1376): remember the sign of AC1 (dividend); take magnitudes; DIV;
+       residual 0 or dividend positive -> residual; dividend negative -> modulus minus
+       residual (i.e. the non-negative remainder modulo |modulus|)."""
+    m.trace.append("NUM27")
+    a, b = _s16(m.a0), _s16(m.a1)
+    if b == 0:
+        raise ST72Error("NUM27: mod by zero")
+    m.a0 = (a % abs(b)) & 0xFFFF
+    return INTNR(m)
+
+
+def NUM30(m: Interp):
+    """CODE.SR `NUM30` (0o1454) — &/ SHIFT:
+       `ONE 2,2 ; ... LOOP: SN 1,1 ; MOVZL 0,0,SKP ; MOVZR 0,0,SKP ; SUB 2,1,SKP ;
+        INC 1,1,SNR ; TST: SZE 1,1 ; JMP LOOP` — AC1 >= 0: shift AC0 left AC1 times;
+       AC1 < 0: shift AC0 right -AC1 times (16-bit, zero fill)."""
+    m.trace.append("NUM30")
+    n = _s16(m.a1)
+    v = m.a0 & 0xFFFF
+    if n >= 0:
+        v = (v << n) & 0xFFFF if n < 16 else 0
+    else:
+        n = -n
+        v = (v >> n) & 0xFFFF if n < 16 else 0
+    m.a0 = v
+    return INTNR(m)
+
+
+def NUM31(m: Interp):
+    """CODE.SR `NUM31` (0o1466) — &+ OR: `COM 1,1 ; AND 1,0 ; ADC 1,0 ; JMP INTNR`."""
+    m.trace.append("NUM31")
+    m.a0 = (m.a0 | m.a1) & 0xFFFF
+    return INTNR(m)
+
+
+def NUM32(m: Interp):
+    """CODE.SR `NUM32` (0o1472) — &* AND: `AND 1,0 ; JMP INTNR`."""
+    m.trace.append("NUM32")
+    m.a0 = (m.a0 & m.a1) & 0xFFFF
+    return INTNR(m)
+
+
+def NUM33(m: Interp):
+    """CODE.SR `NUM33` (0o1474) — &- XOR: `COM 0,2 ; COM 1,3 ; AND 2,1 ; AND 3,0 ;
+       ADD 1,0 ; JMP INTNR` — (~A & B) + (A & ~B) = A xor B."""
+    m.trace.append("NUM33")
+    m.a0 = (m.a0 ^ m.a1) & 0xFFFF
     return INTNR(m)
 
 
@@ -908,18 +1042,22 @@ def _not_yet(name: str, note: str) -> FunctionType:
 
 # the operator jump table: slot 0..11 = TAB1 index (image 0o1261 + i)
 OPS = [
-    CHOKE,
+    CHOKE,                                   # 0 & (prefix; NUM1 handles it)
     NUM20,                                   # 1 +
     NUM21,                                   # 2 *
     NUM22,                                   # 3 -
     NUM23,                                   # 4 /
-    _not_yet("NUM25", "= comparison"),
-    _not_yet("NUM25A", "# comparison"),
-    _not_yet("NUM24", "< comparison"),
-    _not_yet("NUM24A", "<= comparison"),
-    _not_yet("NUM26A", ">= comparison"),
-    _not_yet("NUM26", "> comparison"),
-    _not_yet("NUM27", "MOD"),
+    NUM25,                                   # 5 =
+    NUM25A,                                  # 6 #
+    NUM24,                                   # 7 <
+    NUM24A,                                  # 8 <=
+    NUM26A,                                  # 9 >=
+    NUM26,                                   # 10 >
+    NUM27,                                   # 11 mod
+    NUM30,                                   # 12 &/ shift
+    NUM31,                                   # 13 &+ or
+    NUM32,                                   # 14 &* and
+    NUM33,                                   # 15 &- xor
 ]
 
 
@@ -1284,6 +1422,56 @@ def main() -> int:
           f"mask 0 -> {r3!r}; mask 3 -> {r4!r}")
     checks.append(("RDSCAN reads a digit run, a letter run, one char for mask 0, digits+ops for mask 3",
                    r1 == "3" and r2 == "abc" and r3 == "x" and r4 == "3+4"))
+
+    # 29. NUM1 comparison operators (= # < <= > >=), CODE.SR NUM25/NUM25A/NUM24/NUM24A/
+    #     NUM26/NUM26A: true returns self (the left operand), false returns the FALS marker
+    cmp_cases = [("4 = 4", 4), ("4 = 5", -1), ("4 # 5", 4), ("4 # 4", -1),
+                 ("3 < 4", 3), ("4 < 3", -1), ("4 <= 4", 4), ("4 <= 5", 4),
+                 ("5 <= 4", -1), ("5 > 4", 5), ("4 > 5", -1), ("5 >= 5", 5),
+                 ("5 >= 4", 5), ("4 >= 5", -1)]
+    cmp_got = [(e, NUM1(Interp(e))) for e, _ in cmp_cases]
+    ok29 = all(got == want for (_, want), (_, got) in zip(cmp_cases, cmp_got))
+    print("comparisons: " + ", ".join(f"{e}->{got}" for e, got in cmp_got))
+    checks.append(("comparisons = # < <= > >= return self on true, FALS (-1) on false",
+                   ok29))
+
+    # 30. NUM27 mod: 7 mod 3 = 1, 9 mod 4 = 1; negative dividend 0-7 (65529) mod 3 = 2
+    #     (MODC: modulus - residual); mod by zero raises
+    mmod = Interp("7 mod 3")
+    mod1 = NUM1(mmod)
+    mod2 = NUM1(Interp("9 mod 4"))
+    mod3 = NUM1(Interp("65529 mod 3"))
+    mod0_raises = False
+    try:
+        NUM1(Interp("7 mod 0"))
+    except ST72Error:
+        mod0_raises = True
+    print(f"mod: 7 mod 3 -> {mod1}; 9 mod 4 -> {mod2}; 65529(-7) mod 3 -> {mod3}; "
+          f"mod 0 raises {mod0_raises}; trace {' -> '.join(mmod.trace)}")
+    checks.append(("mod: 7 mod 3 = 1, 9 mod 4 = 1, -7 mod 3 = 2, mod 0 errors",
+                   mod1 == 1 and mod2 == 1 and mod3 == 2 and mod0_raises
+                   and "NUM27" in mmod.trace))
+
+    # 31. logical ops &/ shift, &+ or, &* and, &- xor (CODE.SR NUM30..NUM33)
+    log_cases = [("1 &/ 3", 8), ("2 &/ 3", 16), ("8 &/ 65535", 4), ("6 &+ 1", 7),
+                 ("6 &* 3", 2), ("6 &- 3", 5)]
+    log_got = [(e, NUM1(Interp(e))) for e, _ in log_cases]
+    ok31 = all(got == want for (_, want), (_, got) in zip(log_cases, log_got))
+    mlog = Interp("2 &/ 3")
+    NUM1(mlog)
+    print("logical: " + ", ".join(f"{e}->{got}" for e, got in log_got)
+          + f"; trace {' -> '.join(mlog.trace)}")
+    checks.append(("logical ops: &/ shift (left/right), &+ or, &* and, &- xor",
+                   ok31 and "NUM30" in mlog.trace and "NUM1:&" in mlog.trace))
+
+    # 32. "&" must be followed by one of / + * - (X8); anything else is the CHOKE error
+    bad_amp = False
+    try:
+        NUM1(Interp("1 &x 2"))
+    except ST72Error:
+        bad_amp = True
+    print(f"'1 &x 2' raises ST72Error: {bad_amp}")
+    checks.append(("'&' followed by a bad token is the CHOKE error", bad_amp))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
