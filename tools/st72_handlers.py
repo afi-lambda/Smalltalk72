@@ -92,7 +92,8 @@ class Interp:
                  "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
                  "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
-                 "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn", "files")
+                 "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn", "files",
+                 "pc", "xeq_next")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -130,6 +131,8 @@ class Interp:
         self.mouse_y = 0                       # Alto mouse Y (emulator MOUSE_Y_ADDR 0o425)
         self.mouse_btn = 0o177777              # button word 0o177030, active low (no button)
         self.files: dict[str, dict] = {}       # FCODE model file store: name -> file
+        self.pc = 0                            # XEQ: address of the instruction word
+        self.xeq_next = None                   # XEQ: next PC returned by the word
 
 
 # --------------------------------------------------------------------- read helpers
@@ -997,6 +1000,174 @@ def _nova_exec_alu(m: Interp, word: int) -> None:
               carry == 0 or alu == 0, carry != 0 and alu != 0][skip_ctl]
 
 
+def _nova_eff_addr(m: Interp, disp: int, ix: int, ind: int, pc: int) -> int:
+    """Nova effective address (nova_emulator.py eff_addr): disp sign-extended 8-bit,
+    ix 0 page zero / 1 PC-relative / 2 AC2+disp / 3 AC3+disp, @ indirect."""
+    s = disp - 256 if disp >= 128 else disp
+    if ix == 0:
+        addr = disp
+    elif ix == 1:
+        addr = (pc + s) & 0xFFFF
+    elif ix == 2:
+        addr = (m.a2 + s) & 0xFFFF
+    else:
+        addr = (m.a3 + s) & 0xFFFF
+    if ind:
+        addr = m.mem.get(addr, 0) & 0xFFFF
+    return addr
+
+
+def _nova_exec(m: Interp, word: int) -> None:
+    """One Nova instruction on the model (mirrors nova_emulator.py exec_instr):
+    t = word >> 13: 0 JMP/JSR/ISZ/DSZ, 1/2 LDA/STA, 3 I/O + specials (JSRII, MUL,
+    DIV, BLT, BLKS, CYCLE, CONVERT, EIR), 4..7 ALU.  PC is m.pc (the address of the
+    instruction word, as in the emulator); the next PC is stored in m.xeq_next and
+    the skip result in m.skip.  Other I/O instructions raise ST72Error."""
+    pc = m.pc & 0xFFFF
+    t = word >> 13
+    regs = [m.a0 & 0xFFFF, m.a1 & 0xFFFF, m.a2 & 0xFFFF, m.a3 & 0xFFFF]
+
+    def store_regs() -> None:
+        m.a0, m.a1, m.a2, m.a3 = regs
+
+    if t >= 4:
+        _nova_exec_alu(m, word)
+        return
+    if t in (1, 2):
+        ac = (word >> 11) & 3
+        ind = (word >> 10) & 1
+        ix = (word >> 8) & 3
+        addr = _nova_eff_addr(m, word & 255, ix, ind, pc)
+        if t == 1:                                   # LDA
+            regs[ac] = m.mem.get(addr, 0) & 0xFFFF
+        else:                                        # STA
+            m.mem[addr] = regs[ac] & 0xFFFF
+        store_regs()
+        m.xeq_next = (pc + 1) & 0xFFFF
+        m.skip = False
+        return
+    if t == 0:
+        op = (word >> 11) & 3
+        ind = (word >> 10) & 1
+        ix = (word >> 8) & 3
+        addr = _nova_eff_addr(m, word & 255, ix, ind, pc)
+        if op == 0:                                  # JMP
+            m.xeq_next = addr
+            m.skip = False
+        elif op == 1:                                # JSR
+            regs[3] = (pc + 1) & 0xFFFF
+            m.xeq_next = addr
+            m.skip = False
+        elif op == 2:                                # ISZ
+            x = (m.mem.get(addr, 0) + 1) & 0xFFFF
+            m.mem[addr] = x
+            m.skip = x == 0
+            m.xeq_next = (pc + (2 if x == 0 else 1)) & 0xFFFF
+        else:                                        # DSZ
+            x = (m.mem.get(addr, 0) - 1) & 0xFFFF
+            m.mem[addr] = x
+            m.skip = x == 0
+            m.xeq_next = (pc + (2 if x == 0 else 1)) & 0xFFFF
+        store_regs()
+        return
+    # t == 3: I/O and special instructions
+    if (word & 0o177400) == 0o64400:                 # JSRII (double indirect PC-rel)
+        addr = _nova_eff_addr(m, word & 255, 1, 1, pc)
+        addr = m.mem.get(addr, 0) & 0xFFFF
+        regs[3] = (pc + 1) & 0xFFFF
+        store_regs()
+        m.xeq_next = addr
+        m.skip = False
+        return
+    if word == 0o61020:                              # MUL
+        result = regs[1] * regs[2] + regs[0]
+        regs[1] = result & 0xFFFF
+        regs[0] = (result >> 16) & 0xFFFF
+        store_regs()
+        m.xeq_next = (pc + 1) & 0xFFFF
+        m.skip = False
+        return
+    if word == 0o61021:                              # DIV
+        if regs[0] >= regs[2]:
+            m.xeq_next = (pc + 1) & 0xFFFF          # overflow, no skip
+            m.skip = False
+            return
+        dbl = (regs[0] << 16) + regs[1]
+        quot = dbl // regs[2]
+        rem = dbl - quot * regs[2]
+        regs[1] = quot & 0xFFFF
+        regs[0] = rem & 0xFFFF
+        store_regs()
+        m.xeq_next = (pc + 2) & 0xFFFF
+        m.skip = True
+        return
+    if word == 0o61005:                              # BLT
+        s_addr = regs[0] + 1
+        neg_cnt = regs[3] - 65536 if regs[3] >= 32768 else regs[3]
+        addr = regs[1] + neg_cnt + 1
+        for _ in range(neg_cnt, 0):
+            m.mem[addr & 0xFFFF] = m.mem.get(s_addr & 0xFFFF, 0) & 0xFFFF
+            addr += 1
+            s_addr += 1
+        regs[0] = s_addr & 0xFFFF
+        store_regs()
+        m.xeq_next = (pc + 1) & 0xFFFF
+        m.skip = False
+        return
+    if word == 0o61006:                              # BLKS
+        neg_cnt = regs[3] - 65536 if regs[3] >= 32768 else regs[3]
+        addr = regs[1] + neg_cnt + 1
+        for _ in range(neg_cnt, 0):
+            m.mem[addr & 0xFFFF] = regs[0] & 0xFFFF
+            addr += 1
+        m.xeq_next = (pc + 1) & 0xFFFF
+        m.skip = False
+        return
+    if (word & 0o177400) == 0o60000:                 # CYCLE: barrel rotate AC0
+        shift_count = word & 0xF
+        if shift_count == 0:
+            shift_count = regs[1] & 0xF
+        v = regs[0]
+        regs[0] = 0xFFFF & ((v << shift_count) | (v >> (16 - shift_count)))
+        store_regs()
+        m.xeq_next = (pc + 1) & 0xFFFF
+        m.skip = False
+        return
+    if (word & 0o177400) == 0o67000:                 # CONVERT: character bitmap blitter
+        char_block_addr = regs[3] + (m.mem.get(regs[3], 0) & 0xFFFF)
+        disp = word & 255
+        disp = disp - 256 if disp >= 128 else disp
+        c_table_addr = regs[2] + disp
+        nwrds = m.mem.get(c_table_addr, 0) & 0xFFFF
+        dba = m.mem.get(c_table_addr + 1, 0) & 0xFFFF
+        dest_word_addr = regs[0] + nwrds
+        char_width = (m.mem.get(char_block_addr, 0) & 0xFFFF) >> 1
+        desc = m.mem.get(char_block_addr + 1, 0) & 0xFFFF
+        hd = desc >> 8
+        xh = desc & 255
+        dest_word_addr += nwrds * hd
+        char_block_addr -= xh
+        for _ in range(xh):
+            src_word = m.mem.get(char_block_addr, 0) & 0xFFFF
+            dw0 = m.mem.get(dest_word_addr, 0) & 0xFFFF
+            dw1 = m.mem.get(dest_word_addr + 1, 0) & 0xFFFF
+            m.mem[dest_word_addr] = (dw0 | (src_word >> (15 - dba))) & 0xFFFF
+            m.mem[dest_word_addr + 1] = (dw1 | ((src_word << (dba + 1)) & 0xFFFF)) & 0xFFFF
+            dest_word_addr += nwrds
+            char_block_addr += 1
+        regs[1] = dba & 15
+        regs[3] = char_width
+        store_regs()
+        m.xeq_next = (pc + 2) & 0xFFFF
+        m.skip = True
+        return
+    if word == 0o61001:                              # EIR (ignored, as in the emulator)
+        m.xeq_next = (pc + 1) & 0xFFFF
+        m.skip = False
+        return
+    raise ST72Error(f"XEQ: I/O instruction 0o{word:o} not modelled")
+
+
 def XEQ(m: Interp):
     """CODE 30, entry 0o3233 — CODE2.SR `XEQC`: execute a Nova instruction.
 
@@ -1008,24 +1179,23 @@ def XEQ(m: Interp):
              JSR @.INTN ; JSR @.SVLI                 ; value = resulting AC0
              LDAF INST ; ONE 1,1 ; JSR @.LSI (AC0X,1,3)  ; store AC0..AC2 back
              JMP @.ARET
-    Model: the INST core AC state (AC0X..AC2X) is the frame's args[0..2] (args[3] =
-    AC3); the word executes through _nova_exec_alu with carry m.cry and the skip
-    result in m.skip; the ACs are written back to the args, and AC0 is returned
-    interned as the value.  Memory-reference, I/O and control instructions are not
-    modelled (only ALU words)."""
+    Model: the INST core AC state (AC0X..AC2X) is the frame's args[0..3] (AC0..AC3);
+    the word executes through _nova_exec (ALU, LDA/STA, JMP/JSR/ISZ/DSZ, and the I/O
+    specials JSRII/MUL/DIV/BLT/BLKS/CYCLE/CONVERT/EIR) with carry m.cry, PC = m.pc
+    and the skip result in m.skip / next PC in m.xeq_next; the ACs are written back
+    to the args, and AC0 is returned interned as the value.  Other I/O instructions
+    raise ST72Error."""
     m.trace.append("XEQ")
     args: list[Any] = cur(m).args
     word = FECH(m)
     if not isinstance(word, int):
         raise ST72Error(f"XEQ: instruction word must be a number: {word!r}")
     word &= 0xFFFF
-    if (word >> 13) < 4:
-        raise ST72Error(f"XEQ: non-ALU Nova instruction 0o{word:o} not modelled")
     if len(args) >= 3:                                # LSI: load AC0..AC2 from INST
         m.a0, m.a1, m.a2 = int(args[0]) & 0xFFFF, int(args[1]) & 0xFFFF, int(args[2]) & 0xFFFF
         if len(args) >= 4:
             m.a3 = int(args[3]) & 0xFFFF
-    _nova_exec_alu(m, word)
+    _nova_exec(m, word)
     if len(args) >= 3:                                # LSI: store AC0..AC2 back
         args[0], args[1], args[2] = m.a0, m.a1, m.a2
     m.value = INTN(m.a0)
@@ -1385,8 +1555,12 @@ def FCODE(m: Interp):
     Model: the file store is m.files {name: {"words": [16-bit words], "pos": int,
     "ro": bool}}; m.inst is the current file handle dict {"__file__": True, "name"}.
     Positions are word indices (SETRB/SETWB page,char = page*256 + char).  Modelled:
-    1-7, 10-15, 18, 19, 21-24.  Not modelled (raise ST72Error): 8 FLODM, 9 FSAVM,
-    16 GETS, 17 PUTS, 20 FPAGE (SMFILES VM/string/page I/O)."""
+    1-7, 10-15, 18, 19, 21-24, plus 8 FLODM (load m.mem from a snapshot the file
+    holds as [count, addr, val, ...]; returns FALS like INOUT's load), 9 FSAVM
+    (write that snapshot of m.mem; VM objects other than numeric memory are not
+    saved), 16 GETS (read len(dest) char words into a str/list destination, value =
+    destination, ARET), 17 PUTS (write a str/list as char words, ERET).  Not
+    modelled (raises ST72Error): 20 FPAGE (hardware page I/O)."""
     m.trace.append("FCODE")
     cmd = m.value
     if isinstance(cmd, str) and cmd.isdigit():
@@ -1464,8 +1638,68 @@ def FCODE(m: Interp):
         f["words"][f["pos"]] = val
         f["pos"] += 1
         return sp_ret()
-    if cmd in (8, 9, 16, 17, 20):
-        raise ST72Error(f"FCODE: command {cmd} (VM/string/page I/O) not modelled")
+    if cmd == 8:                                 # FLODM: load memory from the file
+        f = need_file()
+        w = f["words"]
+        if not w:
+            raise ST72Error("FCODE: FLODM: empty file")
+        n = w[0]
+        if len(w) < 1 + 2 * n:
+            raise ST72Error("FCODE: FLODM: truncated snapshot")
+        snap = {w[1 + 2 * i] & 0xFFFF: w[2 + 2 * i] & 0xFFFF for i in range(n)}
+        m.mem.clear()
+        m.mem.update(snap)
+        f["pos"] = 1 + 2 * n
+        return FALS(m)                           # INOUT: load returns false
+    if cmd == 9:                                 # FSAVM: save memory into the file
+        f = need_file()
+        if f["ro"]:
+            raise ST72Error("FCODE: file is read-only")
+        ents = sorted(m.mem.items())
+        f["words"] = [len(ents)] + [x for k, v in ents
+                                    for x in (k & 0xFFFF, v & 0xFFFF)]
+        f["pos"] = len(f["words"])
+        return ERET(m)
+    if cmd == 16:                               # GETS: file chars -> string object
+        dest = FECH(m)                           # GARG: the destination string
+        if isinstance(dest, str):
+            n = len(dest)
+        elif isinstance(dest, list):
+            n = len(dest)
+        else:
+            raise ST72Error(f"FCODE: GETS destination must be str or list: {dest!r}")
+        f = need_file()
+        if f["pos"] + n > len(f["words"]):
+            raise ST72Error("FCODE: GETS past end of file")
+        chars = [w & 0xFF for w in f["words"][f["pos"]:f["pos"] + n]]
+        f["pos"] += n
+        if isinstance(dest, list):
+            dest[:] = chars
+            res: Any = dest
+        else:
+            res = "".join(chr(c) for c in chars)
+        m.a0 = res
+        SVAL(m)
+        return ARET(m)                           # ARRET: active return, value kept
+    if cmd == 17:                               # PUTS: string object -> file chars
+        src = FECH(m)                            # FECH the string to write
+        if isinstance(src, str):
+            chars = [ord(c) & 0xFF for c in src]
+        elif isinstance(src, list):
+            chars = [int(c) & 0xFF for c in src]
+        else:
+            raise ST72Error(f"FCODE: PUTS source must be str or list: {src!r}")
+        f = need_file()
+        if f["ro"]:
+            raise ST72Error("FCODE: file is read-only")
+        for c in chars:
+            while len(f["words"]) <= f["pos"]:
+                f["words"].append(0)
+            f["words"][f["pos"]] = c
+            f["pos"] += 1
+        return ERET(m)                           # ERRET: passive return
+    if cmd == 20:
+        raise ST72Error("FCODE: command 20 (FPAGE page I/O) not modelled")
     if cmd == 10:                                # FEOF: at end → INST, else FALS
         f = need_file()
         if f["pos"] >= len(f["words"]):
@@ -3419,6 +3653,134 @@ def main() -> int:
           f"mem201={hex(mq.mem.get(201, 0))}; cmd 20 raises {bad20}")
     checks.append(("FCODE 21/22 FRSEQ/FWSEQ copy words between m.mem and the file",
                    seq_ok and bad20))
+
+    # 67. FCODE 8/9: FSAVM/FLODM snapshot of m.mem; cmd 20 FPAGE still raises
+    ms = Interp()
+    mkfile(ms, "snap")
+    ms.value = 3
+    FCODE(ms)                                        # ENTR
+    ms.mem[100], ms.mem[200] = 0x1234, 0xABCD
+    ms.value = 9
+    FCODE(ms)                                        # FSAVM
+    snap_w = list(ms.files["snap"]["words"])
+    ms.mem.clear()
+    ms.value = 8
+    r_ld = FCODE(ms)                                 # FLODM -> FALS
+    ok67 = (snap_w == [2, 100, 0x1234, 200, 0xABCD] and r_ld == -1
+            and ms.mem.get(100) == 0x1234 and ms.mem.get(200) == 0xABCD
+            and len(ms.mem) == 2)
+    bad20b = False
+    ms.value = 20
+    try:
+        FCODE(ms)
+    except ST72Error as e:
+        bad20b = "not modelled" in str(e)
+    print(f"FCODE save/load: words={[hex(w) for w in snap_w]} load->{r_ld} "
+          f"mem={ {k: hex(v) for k, v in ms.mem.items()} } cmd20 raises={bad20b}")
+    checks.append(("FCODE 8/9 FSAVM/FLODM save and reload m.mem; 20 FPAGE still raises",
+                   ok67 and bad20b))
+
+    # 68. FCODE 16/17: GETS/PUTS char words with list and str destinations
+    mz = Interp()
+    mkfile(mz, "txt")
+    mz.value = 3
+    FCODE(mz)                                        # ENTR
+    mz.glob["s"] = "Hello"
+    mz.src, mz.pos, mz.value = "s", 0, 17
+    FCODE(mz)                                        # PUTS "Hello"
+    w68 = list(mz.files["txt"]["words"])
+    mz.value = 11
+    FCODE(mz)                                        # REWIND
+    dest = [0, 0, 0, 0, 0]
+    mz.glob["d"] = dest
+    mz.src, mz.pos, mz.value = "d", 0, 16
+    r_gl = FCODE(mz)                                 # GETS into list
+    ok68a = w68 == [72, 101, 108, 108, 111] and dest == [72, 101, 108, 108, 111]         and r_gl is dest
+    mz.value = 11
+    FCODE(mz)                                        # REWIND
+    mz.glob["e"] = "....."
+    mz.src, mz.pos, mz.value = "e", 0, 16
+    r_gs = FCODE(mz)                                 # GETS into str -> new string
+    print(f"FCODE chars: PUTS words={w68}; GETS list->{dest}; GETS str->{r_gs!r}")
+    checks.append(("FCODE 16/17 PUTS/GETS move char words to and from str/list",
+                   ok68a and r_gs == "Hello"))
+
+    # 69. XEQ-2 memory references: LDA/STA/ISZ/DSZ, PC-relative, indirect
+    def xeq_t(args, word, pc=0, mem=None):
+        mm = Interp(str(word))
+        mm.frames.append(Frame("eval", list(args)))
+        mm.pc = pc
+        if mem:
+            mm.mem.update(mem)
+        XEQ(mm)
+        return mm
+    x_lda = xeq_t([0, 0, 0, 0], 0o20000 | 0o100, mem={0o100: 77})
+    x_sta = xeq_t([0, 0x1234, 0, 0], 0o40000 | (1 << 11) | 0o101)
+    x_isz = xeq_t([0, 0, 0, 0], (2 << 11) | 0o102, mem={0o102: 5})
+    x_isz2 = xeq_t([0, 0, 0, 0], (2 << 11) | 0o102, mem={0o102: 0o177777})
+    x_dsz = xeq_t([0, 0, 0, 0], (3 << 11) | 0o103, mem={0o103: 1})
+    x_rel = xeq_t([0, 0, 0, 0], 0o20000 | (1 << 8) | 0o100, pc=0o200,
+                  mem={0o300: 55, 0o120: 0o404})
+    x_ind = xeq_t([0, 0, 0, 0], 0o20000 | (1 << 10) | 0o120, pc=0o200,
+                  mem={0o120: 0o177, 0o177: 88})
+    print(f"XEQ mem: LDA->{x_lda.frames[-1].args[0]} STA mem101=0o{x_sta.mem[0o101]:o} "
+          f"ISZ->{x_isz.mem[0o102]} skip={x_isz.skip} wrap->{x_isz2.mem[0o102]} "
+          f"skip={x_isz2.skip} n={x_isz2.xeq_next} DSZ->{x_dsz.mem[0o103]} "
+          f"skip={x_dsz.skip}; PC-rel->{x_rel.frames[-1].args[0]} ind->{x_ind.frames[-1].args[0]}")
+    checks.append(("XEQ memory refs: LDA/STA/ISZ/DSZ with wrap skip, PC-rel and @",
+                   x_lda.frames[-1].args[0] == 77 and x_sta.mem[0o101] == 0x1234
+                   and x_isz.mem[0o102] == 6 and x_isz.skip is False
+                   and x_isz.xeq_next == 1 and x_isz2.mem[0o102] == 0
+                   and x_isz2.skip is True and x_isz2.xeq_next == 2
+                   and x_dsz.mem[0o103] == 0 and x_dsz.skip is True
+                   and x_rel.frames[-1].args[0] == 55
+                   and x_ind.frames[-1].args[0] == 88))
+
+    # 70. XEQ-2 control and arithmetic I/O: JMP, JSR, JSRII, MUL, DIV, CYCLE
+    x_jmp = xeq_t([0, 0, 0, 0], 0o100)
+    x_jsr = xeq_t([0, 0, 0, 0], (1 << 11) | 0o110, pc=0o500)
+    x_jsrii = xeq_t([0, 0, 0, 0], 0o64400 | 0o120, pc=0o400,
+                    mem={0o520: 0o777, 0o777: 0o1234})
+    x_mul = xeq_t([5, 3, 4, 0], 0o61020)
+    x_div = xeq_t([0, 100, 7, 0], 0o61021)
+    x_divo = xeq_t([1, 0, 1, 0], 0o61021)
+    x_cyc = xeq_t([1, 0, 0, 0], 0o60003)
+    print(f"XEQ ctl: JMP->{x_jmp.xeq_next} JSR a3=0o{x_jsr.a3:o}->{x_jsr.xeq_next} "
+          f"JSRII a3=0o{x_jsrii.a3:o}->{x_jsrii.xeq_next} MUL->{x_mul.frames[-1].args[:2]} "
+          f"DIV->{x_div.frames[-1].args[:2]} next={x_div.xeq_next} "
+          f"overflow next={x_divo.xeq_next} CYCLE->{x_cyc.a0}")
+    checks.append(("XEQ control/specials: JMP, JSR, JSRII, MUL, DIV, CYCLE",
+                   x_jmp.xeq_next == 0o100 and x_jsr.a3 == 0o501
+                   and x_jsr.xeq_next == 0o110 and x_jsrii.a3 == 0o401
+                   and x_jsrii.xeq_next == 0o1234
+                   and x_mul.frames[-1].args[:2] == [0, 17]
+                   and x_div.frames[-1].args[:2] == [2, 14] and x_div.skip is True
+                   and x_div.xeq_next == 2 and x_divo.xeq_next == 1
+                   and x_divo.skip is False and x_cyc.a0 == 8))
+
+    # 71. XEQ-2 BLT/BLKS/EIR/CONVERT; other I/O words raise
+    x_blks = xeq_t([7, 0o100, 0, 0xFFFE], 0o61006)
+    x_blt = xeq_t([0o200, 0o300, 0, 0xFFFE], 0o61005,
+                  mem={0o201: 11, 0o202: 22})
+    x_eir = xeq_t([0, 0, 0, 0], 0o61001)
+    conv_mem = {0o1000: 0o2000, 0o2000: 0o100, 0o2001: 0, 0o3000: 0o20,
+                0o3001: 1, 0o2777: 0o100000}
+    x_conv = xeq_t([0o3000, 0, 0o2000, 0o1000], 0o67000, mem=conv_mem)
+    io_bad = False
+    try:
+        xeq_t([0, 0, 0, 0], 0o61010)
+    except ST72Error as e:
+        io_bad = "not modelled" in str(e)
+    print(f"XEQ more: BLKS 0o77={x_blks.mem.get(0o77)} 0o100={x_blks.mem.get(0o100)}; "
+          f"BLT 0o277={x_blt.mem.get(0o277)} 0o300={x_blt.mem.get(0o300)} a0=0o{x_blt.a0:o}; "
+          f"EIR->{x_eir.xeq_next} CONVERT 0o3100={x_conv.mem.get(0o3100, 0)} "
+          f"a3=0o{x_conv.a3:o}; bad IO raises={io_bad}")
+    checks.append(("XEQ BLT/BLKS/EIR/CONVERT work; unknown I/O raises ST72Error",
+                   x_blks.mem.get(0o77) == 7 and x_blks.mem.get(0o100) == 7
+                   and x_blt.mem.get(0o277) == 11 and x_blt.mem.get(0o300) == 22
+                   and x_blt.a0 == 0o203 and x_eir.xeq_next == 1
+                   and x_conv.mem.get(0o3100) == 1 and x_conv.a3 == 0o10
+                   and x_conv.a1 == 0 and io_bad))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

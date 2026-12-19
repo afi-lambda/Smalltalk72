@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (66/66 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (71/71 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -36,7 +36,7 @@ docstring:
 | `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
-| `FCODE(m)` | CODE 50, SMFCODE.SR `FCODEC` | the file-function escape (FTAB 1..24): model store `m.files` {name: `words`, `pos`, `ro`}, handle dict `m.inst`; modelled: 1 LKENT, 2 LOOK, 3/19 ENTR/ENTD, 4/5 SETRB/SETWB (page*256+char), 6 GETW, 7 PUTW, 10 FEOF, 11 REWIND, 12 FLUSH, 13 SETEOF, 14 FSHORT, 15 FDEL, 18 RELSET, 21/22 FRSEQ/FWSEQ (file ↔ `m.mem`), 23 RENM, 24 FEXIST; 8/9/16/17/20 (VM/string/page I/O) raise "not modelled" |
+| `FCODE(m)` | CODE 50, SMFCODE.SR `FCODEC` | the file-function escape (FTAB 1..24): model store `m.files` {name: `words`, `pos`, `ro`}, handle dict `m.inst`; modelled: 1 LKENT, 2 LOOK, 3/19 ENTR/ENTD, 4/5 SETRB/SETWB (page*256+char), 6 GETW, 7 PUTW, 10 FEOF, 11 REWIND, 12 FLUSH, 13 SETEOF, 14 FSHORT, 15 FDEL, 18 RELSET, 21/22 FRSEQ/FWSEQ (file ↔ `m.mem`), 23 RENM, 24 FEXIST, 8 FLODM / 9 FSAVM (`m.mem` snapshot as `[count, addr, val…]`, load returns `FALS`), 16 GETS / 17 PUTS (char words ↔ str/list); only 20 FPAGE (page I/O) raises "not modelled" |
 | `TURTL(m)` | CODE 21, TURTL.SR `TURTLC` | turtle graphics: instance dict in `m.inst` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`); tokens `go <len>`, `goto <x> <y>`, `turn <deg>` drawn into `m.screen` (Bresenham, width 1..8); `.`/end → value = instance; pen up only moves |
 | `MOUSE(m)` | CODE 35, ALTINIT.SR `MOUSEC` | arg 0..7 → `(~m.mouse_btn) & arg` (word 0o177030 active low, default 0o177777), 8 → `m.mouse_x`, 9 → `m.mouse_y`; negative/>9 → "Mouse arg not in range 0-9." (DCB tab adjustment not modelled) |
 | `ONEWAY(m)` | CODE 33, BLAST.SR `ONEC` | transmit one Ethernet packet → model has no device: packet not sent, post code 0 |
@@ -53,7 +53,7 @@ docstring:
 | `FILIN(m)` | CODE 16, `0o35460`, CRUTCH.SR `FILINC` | FILIN: ARG0 is a file name (string or dict `chars`/`name`); opens it, stores the text in `m.file_in`, `m.tget = "FGET"`; failure / non-atom → restores `TTGET` and raises "filin choked!" |
 | `USERL(m)` | CODE 7, `0o36053`, CRUTCH.SR `USERLC` | USER LOOP: print the value + newline to `m.out` (`POCTC`/`CRLFC`), read the typed list (`_read_list`) into ARG0, value = list, `ARET` |
 | `STOP(m)` | CODE 8, `0o35426`, CRUTCH.SR `STOPC` | STOP: halt the model (`m.halted = True`), return the current value (no BCPL return stack / page save in the model) |
-| `XEQ(m)` | CODE 30, `0o3233`, CODE2.SR `XEQC` | XEQ: execute a Nova ALU instruction word from FECH; ACs = frame args[0..2] (INST core AC0X..AC2X), `_nova_exec_alu` (same semantics as `nova_emulator.exec_alu`), write back, value = AC0 |
+| `XEQ(m)` | CODE 30, `0o3233`, CODE2.SR `XEQC` | execute one Nova word from FECH on the frame ACs (args[0..3] = AC0..AC3, `m.pc`, carry `m.cry`, skip `m.skip`, next PC `m.xeq_next`): ALU, LDA/STA, JMP/JSR/ISZ/DSZ, JSRII/MUL/DIV/BLT/BLKS/CYCLE/CONVERT/EIR; other I/O raises ST72Error |
 | `TO1(m)` | CODE 19, `0o2033`, CODE.SR `TO1C` | TO — define a class table: name, declared atoms split into sections by `:`, template dict in GLOB (`@TITL`, `@DO`, `@SIZE`, `act`/`ins`/`cls`, atom `table` with offsets) |
 | `EQ1(m)` | CODE 15, `0o2233`, CODE.SR `EQ1C` | EQ (pointer compare): FECH both operands; equal → `ERET` (VALUE = 2nd operand), else `FALS` |
 | `READ1(m)` | CODE 2, `0o36067`, CRUTCH.SR `READ1C` | READ: take the typed line from the keyboard queue up to do-it, split tokens, nested `(` `)` → nested Python lists, `SVLI`, `ARET` |
@@ -321,3 +321,8 @@ live `3+4\` trace and `st72_font.py` at generation time):
 64. `FCODE` 1/2/3/15/23/24: enter, lookup, lkent, rename, delete, exists
 65. `FCODE` 4-7/10-14/18: SETWB/PUTW/GETW/FEOF/REWIND/RELSET/SETEOF/FSHORT
 66. `FCODE` 21/22 FRSEQ/FWSEQ copy words between `m.mem` and the file
+67. `FCODE` 8/9 FSAVM/FLODM save and reload `m.mem`; 20 FPAGE still raises
+68. `FCODE` 16/17 PUTS/GETS move char words to and from str/list
+69. `XEQ` memory refs: LDA/STA/ISZ/DSZ with wrap skip, PC-rel and `@`
+70. `XEQ` control/specials: JMP, JSR, JSRII, MUL, DIV, CYCLE
+71. `XEQ` BLT/BLKS/EIR/CONVERT work; unknown I/O raises `ST72Error`
