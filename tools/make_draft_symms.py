@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Write the draft display include and the disposition ledger for its 24 names.
+"""Write the draft display include and the disposition ledger for its 25 names.
+
+Values come from source/image alignment (`docs/bindings.json`) plus the closure
+evidence in `tools/recovery_closure.py` (imported here) for the last unresolved
+names.
 
 The draft contains only names with a recovered value, written as octal equates in the
 dialect's own style, each with the provenance that supports it. Names without a recovered
@@ -17,9 +21,13 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+import recovery_closure  # noqa: E402  (closure evidence for the last 7 names)
+
 SPECIAL_STATUS = {
-    "CLEAR": "not recovered — declared in DISPLAY.SR (superseded file, not in tree)",
-    "FONT": "not recovered — belongs to the lost FONT.SR",
+    "FONT": "not recovered (closed) — no image anchor for the pointer cell; font DATA "
+            "recovered at VMEM 0o41224 by tools/extract_font.py (RECOVERY_CLOSURE.md)",
+    "DWIDE": "not recovered (closed) — display-configuration constant declared in "
+             "surviving PAGE0.SR; no image operand anchors it (RECOVERY_CLOSURE.md)",
 }
 
 
@@ -68,6 +76,12 @@ def main() -> None:
             status = "recovered (cross-file)" if r["cross"] else "recovered (single-file)"
             L.append(f"| `{u}` | {status} | 0o{r['value']:o} | {prov} | {owner} |")
             draft_lines.append(f".{u}=\t{r['value']:o}\t;// {prov}")
+            n_bound += 1
+        elif u in recovery_closure.CLOSURE:
+            val, prov = recovery_closure.CLOSURE[u]
+            status = "recovered (closure evidence)"
+            L.append(f"| `{u}` | {status} | 0o{val:o} | {prov} | {owner} |")
+            draft_lines.append(f".{u}=\t{val:o}\t;// {prov}")
             n_bound += 1
         else:
             present = any(f["file"] == owner for f in inv["files"])

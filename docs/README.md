@@ -40,7 +40,9 @@ additions.
 | `review/REASSEMBLY_TEST.md` | hand-written | frozen-bindings reassembly test: 49/50 words exact, 0 mismatches, 1 unsupported |
 | `EXTERNAL_SITES.md` | generated | census of external-reference sites in the 22 display-editor files (289 sites, 103 names) |
 | `review/SMDISP.SYMS.draft` | generated | 18 recovered equates for the display include, with provenance |
-| `review/DISPOSITION.md` | generated | ledger of all 25 display externals: recovered value or explicit unresolved status |
+| `review/DISPOSITION.md` | generated | ledger of all 25 display externals: recovered value or explicit unresolved status (23 recovered, 2 closed) |
+| `review/RECOVERY_CLOSURE.md` | generated | closure of the last 7 unresolved display externals: 5 values with evidence, 2 negative dispositions; `tools/recovery_closure.py --verify` 7/7 |
+| `review/REASSEMBLY_INDEXC.md` | generated | reassembly of `CLEAR.SR` INDEXC with the closed draft: 3/8 exact, 0 mismatch, 5 unsupported; `.MUL` (closure equate 0o174) verifies |
 
 Regenerate the generated ones (they must never be hand-edited):
 
@@ -61,8 +63,10 @@ python3 tools/align_source.py --all --write   # source/image instruction alignme
 python3 tools/reassemble.py --freeze-file DSPCH.SR --entry 0o15532 --label DSPCHC --out docs/review/frozen_fit_dspch.json
 python3 tools/reassemble.py --frozen docs/review/frozen_fit_dspch.json --file FPCLAS.SR --entry 0o13150 --label FPCODC --words 20 --out docs/review/REASSEMBLY.md
 python3 tools/extref_census.py --write        # external-reference census -> docs/EXTERNAL_SITES.md
+python3 tools/recovery_closure.py --write    # closure evidence -> docs/review/RECOVERY_CLOSURE.md
 python3 tools/make_draft_symms.py             # draft include + ledger -> docs/review/
 python3 tools/reassemble.py --symms docs/review/SMDISP.SYMS.draft --file CODE2.SR --entry 0o3233 --label XEQC --words 25 --out docs/review/REASSEMBLY_XEQC.md
+python3 tools/reassemble.py --symms docs/review/SMDISP.SYMS.draft --file CLEAR.SR --entry 0o14412 --label INDEXC --words 8 --out docs/review/REASSEMBLY_INDEXC.md
 ```
 
 Order matters for the image tools: `analyse_image` → `derive_cell_names` → `zero_page_map`,

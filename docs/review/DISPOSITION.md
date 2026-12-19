@@ -12,31 +12,31 @@ dependency.
 | `ARET` | recovered (cross-file) | 0o155 | 4 file(s): CODE2.SR, DSPCH.SR, FPCLAS.SR, SMFCODE.SR; cross-file | EVAL.SR |
 | `C2` | recovered (single-file) | 0o130 | 1 file(s): SSCAN.SR | PAGE0.SR |
 | `C4` | recovered (cross-file) | 0o132 | 2 file(s): CODE2.SR, DSPCH.SR; cross-file | PAGE0.SR |
-| `CLEAR` | not recovered — declared in DISPLAY.SR (superseded file, not in tree) | — | — | DISPLAY.SR |
+| `CLEAR` | recovered (closure evidence) | 0o6747 | ALTINIT.SR .CLR cell 0o25713 -> 0o6747 -> mem = 0o14124 = CLEARC | DISPLAY.SR |
 | `DHITE` | recovered (single-file) | 0o122 | 1 file(s): ALTINIT.SR | PAGE0.SR |
-| `DWIDE` | not recovered — declared in surviving PAGE0.SR; outside this include | — | — | PAGE0.SR |
+| `DWIDE` | not recovered (closed) — display-configuration constant declared in surviving PAGE0.SR; no image operand anchors it (RECOVERY_CLOSURE.md) | — | — | PAGE0.SR |
 | `ERET` | recovered (cross-file) | 0o157 | 3 file(s): CODE2.SR, FPCLAS.SR, SMFCODE.SR; cross-file | EVAL.SR |
 | `EVAL` | recovered (single-file) | 0o156 | 1 file(s): SSCAN.SR | EVAL.SR |
 | `FECH` | recovered (cross-file) | 0o160 | 4 file(s): CODE2.SR, DSPCH.SR, FPCLAS.SR, SMFCODE.SR; cross-file | EVAL.SR |
-| `FONT` | not recovered — belongs to the lost FONT.SR | — | — | FONT.SR |
+| `FONT` | not recovered (closed) — no image anchor for the pointer cell; font DATA recovered at VMEM 0o41224 by tools/extract_font.py (RECOVERY_CLOSURE.md) | — | — | FONT.SR |
 | `ISIT` | recovered (single-file) | 0o153 | 1 file(s): SSCAN.SR | FUNCS.SR |
 | `IVAL` | recovered (single-file) | 0o163 | 1 file(s): SSCAN.SR | FUNCS.SR |
 | `LINS` | recovered (single-file) | 0o175 | 1 file(s): DSPCH.SR | MEM.SR |
-| `MEMBITS` | not recovered — declared in surviving MEM.SR; outside this include | — | — | MEM.SR |
-| `MUL` | not recovered — declared in surviving ALTINIT.SR; outside this include | — | — | ALTINIT.SR |
+| `MEMBITS` | recovered (closure evidence) | 0o30342 | cell 0o70 = 0o30342; VMEM access mem[MEMBITS+v] (extract_font) | MEM.SR |
+| `MUL` | recovered (closure evidence) | 0o174 | cell 0o174 = 0o26317 = DOMUL (MUL; JMP 0,3); JSR @.MUL at 0o14420 | ALTINIT.SR |
 | `PNT` | recovered (cross-file) | 0o201 | 3 file(s): ALTINIT.SR, SMFCODE.SR, SSCAN.SR; cross-file | MEM.SR |
 | `PTB` | recovered (single-file) | 0o200 | 1 file(s): DSPCH.SR | SSCAN.SR |
-| `SCLAS` | not recovered — declared in surviving PAGE0.SR; outside this include | — | — | PAGE0.SR |
+| `SCLAS` | recovered (closure evidence) | 0o5470 | PAGE0.SR declares 5470; page-zero cell 0o115 = 0o5470; DSPCH 0o15547 | PAGE0.SR |
 | `SINS` | recovered (single-file) | 0o173 | 1 file(s): DSPCH.SR | MEM.SR |
-| `SMF` | not recovered — declared in surviving SSCAN.SR; outside this include | — | — | SSCAN.SR |
+| `SMF` | recovered (closure evidence) | 0o4520 | SSCAN.SR `smf:` aligned at 0o4520 (STA 3,.+2); .SMF: SMF | SSCAN.SR |
 | `SNST` | recovered (single-file) | 0o176 | 1 file(s): DSPCH.SR | MEM.SR |
 | `SSCAN` | recovered (single-file) | 0o177 | 1 file(s): DSPCH.SR | SSCAN.SR |
 | `SVLI` | recovered (single-file) | 0o152 | 1 file(s): SSCAN.SR | FUNCS.SR |
 | `VALUE` | recovered (cross-file) | 0o101 | 4 file(s): CODE2.SR, DSPCH.SR, FPCLAS.SR, SMFCODE.SR; cross-file | PAGE0.SR |
 | `XYBITS` | recovered (single-file) | 0o74 | 1 file(s): ALTINIT.SR | PAGE0.SR |
 
-- recovered: **18** of 25
-- not recovered: **7** (dispositioned above)
+- recovered: **23** of 25
+- not recovered: **2** (dispositioned above)
 
 ## What a recovered value does and does not establish
 
