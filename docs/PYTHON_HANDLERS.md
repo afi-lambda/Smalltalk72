@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (54/54 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (55/55 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -36,6 +36,7 @@ docstring:
 | `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
+| `SSCOD(m)` | CODE 40, SSCAN.SR `SSCODC` | substrector ops on Python str/list strectors, 1-based inclusive bounds clamped by `bound`: 0 fill, 1/2 find first/last byte, 3/4 find first/last non-byte (index or 0), 5/6 copy S2→S1 / S1→S2 (returns dest) |
 | `STCLR(m)` | CODE 52, CLEAR.SR `STCLRC` | clear/fill a display rectangle (5 args: x, width, y, height, clearvalue) on `m.screen` |
 | `STCMP(m)` | CODE 53, CLEAR.SR `STCMPC` | complement a display rectangle (4 args) on `m.screen` |
 | `STBLT(m)` | CODE 54, BLKMV.SR `STBLTC` | move a block (7 args: sx, w, sy, h, dx, dy, mode; mode 0 clears dest, mode 1 overlay) |
@@ -298,3 +299,4 @@ live `3+4\` trace and `st72_font.py` at generation time):
 52. `STBLT` moves pixels (overlay), `STBCL` clears the source outside the destination
 53. `CONVERT` blits the image glyph rows into `m.screen` at (x, y)
 54. `DSPCH` draws its text into `m.screen` with `CONVERT` and advances `x`
+55. `SSCOD` find first/last byte and non-byte, fill, copy both ways

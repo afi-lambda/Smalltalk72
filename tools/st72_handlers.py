@@ -1204,6 +1204,97 @@ def _rect_move(m: Interp, sx: int, w: int, sy: int, dx: int, dy: int, h: int,
                 m.screen[yy * RASTER + xx // 16] &= ~(1 << (15 - xx % 16)) & 0xFFFF
 
 
+def SSCOD(m: Interp):
+    """CODE 40 — SSCAN.SR `SSCODC`: the substrector package (@CODE entry).
+
+       Operation codes (SSCAN.SR header):
+         0  S1[LB1 to UB1] _ all BYTE        (propagate)
+         1  S1[LB1 to UB1] find first BYTE
+         2  S1[LB1 to UB1] find last BYTE
+         3  S1[LB1 to UB1] find first non BYTE
+         4  S1[LB1 to UB1] find last non BYTE
+         5  S1[LB1 to UB1] _ S2[LB2 to UB2]  (copy S2 into S1)
+         6  S2[LB2 to UB2] _ S1[LB1 to UB1]  (copy S1 into S2)
+       Activation fields: OP, BYTE, S1, LB1, UB1, S2, LB2, UB2.
+       SSCODC: jsr garg (ARG0..ARG7) ; S1 class: SCLAS string or vector ;
+               byte = IVAL(BYTE) ; bound clamps lb >= 1 and ub <= length ;
+               jsr sscan (jump table: PROPA, FFB, FLB, FFNB, FLNB, C12, C21) ;
+               integer result -> INTN/SVLI ; strector result -> SVAL.
+       Model: S1/S2 are a Python str (string; elements are character codes) or list
+       (vector of ints); bounds are 1-based inclusive as in the image; finds return
+       the 1-based index or 0; copies (5/6) return the destination strector; op 0
+       stores chr/val into S1 (a str destination is replaced in the frame args) and
+       returns the byte."""
+    m.trace.append("SSCOD")
+    a = cur(m).args
+    if len(a) < 8:
+        raise ST72Error("SSCOD: needs 8 arguments (OP, BYTE, S1, LB1, UB1, S2, LB2, UB2)")
+    op = _arg_int(a[0])
+    byte = _arg_int(a[1])
+    s1 = a[2]
+    lb1, ub1 = _arg_int(a[3]), _arg_int(a[4])
+    s2 = a[5]
+    lb2, ub2 = _arg_int(a[6]), _arg_int(a[7])
+
+    def clamp(s, lb, ub):
+        return max(lb, 1), min(ub, len(s))
+
+    def get(s, i):
+        v = s[i - 1]
+        return ord(v) if isinstance(v, str) else int(v)
+
+    def put(s, i, val):
+        if isinstance(s, str):
+            return s[:i - 1] + chr(val & 0xFF) + s[i:]
+        s[i - 1] = val
+        return s
+
+    def int_result(res):
+        m.a0 = res
+        m.value = INTN(res)
+        SVLI(m)
+        return ERET(m)
+
+    def str_result(res):
+        m.a0 = res
+        SVAL(m)
+        return ERET(m)
+
+    if op in (1, 2, 3, 4):
+        lb1, ub1 = clamp(s1, lb1, ub1)
+        idxs = list(range(lb1, ub1 + 1))
+        if op in (2, 4):
+            idxs.reverse()
+        for i in idxs:
+            hit = get(s1, i) == byte
+            if hit == (op in (1, 2)):
+                return int_result(i)
+        return int_result(0)
+    if op == 0:
+        lb1, ub1 = clamp(s1, lb1, ub1)
+        for i in range(lb1, ub1 + 1):
+            s1 = put(s1, i, byte)
+        a[2] = s1
+        return int_result(byte)
+    if op == 5:                                  # S1 <- S2
+        lb1, ub1 = clamp(s1, lb1, ub1)
+        lb2, ub2 = clamp(s2, lb2, ub2)
+        n = min(ub1 - lb1 + 1, ub2 - lb2 + 1)
+        for k in range(max(0, n)):
+            s1 = put(s1, lb1 + k, get(s2, lb2 + k))
+        a[2] = s1
+        return str_result(s1)
+    if op == 6:                                  # S2 <- S1
+        lb1, ub1 = clamp(s1, lb1, ub1)
+        lb2, ub2 = clamp(s2, lb2, ub2)
+        n = min(ub1 - lb1 + 1, ub2 - lb2 + 1)
+        for k in range(max(0, n)):
+            s2 = put(s2, lb2 + k, get(s1, lb1 + k))
+        a[5] = s2
+        return str_result(s2)
+    raise ST72Error(f"SSCOD: unknown operation {op}")
+
+
 def STCLR(m: Interp):
     """CODE 52 — CLEAR.SR `STCLRC`: block store clear — clear/fill a display rectangle.
 
@@ -1828,7 +1919,7 @@ IMPLEMENTED = {
     "QUOT1": QUOT1, "PUT1": PUT1, "GET1": GET1, "QFET": QFET, "PEEKR": PEEKR,
     "MEM1": MEM1, "APLY1": APLY1, "LEECH": LEECH, "EQ1": EQ1, "READ1": READ1,
     "TO1": TO1, "XEQ": XEQ, "USERL": USERL, "STOP": STOP, "FILIN": FILIN,
-    "STCLR": STCLR, "STCMP": STCMP, "STBLT": STBLT, "STBCL": STBCL,
+    "STCLR": STCLR, "STCMP": STCMP, "STBLT": STBLT, "STBCL": STBCL, "SSCOD": SSCOD,
 }
 
 
@@ -2548,6 +2639,41 @@ def main() -> int:
           f"echo 'A' word1=0o{mde.screen[543 * 32 + 1]:o} x={mde.scr_x}")
     checks.append(("DSPCH draws its text into m.screen with CONVERT and advances x",
                    ok54))
+
+    # 55. SSCOD: substrector ops — find first/last byte (str), fill, copy both ways
+    ms1 = Interp()
+    ms1.frames.append(Frame("eval", [1, ord("l"), "hello", 1, 5, None, 0, 0]))
+    f_first = SSCOD(ms1)                              # find first 'l' in "hello"
+    ms2 = Interp()
+    ms2.frames.append(Frame("eval", [2, ord("l"), "hello", 1, 5, None, 0, 0]))
+    f_last = SSCOD(ms2)                               # find last 'l'
+    ms3 = Interp()
+    ms3.frames.append(Frame("eval", [3, ord("e"), "hello", 1, 5, None, 0, 0]))
+    f_nb = SSCOD(ms3)                                 # first non-'e' -> 1
+    ms4 = Interp()
+    ms4.frames.append(Frame("eval", [4, ord("a"), "aaa", 1, 3, None, 0, 0]))
+    f_none = SSCOD(ms4)                               # last non-'a' -> 0
+    vec = [0, 0, 0, 0]
+    src = [1, 2, 3]
+    ms5 = Interp()
+    ms5.frames.append(Frame("eval", [5, 0, vec, 1, 4, src, 1, 3]))
+    c1 = SSCOD(ms5)
+    dst2 = [0, 0]
+    ms6 = Interp()
+    ms6.frames.append(Frame("eval", [6, 0, [7, 8], 1, 2, dst2, 1, 2]))
+    c2 = SSCOD(ms6)
+    fill = [0, 0, 0, 0]
+    ms7 = Interp()
+    ms7.frames.append(Frame("eval", [0, 9, fill, 2, 3, None, 0, 0]))
+    fb = SSCOD(ms7)
+    print(f"SSCOD: first l={f_first}, last l={f_last}, first non-e={f_nb}, "
+          f"last non-a={f_none}; copy5 vec={vec} ret={c1}; copy6 dst2={dst2} "
+          f"ret={c2}; fill={fill} byte={fb}")
+    checks.append(("SSCOD find first/last byte and non-byte, fill, copy both ways",
+                   f_first == 3 and f_last == 4 and f_nb == 1 and f_none == 0
+                   and vec == [1, 2, 3, 0] and c1 is vec
+                   and dst2 == [7, 8] and c2 is dst2
+                   and fill == [0, 9, 9, 0] and fb == 9))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
