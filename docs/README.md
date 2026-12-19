@@ -16,6 +16,10 @@ additions.
 | `img/eval-loop.svg` | generated | token stream → EVAL → CODE table → handler |
 | `img/modules.svg` | generated | module stack with in-degree counts |
 | `img/coverage.svg` | generated | the four builds, linkable vs missing |
+| `img/handlers-loop.svg` | generated | Python handler model: `put_kb` → `keyboard_loop` → `KYBD`/`DSPCH`/do-it, live `3+4\` trace, `dispatch(code, m)` table |
+| `img/num1-dispatch.svg` | generated | `NUM1`: TAB1 lookup, the 16-slot operator jump table (`OPS[OPIX]`), `INTNR`/`RSELFC`/`RFALSE`, verified results |
+| `img/handler-status.svg` | generated | all 56 CODE slots: 23 implemented vs 33 stubs, owner file per slot |
+| `img/screen-and-trace.svg` | generated | key → model → `redraw()` → dirty-word blit → Termux:X11, with the 512×684 screen layout and the parity proof |
 | `MISSING.md` | hand-written | what is absent, what it blocks, what is recoverable |
 | `RECOVERY.md` | hand-written | what the working memory image can and cannot give back, with a cost ladder |
 | `IMAGE_MAP.md` | generated | CODE 0–55 → cell → routine address in `bkupmem.js` |
@@ -44,6 +48,7 @@ cd ~/smalltalk72-nova-sources
 python3 tools/sources_inventory.py --print-summary
 python3 tools/code_table.py          # add --python-repo DIR to change the cross-map target
 python3 tools/diagrams.py            # rewrites docs/img/*.svg
+python3 tools/diagrams_handlers.py   # rewrites the 4 handler-model SVGs
 python3 tools/analyse_image.py       # reads bkupmem.js, rewrites docs/IMAGE_MAP.md
 python3 tools/cfg.py                 # code/data map; run before derive_cell_names
 python3 tools/derive_cell_names.py   # aligns sources with disassembly -> docs/CELL_NAMES.md

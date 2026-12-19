@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="880"
+     viewBox="0 0 1180 880" role="img" aria-label="The Python handler model: the keyboard loop and the dispatch table">
+<title>The Python handler model: the keyboard loop and the dispatch table</title>
+<desc>tools/st72_handlers.py. A key goes into a queue, keyboard_loop() calls the CODE handlers by number, doit() runs NUM1. Counts and the trace are read from the code when this SVG is generated.</desc>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+          orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b1b"/></marker>
+</defs>
+<rect x="0" y="0" width="1180" height="880" fill="#fbfbfa"/>
+<text x="30" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="bold">The Python handler model: the keyboard loop and the dispatch table</text>
+<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">tools/st72_handlers.py. A key goes into a queue, keyboard_loop() calls the CODE handlers by number, doit() runs NUM1. Counts and the trace are read from the code</text>
+<text x="30" y="79.875" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">when this SVG is generated.</text>
+<rect x="40" y="100" width="620" height="66" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="52" y="121" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">H.put_kb(m, ch)  — the keyboard queue</text>
+<text x="52" y="139" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">code = 10 if ch in ('\\', '\n') else ord(ch)</text>
+<text x="52" y="153.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.kbq[m.kbpw] = code; m.kbpw = (m.kbpw + 1) mod 0o100 (ring 0o60..0o100)</text>
+<rect x="40" y="182" width="620" height="58" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="52" y="203" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">keyboard_loop(m)  — the while True loop</text>
+<text x="52" y="221" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.value = 0; r = KYBD(m) # CODE 20: TTGETC → KBCKC pops the queue</text>
+<text x="52" y="235.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">r is the character code, or None when KBPR == KBPW</text>
+<rect x="40" y="256" width="620" height="42" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="52" y="277" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">KBCKC: KBPR == KBPW  (queue empty?)</text>
+<text x="52" y="295" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">yes → return m (m.waiting = True: idle in the TTGETC wait loop)</text>
+<rect x="40" y="360" width="620" height="44" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="52" y="381" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">r == 10  ?   (do-it character: '\' or Return)</text>
+<text x="52" y="399" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">no → echo path yes → do-it path</text>
+<rect x="40" y="420" width="300" height="100" rx="6" fill="#ffffff" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="52" y="441" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">echo (any other key)</text>
+<text x="52" y="459" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.buf += chr(r)</text>
+<text x="52" y="473.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.a0 = r</text>
+<text x="52" y="487.4" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">DSPCH(m) — CODE 51</text>
+<text x="52" y="501.59999999999997" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.out += chr(48 + digit) or chr(code)</text>
+<text x="52" y="515.8" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">→ one character on the input line</text>
+<rect x="360" y="420" width="300" height="100" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="372" y="441" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">do-it  (r == 10)</text>
+<text x="372" y="459" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">doit(m, m.buf)</text>
+<text x="372" y="473.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">NUM1 → OPS[OPIX] → INTNR → ERET</text>
+<text x="372" y="487.4" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.last_result = m.value</text>
+<text x="372" y="501.59999999999997" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">DSPCH(m) → result line</text>
+<text x="372" y="515.8" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.buf = ''</text>
+<rect x="40" y="538" width="620" height="42" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="52" y="559" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">back to KYBD  (while True)</text>
+<text x="52" y="577" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">the loop only returns when the queue is empty</text>
+<path d="M 40 559 L 22 559 L 22 211 L 40 211" fill="none" stroke="#5b5b5b" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="8" y="390" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10" fill="#8a8a8a" text-anchor="start" font-weight="normal">loop</text>
+<text x="40" y="612" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="bold">trace of one line — put_kb('3','+','4','\\') then keyboard_loop(m)  (names appended by each handler):</text>
+<rect x="40" y="622" width="620" height="150" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="52" y="646" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">KYBD → DSPCH → KYBD → DSPCH → KYBD → DSPCH → KYBD → NUM1 → NUM20 → INTNR → ERET → DSPCH →</text>
+<text x="52" y="661" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">display:NUM1 → display:NUM20 → display:INTNR → display:ERET → KYBD</text>
+<text x="52" y="688" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">m.out = ['3', '+', '4', '7']   m.last_result = 7   m.waiting = True   m.buf = ''</text>
+<text x="700" y="112" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="bold">dispatch(code, m) — the image's JMP @0,3</text>
+<rect x="700" y="122" width="440" height="84" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="712" y="143" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">HANDLERS[code](m)</text>
+<text x="712" y="161" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">56 slot functions, names from docs/code_table.json</text>
+<text x="712" y="174.7" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">23 implemented (green) · 33 stubs (grey, NotImplementedError)</text>
+<text x="712" y="188.39999999999998" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">build_registry() fills one entry per CODE slot</text>
+<rect x="700" y="212" width="440" height="122" rx="6" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="712" y="233" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f7d4f" text-anchor="start" font-weight="bold">implemented slots (23)</text>
+<text x="712" y="252" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">AGAIN, APRET, ATOM1, DONE1, DSPCH, EMPT1, FET1, FOR1, FPCOD, GET1,</text>
+<text x="712" y="267" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">ISNEW, KYBD, MAT1, NULL, NUM1, PEEKR, PUT1, QFET, QUOT1, RDSCAN,</text>
+<text x="712" y="282" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">RPT1, SEQNC, STRVE</text>
+<rect x="700" y="348" width="440" height="150" rx="6" fill="#ffffff" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="712" y="369" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="start" font-weight="bold">m : Interp — state the handlers share</text>
+<text x="712" y="389" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">a0 a1 a2 a3 — the four ACs</text>
+<text x="712" y="404.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">value — VALUE cell (SVAL / SVLI store it)</text>
+<text x="712" y="420.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">src, pos — message text + token pointer</text>
+<text x="712" y="435.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">buf — typed line   out — display chars</text>
+<text x="712" y="451.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">trace — names of the handlers called</text>
+<text x="712" y="466.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">kbq, kbpr, kbpw — keyboard queue</text>
+<text x="712" y="482.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">glob, frames, inst, self_val, seqpos, last_result</text>
+<rect x="700" y="512" width="440" height="96" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="712" y="533" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">what this loop is (and is not)</text>
+<text x="712" y="551" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">No Nova CPU runs here: keyboard_loop() calls the Python</text>
+<text x="712" y="565.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">handlers directly; each docstring cites its CODE.SR routine</text>
+<text x="712" y="579.4000000000001" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">and source lines. trace records the same call order as the</text>
+<text x="712" y="593.6000000000001" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">image's own 3+4 burst (KYBD → DSPCH ×3 → NUM1 → NUM20 → INTNR →</text>
+<text x="712" y="607.8000000000002" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">ERET → DSPCH → KYBD).</text>
+<rect x="700" y="622" width="440" height="74" rx="6" fill="#ffffff" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="712" y="643" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">next diagram: NUM1 → num1-dispatch.svg</text>
+<text x="712" y="661" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">the number class looks the next token up in TAB1 and jumps</text>
+<text x="712" y="675.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">through the 16-entry operator table (OPS[OPIX]).</text>
+<rect x="700" y="710" width="440" height="62" rx="6" fill="#ffffff" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="712" y="731" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">next diagram: status → handler-status.svg</text>
+<text x="712" y="749" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">all 56 CODE slots, which are implemented and which are stubs.</text>
+<rect x="40" y="790" width="1100" height="56" rx="6" fill="#ffffff" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="52" y="811" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">gates</text>
+<text x="52" y="829" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">st72_handlers.py --verify 23 implemented · 37/37 checks · st72_pygame.py --verify 6/6 · display_parity.py 0 differing words</text>
+</svg>

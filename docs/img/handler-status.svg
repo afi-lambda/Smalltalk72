@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="840"
+     viewBox="0 0 1180 840" role="img" aria-label="The 56 CODE slots: which handlers exist in the Python model">
+<title>The 56 CODE slots: which handlers exist in the Python model</title>
+<desc>One cell per CODE slot (number, handler name, owning source file). Green = a transliterated function in tools/st72_handlers.py; grey = the stub that raises NotImplementedError. Read from docs/code_table.json + IMPLEMENTED at generation.</desc>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+          orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b1b"/></marker>
+</defs>
+<rect x="0" y="0" width="1180" height="840" fill="#fbfbfa"/>
+<text x="30" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="bold">The 56 CODE slots: which handlers exist in the Python model</text>
+<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">One cell per CODE slot (number, handler name, owning source file). Green = a transliterated function in tools/st72_handlers.py; grey = the stub that raises</text>
+<text x="30" y="79.875" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError. Read from docs/code_table.json + IMPLEMENTED at generation.</text>
+<rect x="880" y="86" width="18" height="18" rx="3" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="904" y="100" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">implemented (23)</text>
+<rect x="1030" y="86" width="18" height="18" rx="3" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="1054" y="100" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">stub (33)</text>
+<rect x="30" y="110" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="38" y="127" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 0</text>
+<text x="60" y="128" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">X1</text>
+<text x="38" y="144" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="38" y="159" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">COMM.SR</text>
+<rect x="170" y="110" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="178" y="127" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 1</text>
+<text x="200" y="128" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">RPT1</text>
+<text x="178" y="144" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="178" y="159" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="310" y="110" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="318" y="127" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 2</text>
+<text x="340" y="128" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">READ1</text>
+<text x="318" y="144" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="318" y="159" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CRUTCH.SR</text>
+<rect x="450" y="110" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="458" y="127" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 3</text>
+<text x="480" y="128" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">STRVE</text>
+<text x="458" y="144" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="458" y="159" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE2.SR</text>
+<rect x="590" y="110" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="598" y="127" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 4</text>
+<text x="620" y="128" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">NUM1</text>
+<text x="598" y="144" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="598" y="159" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="730" y="110" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="738" y="127" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 5</text>
+<text x="760" y="128" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">ISNEW</text>
+<text x="738" y="144" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="738" y="159" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="870" y="110" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="878" y="127" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 6</text>
+<text x="900" y="128" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">AGAIN</text>
+<text x="878" y="144" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="878" y="159" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="1010" y="110" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="1018" y="127" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 7</text>
+<text x="1040" y="128" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">USERL</text>
+<text x="1018" y="144" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="1018" y="159" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CRUTCH.SR</text>
+<rect x="30" y="176" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="38" y="193" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 8</text>
+<text x="60" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">STOP</text>
+<text x="38" y="210" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="38" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CRUTCH.SR</text>
+<rect x="170" y="176" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="178" y="193" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 9</text>
+<text x="200" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">QUOT1</text>
+<text x="178" y="210" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="178" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="310" y="176" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="318" y="193" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">10</text>
+<text x="340" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">APLY1</text>
+<text x="318" y="210" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="318" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE2.SR</text>
+<rect x="450" y="176" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="458" y="193" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">11</text>
+<text x="480" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">EMPT1</text>
+<text x="458" y="210" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="458" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="590" y="176" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="598" y="193" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">12</text>
+<text x="620" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">PUT1</text>
+<text x="598" y="210" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="598" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="730" y="176" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="738" y="193" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">13</text>
+<text x="760" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">APRET</text>
+<text x="738" y="210" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="738" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="870" y="176" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="878" y="193" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">14</text>
+<text x="900" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">RDSCAN</text>
+<text x="878" y="210" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="878" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">READ.SR</text>
+<rect x="1010" y="176" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="1018" y="193" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">15</text>
+<text x="1040" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">EQ1</text>
+<text x="1018" y="210" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="1018" y="225" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="30" y="242" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="38" y="259" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">16</text>
+<text x="60" y="260" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">FILIN</text>
+<text x="38" y="276" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="38" y="291" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CRUTCH.SR</text>
+<rect x="170" y="242" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="178" y="259" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">17</text>
+<text x="200" y="260" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">MAT1</text>
+<text x="178" y="276" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="178" y="291" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="310" y="242" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="318" y="259" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">18</text>
+<text x="340" y="260" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">FET1</text>
+<text x="318" y="276" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="318" y="291" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="450" y="242" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="458" y="259" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">19</text>
+<text x="480" y="260" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">TO1</text>
+<text x="458" y="276" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="458" y="291" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="590" y="242" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="598" y="259" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">20</text>
+<text x="620" y="260" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">KYBD</text>
+<text x="598" y="276" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="598" y="291" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE2.SR</text>
+<rect x="730" y="242" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="738" y="259" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">21</text>
+<text x="760" y="260" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">TURTL</text>
+<text x="738" y="276" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="738" y="291" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">TURTL.SR</text>
+<rect x="870" y="242" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="878" y="259" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">22</text>
+<text x="900" y="260" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">SEQNC</text>
+<text x="878" y="276" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="878" y="291" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">READ.SR</text>
+<rect x="1010" y="242" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="1018" y="259" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">23</text>
+<text x="1040" y="260" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">X1</text>
+<text x="1018" y="276" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="1018" y="291" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">COMM.SR</text>
+<rect x="30" y="308" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="38" y="325" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">24</text>
+<text x="60" y="326" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">FOR1</text>
+<text x="38" y="342" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="38" y="357" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE2.SR</text>
+<rect x="170" y="308" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="178" y="325" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">25</text>
+<text x="200" y="326" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">DONE1</text>
+<text x="178" y="342" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="178" y="357" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="310" y="308" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="318" y="325" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">26</text>
+<text x="340" y="326" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">MEM1</text>
+<text x="318" y="342" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="318" y="357" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="450" y="308" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="458" y="325" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">27</text>
+<text x="480" y="326" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">LEECH</text>
+<text x="458" y="342" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="458" y="357" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE2.SR</text>
+<rect x="590" y="308" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="598" y="325" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">28</text>
+<text x="620" y="326" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">GET1</text>
+<text x="598" y="342" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="598" y="357" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="730" y="308" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="738" y="325" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">29</text>
+<text x="760" y="326" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">ATOM1</text>
+<text x="738" y="342" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="738" y="357" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="870" y="308" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="878" y="325" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">30</text>
+<text x="900" y="326" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">XEQ</text>
+<text x="878" y="342" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="878" y="357" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE2.SR</text>
+<rect x="1010" y="308" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="1018" y="325" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">31</text>
+<text x="1040" y="326" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">JUNTA</text>
+<text x="1018" y="342" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="1018" y="357" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">ALTINIT.SR</text>
+<rect x="30" y="374" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="38" y="391" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">32</text>
+<text x="60" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">VFLUSH</text>
+<text x="38" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="38" y="423" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">ALTINIT.SR</text>
+<rect x="170" y="374" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="178" y="391" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">33</text>
+<text x="200" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">ONEWAY</text>
+<text x="178" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="178" y="423" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">BLAST.SR</text>
+<rect x="310" y="374" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="318" y="391" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">34</text>
+<text x="340" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">TWOWAY</text>
+<text x="318" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="318" y="423" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">BLAST.SR</text>
+<rect x="450" y="374" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="458" y="391" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">35</text>
+<text x="480" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">MOUSE</text>
+<text x="458" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="458" y="423" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">ALTINIT.SR</text>
+<rect x="590" y="374" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="598" y="391" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">36</text>
+<text x="620" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">QFET</text>
+<text x="598" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="598" y="423" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="730" y="374" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="738" y="391" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">37</text>
+<text x="760" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">NULL</text>
+<text x="738" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="738" y="423" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="870" y="374" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="878" y="391" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">38</text>
+<text x="900" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">XPAND</text>
+<text x="878" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="878" y="423" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">ALTINIT.SR</text>
+<rect x="1010" y="374" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="1018" y="391" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">39</text>
+<text x="1040" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">PEEKR</text>
+<text x="1018" y="408" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="1018" y="423" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CODE.SR</text>
+<rect x="30" y="440" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="38" y="457" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">40</text>
+<text x="60" y="458" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">SSCOD</text>
+<text x="38" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="38" y="489" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">SSCAN.SR</text>
+<rect x="170" y="440" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="178" y="457" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">41</text>
+<text x="200" y="458" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">X1</text>
+<text x="178" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="178" y="489" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">COMM.SR</text>
+<rect x="310" y="440" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="318" y="457" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">42</text>
+<text x="340" y="458" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">FPCOD</text>
+<text x="318" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="318" y="489" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">FPCLAS.SR</text>
+<rect x="450" y="440" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="458" y="457" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">43</text>
+<text x="480" y="458" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">SPLOT</text>
+<text x="458" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="458" y="489" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">—</text>
+<rect x="590" y="440" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="598" y="457" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">44</text>
+<text x="620" y="458" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">X1</text>
+<text x="598" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="598" y="489" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">COMM.SR</text>
+<rect x="730" y="440" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="738" y="457" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">45</text>
+<text x="760" y="458" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">X1</text>
+<text x="738" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="738" y="489" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">COMM.SR</text>
+<rect x="870" y="440" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="878" y="457" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">46</text>
+<text x="900" y="458" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">X1</text>
+<text x="878" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="878" y="489" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">COMM.SR</text>
+<rect x="1010" y="440" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="1018" y="457" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">47</text>
+<text x="1040" y="458" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">X1</text>
+<text x="1018" y="474" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="1018" y="489" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">COMM.SR</text>
+<rect x="30" y="506" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="38" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">48</text>
+<text x="60" y="524" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">X1</text>
+<text x="38" y="540" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="38" y="555" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">COMM.SR</text>
+<rect x="170" y="506" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="178" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">49</text>
+<text x="200" y="524" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">X1</text>
+<text x="178" y="540" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="178" y="555" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">COMM.SR</text>
+<rect x="310" y="506" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="318" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">50</text>
+<text x="340" y="524" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">FCODE</text>
+<text x="318" y="540" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="318" y="555" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">SMFCODE.SR</text>
+<rect x="450" y="506" width="133" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="458" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">51</text>
+<text x="480" y="524" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">DSPCH</text>
+<text x="458" y="540" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.2" fill="#2f7d4f" text-anchor="start" font-weight="normal">implemented</text>
+<text x="458" y="555" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">DSPCH.SR</text>
+<rect x="590" y="506" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="598" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">52</text>
+<text x="620" y="524" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">STCLR</text>
+<text x="598" y="540" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="598" y="555" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CLEAR.SR</text>
+<rect x="730" y="506" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="738" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">53</text>
+<text x="760" y="524" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">STCMP</text>
+<text x="738" y="540" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="738" y="555" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">CLEAR.SR</text>
+<rect x="870" y="506" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="878" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">54</text>
+<text x="900" y="524" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">STBLT</text>
+<text x="878" y="540" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="878" y="555" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">BLKMV.SR</text>
+<rect x="1010" y="506" width="133" height="58" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="1018" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">55</text>
+<text x="1040" y="524" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">STBCL</text>
+<text x="1018" y="540" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError</text>
+<text x="1018" y="555" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#8a8a8a" text-anchor="start" font-weight="normal">BLKMV.SR</text>
+<rect x="30" y="594" width="1120" height="150" rx="6" fill="#ffffff" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="44" y="616" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="bold">what remains — 33 stub slots</text>
+<text x="44" y="636" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">X1(0), READ1(2), USERL(7), STOP(8), APLY1(10), EQ1(15), FILIN(16), TO1(19), TURTL(21), X1(23), MEM1(26), LEECH(27), XEQ(30), JUNTA(31), VFLUSH(32), ONEWAY(33), TWOWAY(34),</text>
+<text x="44" y="651" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">MOUSE(35), XPAND(38), SSCOD(40), X1(41), SPLOT(43), X1(44), X1(45), X1(46), X1(47), X1(48), X1(49), FCODE(50), STCLR(52), STCMP(53), STBLT(54), STBCL(55)</text>
+<text x="44" y="676" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5b5b5b" text-anchor="start" font-weight="bold">model gaps inside the implemented part:</text>
+<text x="44" y="691" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#5b5b5b" text-anchor="start" font-weight="normal">EVAL is a token-loop subset (no stream templates/apply); DSPCH multi-digit conversion; DSPCH appends m.out (no CONVERT framebuffer write);</text>
+<text x="44" y="706" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#5b5b5b" text-anchor="start" font-weight="normal">SVAL/SVLI/INTN/ERET/FALS are stubs; instances and tables are dicts; RDSCAN reads m.src text.</text>
+<rect x="30" y="760" width="1120" height="46" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="42" y="781" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">gates</text>
+<text x="42" y="799" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">st72_handlers.py --verify 37/37 · st72_pygame.py --verify 6/6 · display_parity.py: 0 differing words · extract_font.py --verify 4/4</text>
+</svg>

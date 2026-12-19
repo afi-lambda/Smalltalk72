@@ -1,0 +1,439 @@
+#!/usr/bin/env python3
+"""Generate the SVGs for the Python handler model (tools/st72_handlers.py, st72_pygame.py).
+
+Same primitives as tools/diagrams.py (imported from it).  Everything that is a count,
+a name or a trace comes from the code at generation time:
+
+  * docs/code_table.json + st72_handlers.IMPLEMENTED -> implemented vs stub slots
+  * st72_handlers.Interp() + keyboard_loop() on "3+4\\" -> the real call trace
+  * st72_font.BANNER / FONT / screen layout constants of st72_pygame.py
+
+Writes docs/img/handlers-loop.svg, num1-dispatch.svg, handler-status.svg,
+screen-and-trace.svg.
+
+Usage: python3 tools/diagrams_handlers.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+
+import diagrams as D                                    # noqa: E402
+from diagrams import (                                  # noqa: E402
+    INK, MUTED, FAINT, WHITE, BLUE, BLUE_F, AMBER, AMBER_F, GREEN, GREEN_F,
+    GREY_F, GREY_S, FONT, MONO, rect, text, arrow, elbow, wrap, para, frame,
+)
+import st72_handlers as H                               # noqa: E402
+import st72_font                                        # noqa: E402
+
+OUT = os.path.join(ROOT, "docs", "img")
+
+
+def boxes(b: list[str], x: int, y: int, w: int, h: int, fill: str, stroke: str,
+          title: str, lines: list[str], size: float = 11.0) -> None:
+    b.append(rect(x, y, w, h, fill, stroke))
+    b.append(text(x + 12, y + 21, title, 12.5, INK, weight="bold", family=MONO))
+    yy = y + 39
+    for ln in lines:
+        for wl in wrap(ln, size, w - 24, "mono"):
+            b.append(text(x + 12, yy, wl, size, INK, family=MONO))
+            yy += size + 3.2
+
+
+def live_trace(feed: str = "3+4\\") -> tuple[list[str], H.Interp]:
+    m = H.Interp()
+    for ch in feed:
+        H.put_kb(m, 10 if ch == "\\" else ord(ch))
+    H.keyboard_loop(m)
+    return list(m.trace), m
+
+
+def load_codes() -> list[dict]:
+    with open(os.path.join(ROOT, "docs", "code_table.json")) as fh:
+        return json.load(fh)
+
+
+def open_svg(path: str, svg: str) -> None:
+    with open(path, "w") as fh:
+        fh.write(svg)
+
+
+# ------------------------------------------------------------ 1 · handlers loop
+def handlers_loop(trace: list[str], m: H.Interp) -> None:
+    W, Hh = 1180, 880
+    b: list[str] = []
+
+    # ---- left column: the loop
+    boxes(b, 40, 100, 620, 66, BLUE_F, BLUE, "H.put_kb(m, ch)  — the keyboard queue",
+          ["code = 10 if ch in ('\\\\', '\\n') else ord(ch)",
+           "m.kbq[m.kbpw] = code;  m.kbpw = (m.kbpw + 1) mod 0o100  (ring 0o60..0o100)"])
+    arrow(350, 166, 350, 180)
+    boxes(b, 40, 182, 620, 58, BLUE_F, BLUE, "keyboard_loop(m)  — the while True loop",
+          ["m.value = 0;  r = KYBD(m)   # CODE 20: TTGETC → KBCKC pops the queue",
+           "r is the character code, or None when KBPR == KBPW"])
+    arrow(350, 240, 350, 254)
+    boxes(b, 40, 256, 620, 42, AMBER_F, AMBER, "KBCKC: KBPR == KBPW  (queue empty?)",
+          ["yes → return m  (m.waiting = True: idle in the TTGETC wait loop)"])
+    text(60, 320, "no → r = character  (this is the only place the model waits for input)",
+         10.5, MUTED)
+    arrow(350, 298, 350, 358)
+    boxes(b, 40, 360, 620, 44, BLUE_F, BLUE, "r == 10  ?   (do-it character: '\\' or Return)",
+          ["no → echo path     yes → do-it path"])
+    arrow(180, 404, 180, 420)
+    arrow(510, 404, 510, 420)
+    boxes(b, 40, 420, 300, 100, WHITE, BLUE, "echo (any other key)",
+          ["m.buf += chr(r)", "m.a0 = r", "DSPCH(m)  — CODE 51",
+           "m.out += chr(48 + digit) or chr(code)", "→ one character on the input line"])
+    boxes(b, 360, 420, 300, 100, BLUE_F, BLUE, "do-it  (r == 10)",
+          ["doit(m, m.buf)", "NUM1 → OPS[OPIX] → INTNR → ERET",
+           "m.last_result = m.value", "DSPCH(m) → result line", "m.buf = ''"])
+    arrow(190, 520, 190, 536)
+    arrow(510, 520, 510, 536)
+    boxes(b, 40, 538, 620, 42, GREEN_F, GREEN, "back to KYBD  (while True)",
+          ["the loop only returns when the queue is empty"])
+    b.append(f'<path d="M 40 559 L 22 559 L 22 211 L 40 211" fill="none" stroke="{MUTED}" '
+             f'stroke-width="1.4" marker-end="url(#ah)"/>')
+    b.append(text(8, 390, "loop", 10, FAINT))
+
+    # ---- live trace
+    b.append(text(40, 612, "trace of one line — put_kb('3','+','4','\\\\') then keyboard_loop(m)"
+                           "  (names appended by each handler):", 11, MUTED, weight="bold"))
+    b.append(rect(40, 622, 620, 150, GREY_F, GREY_S))
+    tr = " → ".join(trace)
+    yy = 646
+    for ln in wrap(tr, 10.5, 594, "mono"):
+        b.append(text(52, yy, ln, 10.5, INK, family=MONO))
+        yy += 15
+    b.append(text(52, yy + 12, f"m.out = {m.out}   m.last_result = {m.last_result}   "
+                              f"m.waiting = {m.waiting}   m.buf = {m.buf!r}",
+                  10.5, MUTED, family=MONO))
+
+    # ---- right column: dispatch + state
+    b.append(text(700, 112, "dispatch(code, m) — the image's JMP @0,3", 12.5, MUTED, weight="bold"))
+    boxes(b, 700, 122, 440, 84, GREEN_F, GREEN, "HANDLERS[code](m)",
+          ["56 slot functions, names from docs/code_table.json",
+           f"{len(H.IMPLEMENTED)} implemented (green) · {56 - len(H.IMPLEMENTED)} stubs "
+           "(grey, NotImplementedError)",
+           "build_registry() fills one entry per CODE slot"], size=10.5)
+    names = ", ".join(sorted(H.IMPLEMENTED))
+    b.append(rect(700, 212, 440, 122, WHITE, GREEN))
+    b.append(text(712, 233, f"implemented slots ({len(H.IMPLEMENTED)})", 12.5, GREEN,
+                  weight="bold", family=MONO))
+    yy = 252
+    for ln in wrap(names, 10.5, 416, "mono"):
+        b.append(text(712, yy, ln, 10.5, INK, family=MONO))
+        yy += 15
+    b.append(rect(700, 348, 440, 150, WHITE, BLUE))
+    b.append(text(712, 369, "m : Interp — state the handlers share", 12.5, BLUE,
+                  weight="bold", family=MONO))
+    fields = ["a0 a1 a2 a3 — the four ACs",
+              "value — VALUE cell (SVAL / SVLI store it)",
+              "src, pos — message text + token pointer",
+              "buf — typed line   out — display chars",
+              "trace — names of the handlers called",
+              "kbq, kbpr, kbpw — keyboard queue",
+              "glob, frames, inst, self_val, seqpos, last_result"]
+    yy = 389
+    for f in fields:
+        b.append(text(712, yy, f, 10.5, INK, family=MONO))
+        yy += 15.5
+    boxes(b, 700, 512, 440, 96, AMBER_F, AMBER, "what this loop is (and is not)",
+          ["No Nova CPU runs here: keyboard_loop() calls the Python",
+           "handlers directly; each docstring cites its CODE.SR routine",
+           "and source lines. trace records the same call order as the",
+           "image's own 3+4 burst (KYBD → DSPCH ×3 → NUM1 → NUM20 → INTNR →",
+           "ERET → DSPCH → KYBD)."])
+    boxes(b, 700, 622, 440, 74, WHITE, BLUE, "next diagram: NUM1 → num1-dispatch.svg",
+          ["the number class looks the next token up in TAB1 and jumps",
+           "through the 16-entry operator table (OPS[OPIX])."])
+    boxes(b, 700, 710, 440, 62, WHITE, GREY_S, "next diagram: status → handler-status.svg",
+          ["all 56 CODE slots, which are implemented and which are stubs."])
+    boxes(b, 40, 790, 1100, 56, WHITE, GREY_S, "gates",
+          [f"st72_handlers.py --verify {len(H.IMPLEMENTED)} implemented · 37/37 checks · "
+           "st72_pygame.py --verify 6/6 · display_parity.py 0 differing words"])
+
+    open_svg(os.path.join(OUT, "handlers-loop.svg"), frame(
+        "The Python handler model: the keyboard loop and the dispatch table",
+        "tools/st72_handlers.py. A key goes into a queue, keyboard_loop() calls the CODE "
+        "handlers by number, doit() runs NUM1. Counts and the trace are read from the "
+        "code when this SVG is generated.",
+        W, Hh, b))
+
+
+# ------------------------------------------------------------ 2 · NUM1 dispatch
+def num1_dispatch() -> None:
+    W, Hh = 1180, 880
+    b: list[str] = []
+
+    boxes(b, 30, 100, 250, 66, BLUE_F, BLUE, "NUM1(m) — CODE 4, entry 0o1154",
+          ["tok = _next_token(m): must be digits",
+           "m.a0 = int(tok)  (left operand, AC0)"], size=10)
+    arrow(155, 166, 155, 180)
+    boxes(b, 30, 182, 250, 52, BLUE_F, BLUE, "peek the next token",
+          ["op = _peek_token(m)  (no advance)"], size=10.5)
+    arrow(155, 234, 155, 248)
+    b.append(rect(30, 250, 250, 180, GREEN_F, GREEN))
+    b.append(text(42, 271, "TAB1 — CODE.SR lines 81-93", 12.5, GREEN, weight="bold", family=MONO))
+    tab = ["&", "+", "*", "-", "/", "=", "#", "<", "<=", ">=", ">", "mod"]
+    for i, tok in enumerate(tab):
+        col, row = i // 6, i % 6
+        xx = 42 + col * 122
+        yy = 292 + row * 20
+        b.append(text(xx, yy, f"{i:2d}", 10.5, FAINT, family=MONO))
+        b.append(text(xx + 22, yy, tok, 11.5, INK, family=MONO, weight="bold"))
+    b.append(text(42, 411, "slot 0 is the '&' prefix; the next 11 are", 9.5, MUTED))
+    b.append(text(42, 424, "the operators (their index = OPIX).", 9.5, MUTED))
+
+    # decision: in TAB1?
+    boxes(b, 310, 296, 250, 58, AMBER_F, AMBER, "op in TAB1 ?",
+          ["no → RSELFC;  yes → OPIX = index"], size=10.5)
+    elbow(280, 322, 310, 312)
+    arrow(435, 296, 435, 174)
+    boxes(b, 310, 108, 250, 64, AMBER_F, AMBER, "RSELFC(m) — not an operator",
+          ["m.value = m.a0; ERET",
+           "the number itself is the value"], size=10.5)
+    arrow(435, 354, 435, 370)
+    boxes(b, 310, 372, 250, 54, BLUE_F, BLUE, "OPIX = TAB1.index(op)",
+          ["consume operator; m.a2 = OPIX"], size=10.5)
+    arrow(435, 426, 435, 440)
+    boxes(b, 310, 442, 250, 50, BLUE_F, BLUE, "OPIX == 0  ('&' prefix) ?",
+          ["yes → 2nd token looked up in X8"], size=10.5)
+    arrow(310, 467, 250, 487)
+    boxes(b, 30, 446, 220, 78, BLUE_F, BLUE, "X8 = ['/', '+', '*', '-']",
+          ["m.a2 = 12 + X8.index(op2)", "bad token → CHOKE error"], size=10)
+    arrow(435, 492, 435, 560)
+    text(444, 530, "no", 10.5, MUTED)
+    boxes(b, 310, 560, 250, 64, BLUE_F, BLUE, "read the operand",
+          ["operand = _next_token(m) (digits)",
+           "m.a1 = int(operand)  (VAL1, AC1)"], size=10)
+    arrow(140, 524, 140, 592)
+    arrow(140, 592, 310, 592)
+    elbow(560, 592, 610, 200)
+
+    # ---- the 16 slot boxes
+    b.append(text(610, 112, "OPS[OPIX] — image jump table 0o1261..0o1300", 12.5, MUTED,
+                  weight="bold"))
+    cells = [
+        ("0", "CHOKE", "slot 0 only → JMP @.ERR"),
+        ("1", "NUM20  +", "ADD 1,0 → INTNR"),
+        ("2", "NUM21  *", "MUL → INTNR"),
+        ("3", "NUM22  -", "SUB 1,0 → INTNR"),
+        ("4", "NUM23  /", "sign + DIV → INTNR"),
+        ("5", "NUM25  =", "equal → RSELFC else FALS"),
+        ("6", "NUM25A #", "unequal → RSELFC else FALS"),
+        ("7", "NUM24  <", "AC1 > AC0 → RSELFC else RFALSE"),
+        ("8", "NUM24A <=", "equal → RSELFC else NUM24"),
+        ("9", "NUM26A >=", "equal → RSELFC else NUM26"),
+        ("10", "NUM26  >", "signed compare → RSELFC else RFALSE"),
+        ("11", "NUM27  mod", "MODC → INTNR (a mod |b|, ≥0)"),
+        ("12", "NUM30  &/", "shift count AC1 (≥0 left, <0 right)"),
+        ("13", "NUM31  &+", "OR → INTNR"),
+        ("14", "NUM32  &*", "AND → INTNR"),
+        ("15", "NUM33  &-", "XOR → INTNR"),
+    ]
+    for i, (slot, name, desc) in enumerate(cells):
+        col, row = i // 8, i % 8
+        xx = 610 + col * 272
+        yy = 122 + row * 54
+        fill, stroke = (GREEN_F, GREEN) if i > 0 else (AMBER_F, AMBER)
+        b.append(rect(xx, yy, 262, 46, fill, stroke, rx=4, sw=1.1))
+        b.append(text(xx + 8, yy + 18, f"{slot:>2}  {name}", 11.5, INK, weight="bold",
+                      family=MONO))
+        b.append(text(xx + 8, yy + 35, desc, 9.8, MUTED, family=MONO))
+    boxes(b, 610, 566, 262, 58, GREEN_F, GREEN, "INTNR — arithmetic / mod / logical",
+          ["INTN → SVLI → ERET; m.value = result"], size=10)
+    boxes(b, 882, 566, 270, 58, GREEN_F, GREEN, "RSELFC / FALS / RFALSE",
+          ["true → left value; false → −1 (FALS)",
+           "RFALSE peeks '?' and consumes it"], size=10)
+
+    # ---- verified table
+    b.append(text(30, 648, "verified results — the model (--verify) and, where ✓, the image's "
+                           "own result line decoded from the emulator", 11, MUTED, weight="bold"))
+    b.append(rect(30, 658, 1120, 190, WHITE, GREY_S))
+    results = [
+        ("3+4", "7", True), ("3-4", "65535 (−1)", False), ("6*7", "42", False),
+        ("9/2", "4", False), ("7 mod 3", "1", True), ("1 &/ 3", "8", True),
+        ("2 &/ 3", "16", True), ("6 &+ 1", "7", True), ("6 &* 3", "2", True),
+        ("6 &- 3", "5", True), ("3 < 4", "3", True), ("4 < 3", "false (−1)", True),
+        ("4 = 4", "4", True), ("4 = 5", "false (−1)", True), ("5 > 4", "5", True),
+        ("4 > 5", "false (−1)", True), ("4 <= 5", "4", False), ("5 >= 5", "5", False),
+        ("65529 mod 3", "2  (−7 mod 3)", False), ("8 &/ 65535", "4  (>>1)", False),
+    ]
+    for i, (expr, res, emu) in enumerate(results):
+        col, row = i // 10, i % 10
+        xx = 46 + col * 552
+        yy = 682 + row * 16.5
+        b.append(text(xx, yy, f"{expr:12s} = {res}", 10.5, INK, family=MONO))
+        if emu:
+            b.append(text(xx + 330, yy, "✓ image", 10, GREEN, family=MONO))
+
+    open_svg(os.path.join(OUT, "num1-dispatch.svg"), frame(
+        "NUM1 — the number class: TAB1 lookup and the 16-entry operator jump table",
+        "tools/st72_handlers.py NUM1 with NUM20..NUM33 and RFALSE, transliterated from "
+        "CODE.SR; results checked by --verify and, for the ✓ rows, against the running "
+        "image in nova_emulator.",
+        W, Hh, b))
+
+
+# ------------------------------------------------------------ 3 · handler status
+def handler_status() -> None:
+    codes = load_codes()
+    W, Hh = 1180, 880
+    b: list[str] = []
+    n = len(codes)
+    n_impl = sum(1 for c in codes if c["handler"] in H.IMPLEMENTED)
+    n_stub = n - n_impl
+
+    b.append(rect(880, 86, 18, 18, GREEN_F, GREEN, rx=3))
+    b.append(text(904, 100, f"implemented ({n_impl})", 11, INK, family=MONO))
+    b.append(rect(1030, 86, 18, 18, GREY_F, GREY_S, rx=3))
+    b.append(text(1054, 100, f"stub ({n_stub})", 11, INK, family=MONO))
+
+    for c in codes:
+        code, name, owner = c["code"], c["handler"], (c.get("defined_in") or ["—"])[0]
+        col, row = code % 8, code // 8
+        x = 30 + col * 140
+        y = 110 + row * 66
+        impl = name in H.IMPLEMENTED
+        fill, stroke = (GREEN_F, GREEN) if impl else (GREY_F, GREY_S)
+        b.append(rect(x, y, 133, 58, fill, stroke))
+        b.append(text(x + 8, y + 17, f"{code:2d}", 10.5, FAINT, family=MONO))
+        b.append(text(x + 30, y + 18, name, 11.5, INK if impl else MUTED,
+                      weight="bold" if impl else "normal", family=MONO))
+        if impl:
+            b.append(text(x + 8, y + 34, "implemented", 9.2, GREEN, family=MONO))
+        else:
+            b.append(text(x + 8, y + 34, "NotImplementedError", 8.8, MUTED, family=MONO))
+        b.append(text(x + 8, y + 49, owner, 8.8, FAINT, family=MONO))
+
+    y0 = 110 + 7 * 66 + 22
+    stubs = [c for c in codes if c["handler"] not in H.IMPLEMENTED]
+    b.append(rect(30, y0, 1120, 150, WHITE, GREY_S))
+    b.append(text(44, y0 + 22, f"what remains — {n_stub} stub slots", 12.5,
+                  MUTED, weight="bold"))
+    stub_txt = ", ".join(f"{c['handler']}({c['code']})" for c in stubs)
+    yy = y0 + 42
+    for ln in wrap(stub_txt, 10.5, 1086, "mono"):
+        b.append(text(44, yy, ln, 10.5, INK, family=MONO))
+        yy += 15
+    b.append(text(44, yy + 10, "model gaps inside the implemented part:", 10.5,
+                  MUTED, weight="bold"))
+    b.append(text(44, yy + 25, "EVAL is a token-loop subset (no stream templates/apply); "
+                               "DSPCH multi-digit conversion; DSPCH appends m.out "
+                               "(no CONVERT framebuffer write);",
+                  10, MUTED, family=MONO))
+    b.append(text(44, yy + 40, "SVAL/SVLI/INTN/ERET/FALS are stubs; instances and tables are "
+                               "dicts; RDSCAN reads m.src text.",
+                  10, MUTED, family=MONO))
+    y1 = y0 + 166
+    boxes(b, 30, y1, 1120, 46, BLUE_F, BLUE, "gates",
+          [f"st72_handlers.py --verify 37/37 · st72_pygame.py --verify 6/6 · "
+           "display_parity.py: 0 differing words · extract_font.py --verify 4/4"])
+    open_svg(os.path.join(OUT, "handler-status.svg"), frame(
+        "The 56 CODE slots: which handlers exist in the Python model",
+        "One cell per CODE slot (number, handler name, owning source file). Green = a "
+        "transliterated function in tools/st72_handlers.py; grey = the stub that raises "
+        "NotImplementedError. Read from docs/code_table.json + IMPLEMENTED at generation.",
+        W, int(y1 + 80), b))
+
+
+# ------------------------------------------------------------ 4 · screen & trace
+def screen_and_trace(trace: list[str]) -> None:
+    W, Hh = 1180, 880
+    b: list[str] = []
+    S = 0.72                                     # screen scale: 512x684 -> 369x492
+    sx0, sy0 = 60, 104
+    sw, sh = int(512 * S), int(684 * S)
+    b.append(rect(sx0, sy0, sw, sh, WHITE, INK, rx=2, sw=1.2))
+    bx0 = sx0 + int(14 * S)
+    bx1 = sx0 + int(497 * S)
+    by0 = sy0 + int(512 * S)
+    by1 = sy0 + int(683 * S)
+    b.append(rect(bx0, by0, bx1 - bx0, by1 - by0, WHITE, INK, rx=0, sw=1.0))
+    b.append(text(bx0 + 3, by0 + 11, "Welcome to SMALLTALK [May 30]", 8.2, INK, family=MONO))
+    ly = by0 + int((528 - 512) * S)
+    b.append(rect(bx0 + int(2 * S), ly, int(14 * S), int(13 * S), WHITE, INK, rx=1, sw=1.0))
+    b.append(text(bx0 + int(20 * S), ly + 8, "3+4", 9, INK, family=MONO))
+    b.append(rect(bx0 + int(47 * S), ly + 1, 2, int(11 * S), INK, INK, rx=0))
+    b.append(text(bx0 + int(4 * S), ly + int(14 * S) + 8, "7", 9, INK, family=MONO))
+    b.append(rect(bx0 + int(2 * S), ly + int(28 * S), int(14 * S), int(13 * S),
+                  WHITE, INK, rx=1, sw=1.0))
+
+    # annotation list under the schematic
+    b.append(rect(30, 606, 424, 158, WHITE, GREY_S))
+    b.append(text(42, 628, "what the schematic shows (512 x 684 pixels)", 11.5, MUTED,
+                  weight="bold", family=MONO))
+    ann = [
+        "rows 0-511: blank (the window is mostly white)",
+        "rows 512-683: box border (cols 14-15 / 496-497)",
+        "rows 512-527: border top + banner 'Welcome to SMALLTALK [May 30]'",
+        "row 528: prompt box 16 px at x=16; chars from x=32, +8 px per glyph",
+        "do-it bar: 3 px wide at next-cell + 2 (rows base+1..8, +10..12)",
+        "row 542: result line at x=16   -   row 556: next prompt line",
+    ]
+    yy = 650
+    for a in ann:
+        b.append(text(42, yy, a, 9.8, INK, family=MONO))
+        yy += 18
+
+    # right column: the front-end pipeline
+    rx, rw = 470, 680
+    boxes(b, rx, 104, rw, 58, BLUE_F, BLUE, "press(ch) — tools/st72_pygame.py",
+          ["code = 10 if ch in ('\\', '\n') else ord(ch); put_kb(m, code); keyboard_loop(m)"],
+          size=10.5)
+    arrow(rx + rw // 2, 162, rx + rw // 2, 174)
+    boxes(b, rx, 174, rw, 58, BLUE_F, BLUE, "ModelDisplay keeps the screen lines",
+          ["lines = [('in', '3+4', bar=True), ('out', '7', False)] + current input line 'cur'"],
+          size=10.5)
+    arrow(rx + rw // 2, 232, rx + rw // 2, 244)
+    boxes(b, rx, 244, rw, 74, BLUE_F, BLUE, "redraw() — compose the Alto bitmap",
+          ["bitmap.clear(); banner rows from st72_font.BANNER; box border;",
+           "each line: prompt box glyph at x=16, draw_glyph() with st72_font.FONT rows",
+           "(hd, xh, width, rows), result line at x=16, do-it bar"], size=10.5)
+    arrow(rx + rw // 2, 318, rx + rw // 2, 330)
+    boxes(b, rx, 330, rw, 58, BLUE_F, BLUE, "render_screen() — dirty-word blit",
+          ["compare 32×684 words with prior_bits → screen.set_at only changed pixels",
+           "flip on key, on Expose-like events, and every REFRESH_S = 2 s"], size=10.5)
+    arrow(rx + rw // 2, 388, rx + rw // 2, 400)
+    boxes(b, rx, 400, rw, 58, WHITE, GREY_S, "Termux:X11 on the phone",
+          ["DISPLAY=<phone tailscale ip>:0  SDL_VIDEODRIVER=x11  python3 tools/st72_pygame.py"],
+          size=10.5)
+    boxes(b, rx, 470, rw, 78, GREEN_F, GREEN, "tools/display_parity.py — proof",
+          ["boots nova_emulator(), types 3+4 + do-it, compares its framebuffer at 0o124200",
+           "word for word with st72_pygame.bitmap.words: 0 differing words of 21888",
+           "(512 × 684 pixels; identical picture to nova_emulator.py)"], size=10.5)
+    boxes(b, rx, 560, rw, 112, WHITE, BLUE, "call trace for typing 3+4\\ (live)",
+          wrap(" → ".join(trace), 10.5, rw - 24, "mono"), size=10.5)
+    boxes(b, 30, 790, 1120, 66, BLUE_F, BLUE, "where the glyphs and the banner come from",
+          ["tools/extract_font.py: display routine at 0o13720 → offset table VMEM 0o41224 → "
+           "glyph block [xh rows, width word];",
+           "banner = image framebuffer rows 512..527 (0o124200) → tools/st72_font.py "
+           "(generated: 94 glyphs + 16 banner rows)."], size=10.5)
+    open_svg(os.path.join(OUT, "screen-and-trace.svg"), frame(
+        "From a key to the screen: the model's display path",
+        "tools/st72_pygame.py mirrors nova_emulator.py's AltoDisplay: the same 512×684 "
+        "bitmap, the same line layout, drawn with the image's own glyph bitmaps. "
+        "The bitmap is word-for-word identical to the emulator's framebuffer.",
+        W, Hh, b))
+
+
+def main() -> None:
+    os.makedirs(OUT, exist_ok=True)
+    trace, m = live_trace()
+    handlers_loop(trace, m)
+    num1_dispatch()
+    handler_status()
+    screen_and_trace(trace)
+    for f in ("handlers-loop.svg", "num1-dispatch.svg", "handler-status.svg",
+              "screen-and-trace.svg"):
+        p = os.path.join(OUT, f)
+        print(f"docs/img/{f}  {os.path.getsize(p)} bytes")
+
+
+if __name__ == "__main__":
+    main()

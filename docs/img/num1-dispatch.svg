@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="880"
+     viewBox="0 0 1180 880" role="img" aria-label="NUM1 — the number class: TAB1 lookup and the 16-entry operator jump table">
+<title>NUM1 — the number class: TAB1 lookup and the 16-entry operator jump table</title>
+<desc>tools/st72_handlers.py NUM1 with NUM20..NUM33 and RFALSE, transliterated from CODE.SR; results checked by --verify and, for the ✓ rows, against the running image in nova_emulator.</desc>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+          orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b1b"/></marker>
+</defs>
+<rect x="0" y="0" width="1180" height="880" fill="#fbfbfa"/>
+<text x="30" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="bold">NUM1 — the number class: TAB1 lookup and the 16-entry operator jump table</text>
+<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">tools/st72_handlers.py NUM1 with NUM20..NUM33 and RFALSE, transliterated from CODE.SR; results checked by --verify and, for the ✓ rows, against the running image in</text>
+<text x="30" y="79.875" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">nova_emulator.</text>
+<rect x="30" y="100" width="250" height="66" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="42" y="121" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">NUM1(m) — CODE 4, entry 0o1154</text>
+<text x="42" y="139" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">tok = _next_token(m): must be digits</text>
+<text x="42" y="152.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.a0 = int(tok) (left operand, AC0)</text>
+<rect x="30" y="182" width="250" height="52" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="42" y="203" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">peek the next token</text>
+<text x="42" y="221" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">op = _peek_token(m) (no advance)</text>
+<rect x="30" y="250" width="250" height="180" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="42" y="271" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f7d4f" text-anchor="start" font-weight="bold">TAB1 — CODE.SR lines 81-93</text>
+<text x="42" y="292" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 0</text>
+<text x="64" y="292" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">&amp;</text>
+<text x="42" y="312" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 1</text>
+<text x="64" y="312" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">+</text>
+<text x="42" y="332" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 2</text>
+<text x="64" y="332" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">*</text>
+<text x="42" y="352" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 3</text>
+<text x="64" y="352" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">-</text>
+<text x="42" y="372" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 4</text>
+<text x="64" y="372" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">/</text>
+<text x="42" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 5</text>
+<text x="64" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">=</text>
+<text x="164" y="292" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 6</text>
+<text x="186" y="292" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">#</text>
+<text x="164" y="312" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 7</text>
+<text x="186" y="312" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">&lt;</text>
+<text x="164" y="332" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 8</text>
+<text x="186" y="332" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">&lt;=</text>
+<text x="164" y="352" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal"> 9</text>
+<text x="186" y="352" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">&gt;=</text>
+<text x="164" y="372" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">10</text>
+<text x="186" y="372" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">&gt;</text>
+<text x="164" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#8a8a8a" text-anchor="start" font-weight="normal">11</text>
+<text x="186" y="392" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">mod</text>
+<text x="42" y="411" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">slot 0 is the '&amp;' prefix; the next 11 are</text>
+<text x="42" y="424" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="9.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">the operators (their index = OPIX).</text>
+<rect x="310" y="296" width="250" height="58" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="322" y="317" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">op in TAB1 ?</text>
+<text x="322" y="335" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">no → RSELFC; yes → OPIX = index</text>
+<rect x="310" y="108" width="250" height="64" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="322" y="129" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">RSELFC(m) — not an operator</text>
+<text x="322" y="147" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.value = m.a0; ERET</text>
+<text x="322" y="160.7" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">the number itself is the value</text>
+<rect x="310" y="372" width="250" height="54" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="322" y="393" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">OPIX = TAB1.index(op)</text>
+<text x="322" y="411" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">consume operator; m.a2 = OPIX</text>
+<rect x="310" y="442" width="250" height="50" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="322" y="463" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">OPIX == 0  ('&amp;' prefix) ?</text>
+<text x="322" y="481" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">yes → 2nd token looked up in X8</text>
+<rect x="30" y="446" width="220" height="78" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="42" y="467" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">X8 = ['/', '+', '*', '-']</text>
+<text x="42" y="485" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.a2 = 12 + X8.index(op2)</text>
+<text x="42" y="498.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">bad token → CHOKE error</text>
+<rect x="310" y="560" width="250" height="64" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="322" y="581" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">read the operand</text>
+<text x="322" y="599" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">operand = _next_token(m) (digits)</text>
+<text x="322" y="612.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.a1 = int(operand) (VAL1, AC1)</text>
+<text x="610" y="112" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="bold">OPS[OPIX] — image jump table 0o1261..0o1300</text>
+<rect x="610" y="122" width="262" height="46" rx="4" fill="#f7efdd" stroke="#8f6210" stroke-width="1.1"/>
+<text x="618" y="140" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold"> 0  CHOKE</text>
+<text x="618" y="157" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">slot 0 only → JMP @.ERR</text>
+<rect x="610" y="176" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="618" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold"> 1  NUM20  +</text>
+<text x="618" y="211" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">ADD 1,0 → INTNR</text>
+<rect x="610" y="230" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="618" y="248" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold"> 2  NUM21  *</text>
+<text x="618" y="265" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">MUL → INTNR</text>
+<rect x="610" y="284" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="618" y="302" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold"> 3  NUM22  -</text>
+<text x="618" y="319" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">SUB 1,0 → INTNR</text>
+<rect x="610" y="338" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="618" y="356" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold"> 4  NUM23  /</text>
+<text x="618" y="373" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">sign + DIV → INTNR</text>
+<rect x="610" y="392" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="618" y="410" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold"> 5  NUM25  =</text>
+<text x="618" y="427" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">equal → RSELFC else FALS</text>
+<rect x="610" y="446" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="618" y="464" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold"> 6  NUM25A #</text>
+<text x="618" y="481" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">unequal → RSELFC else FALS</text>
+<rect x="610" y="500" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="618" y="518" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold"> 7  NUM24  &lt;</text>
+<text x="618" y="535" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">AC1 &gt; AC0 → RSELFC else RFALSE</text>
+<rect x="882" y="122" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="890" y="140" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold"> 8  NUM24A &lt;=</text>
+<text x="890" y="157" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">equal → RSELFC else NUM24</text>
+<rect x="882" y="176" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="890" y="194" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold"> 9  NUM26A &gt;=</text>
+<text x="890" y="211" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">equal → RSELFC else NUM26</text>
+<rect x="882" y="230" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="890" y="248" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">10  NUM26  &gt;</text>
+<text x="890" y="265" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">signed compare → RSELFC else RFALSE</text>
+<rect x="882" y="284" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="890" y="302" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">11  NUM27  mod</text>
+<text x="890" y="319" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">MODC → INTNR (a mod |b|, ≥0)</text>
+<rect x="882" y="338" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="890" y="356" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">12  NUM30  &amp;/</text>
+<text x="890" y="373" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">shift count AC1 (≥0 left, &lt;0 right)</text>
+<rect x="882" y="392" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="890" y="410" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">13  NUM31  &amp;+</text>
+<text x="890" y="427" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">OR → INTNR</text>
+<rect x="882" y="446" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="890" y="464" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">14  NUM32  &amp;*</text>
+<text x="890" y="481" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">AND → INTNR</text>
+<rect x="882" y="500" width="262" height="46" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="890" y="518" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">15  NUM33  &amp;-</text>
+<text x="890" y="535" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">XOR → INTNR</text>
+<rect x="610" y="566" width="262" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="622" y="587" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">INTNR — arithmetic / mod / logical</text>
+<text x="622" y="605" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">INTN → SVLI → ERET; m.value = result</text>
+<rect x="882" y="566" width="270" height="58" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="894" y="587" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">RSELFC / FALS / RFALSE</text>
+<text x="894" y="605" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">true → left value; false → −1 (FALS)</text>
+<text x="894" y="618.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">RFALSE peeks '?' and consumes it</text>
+<text x="30" y="648" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11" fill="#5b5b5b" text-anchor="start" font-weight="bold">verified results — the model (--verify) and, where ✓, the image's own result line decoded from the emulator</text>
+<rect x="30" y="658" width="1120" height="190" rx="6" fill="#ffffff" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="46" y="682.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">3+4          = 7</text>
+<text x="376" y="682.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="46" y="698.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">3-4          = 65535 (−1)</text>
+<text x="46" y="715.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">6*7          = 42</text>
+<text x="46" y="731.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">9/2          = 4</text>
+<text x="46" y="748.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">7 mod 3      = 1</text>
+<text x="376" y="748.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="46" y="764.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">1 &amp;/ 3       = 8</text>
+<text x="376" y="764.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="46" y="781.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">2 &amp;/ 3       = 16</text>
+<text x="376" y="781.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="46" y="797.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">6 &amp;+ 1       = 7</text>
+<text x="376" y="797.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="46" y="814.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">6 &amp;* 3       = 2</text>
+<text x="376" y="814.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="46" y="830.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">6 &amp;- 3       = 5</text>
+<text x="376" y="830.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="598" y="682.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">3 &lt; 4        = 3</text>
+<text x="928" y="682.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="598" y="698.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">4 &lt; 3        = false (−1)</text>
+<text x="928" y="698.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="598" y="715.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">4 = 4        = 4</text>
+<text x="928" y="715.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="598" y="731.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">4 = 5        = false (−1)</text>
+<text x="928" y="731.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="598" y="748.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">5 &gt; 4        = 5</text>
+<text x="928" y="748.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="598" y="764.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">4 &gt; 5        = false (−1)</text>
+<text x="928" y="764.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#2f7d4f" text-anchor="start" font-weight="normal">✓ image</text>
+<text x="598" y="781.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">4 &lt;= 5       = 4</text>
+<text x="598" y="797.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">5 &gt;= 5       = 5</text>
+<text x="598" y="814.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">65529 mod 3  = 2  (−7 mod 3)</text>
+<text x="598" y="830.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">8 &amp;/ 65535   = 4  (&gt;&gt;1)</text>
+</svg>
