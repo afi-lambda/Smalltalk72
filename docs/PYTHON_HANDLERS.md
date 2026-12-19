@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (37/37 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (41/41 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -34,6 +34,7 @@ docstring:
 | `QUOT1(m)` | CODE 9, `0o1503`, CODE.SR `QUOT1C` | quote: next token becomes the value (string), `SVAL`, `ARET` |
 | `PUT1(m)` | CODE 12, `0o1574`, CODE.SR `PUT1C` | `PUT`: ARG0 table (dict) ← ARG1 name = ARG2 value (`SPUT`), `ERET` |
 | `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
+| `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `QFET(m)` | CODE 36, `0o2342`, CODE.SR `QFETC` | quoted fetch: read next token (message pointer step), NIL at end, `SVAL`, `ARET` |
 | `PEEKR(m)` | CODE 39, `0o2355`, CODE.SR `PEEKC` | peek next token without consuming it, NIL at end, `SVAL`, `ARET` |
 
@@ -143,7 +144,7 @@ Also implemented in the model, with the same names as the routines:
 | `KBCKC(m)` | ALTINIT.SR `0o25772` | queue empty (PR = PW) → `None`; else return KBQ[PR] and advance PR |
 | `TTGETC(m)` | ALTINIT.SR `0o26037` | the wait loop `0o26040`–`0o26045`; in the model an empty queue = the CPU idling in this loop |
 | `KYBD(m)` | CODE 20, `0o2743`, CODE2.SR `KYBDC` | VALUE=0 waits (`TTGETC`), VALUE=1 tests (`KBCKC`, false → `FALS`); the character is interned by `INRET` and returned |
-| `DSPCH(m)` | CODE 51, `0o15532`, DSPCH.SR | displays AC0; a digit goes through the same `+` branch (`48 + digit`, `NUM1("48+7")` → 55 = `'7'`) |
+| `DSPCH(m, echo=False)` | CODE 51, `0o15532`, DSPCH.SR | displays AC0; a digit goes through the same `+` branch (`48 + digit`); other numbers in decimal with `-` for negatives (image results: `7*7` → `49`, `65` → `65`, `48+7` → `55`, `1-20` → `-19`); `echo=True` is the typed-character echo path (`'A'` shows `A`) |
 | `FALS`, `INRET` | cell `0o170`, CODE2.SR `INRET` | false value; `JSR @.INTN; JMP @.ERET` |
 | `doit(m, line)` | the do-it character (10) | evaluate the typed line with `NUM1`, display the result with `DSPCH` |
 | `keyboard_loop(m)` | idle loop | `KYBD` → echo `DSPCH` into the line buffer → on 10 `doit` → `KYBD` again; returns idle (`m.waiting`) when the queue is empty |
@@ -262,3 +263,7 @@ live `3+4\` trace and `st72_font.py` at generation time):
 35. `QFET` consumes and returns the next token, NIL (`None`) at the end
 36. `PUT1` stores ARG2 under ARG1 in the ARG0 table
 37. `GET1` returns the entry, NIL when absent or ARG0 is not a table
+38. `DSPCH` numbers in decimal: `7*7`→49, `65`→65, `48+7`→55, `1-20`→−19 (image-decoded)
+39. echo of a typed key shows the character; result `65` shows `65`
+40. `MEM1` reads `core[ARG0]` and interning it; an unset word reads 0
+41. `MEM1` `_ value` stores the value at `core[ARG0]` (number or GLOB name)

@@ -88,7 +88,7 @@ class Interp:
 
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
                  "kbq", "kbpr", "kbpw", "buf", "waiting",
-                 "frames", "glob", "self_val", "inst", "seqpos", "last_result")
+                 "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -110,6 +110,7 @@ class Interp:
         self.inst = None                      # INST
         self.seqpos = 0                       # sequence stream pointer (SEQ)*
         self.last_result = None               # value of the last do-it (display)*
+        self.mem: dict[int, int] = {}          # core words for MEM1 (address -> 16-bit word)
 
 
 # --------------------------------------------------------------------- read helpers
@@ -189,6 +190,58 @@ def TTGETC(m: Interp) -> int | None:
        0o26044 JSR .-52 (KBCKC) ; 0o26045 JMP .-5   (loop until a character arrives)
     In the model an empty queue means the CPU is idling in this loop: return None."""
     return KBCKC(m)
+
+
+def _argv_addr(m: Interp) -> int:
+    """CODE.SR `ARGV` (0o1642) — the integer value of the current frame's ARG0:
+       LDAF ARG0 ; JMP @.IVAL.  In the model ARG0 is the frame's first argument, an
+    integer address (or a string of digits)."""
+    if not m.frames or not cur(m).args:
+        raise ST72Error("MEM1: frame has no ARG0 address")
+    a = cur(m).args[0]
+    if isinstance(a, str) and a.lstrip("-").isdigit():
+        return int(a) & 0xFFFF
+    if isinstance(a, int):
+        return a & 0xFFFF
+    raise ST72Error(f"MEM1: ARG0 is not an address: {a!r}")
+
+
+def MEM1(m: Interp):
+    """CODE 26, entry 0o1666 — CODE.SR `MEM1C` (MEM - CORE VALUE).
+
+       MEM1C: LDA 0,.QLARO ; JSR @.PEEK ; JMP MEM1A   ; next token "_" → store form
+              JSR ARGV                                  ; AC0 = integer value of ARG0
+              MOV 0,2 ; LDA 0,0,2                       ; AC0 = core[address]
+              JSR @.INTN ; JSR @.SVLI ; JMP @.ERET
+       MEM1A: JSR @.FECH                                ; fetch the next token → VALUE
+              JSR ARGV ; STA 0,EXPT
+              LDA 0,VALUE ; JSR @.ISIT ; NCLAS ; SKIP ; JMP STO
+              LDA 1,@.MEMBI ; ADD 0,1                   ; core address of that value
+       STO:   LDA 2,EXPT ; STA 1,0,2                    ; core[EXPT] = value
+              JSR @.ERET
+    Model: core words live in m.mem (address -> 16-bit word, absent = 0); ARG0 in the
+    model's frame is the address operand (an integer); FECH is modelled by reading the
+    next token as a number or a GLOB name.  The image stores the object address
+    (small-integer pointer, or MEMBITS+value for a computed number); the model stores
+    the plain number."""
+    m.trace.append("MEM1")
+    if _peek_token(m) == "_":
+        _next_token(m)                                  # JSR @.PEEK consumed "_"
+        tok = _next_token(m)                            # JSR @.FECH
+        if tok.isdigit():
+            m.value = int(tok) & 0xFFFF
+        elif tok in m.glob:
+            m.value = m.glob[tok] & 0xFFFF
+        else:
+            raise ST72Error(f"MEM1: cannot fetch value token {tok!r}")
+        addr = _argv_addr(m)
+        m.mem[addr] = m.value & 0xFFFF                  # STO: STA 1,0,2
+        return ERET(m)
+    addr = _argv_addr(m)
+    m.a0 = m.mem.get(addr, 0)                           # LDA 0,0,2
+    m.value = INTN(m.a0)                                # JSR @.INTN
+    SVLI(m)                                             # JSR @.SVLI
+    return ERET(m)
 
 
 def FALS(m: Interp):
@@ -1065,25 +1118,31 @@ def KYBD(m: Interp):
     return INRET(m)
 
 
-def DSPCH(m: Interp):
+def DSPCH(m: Interp, echo: bool = False):
     """CODE 51, entry 0o15532 — DSPCH.SR: the display message.
 
        0o15532 LDA 0,101 (VALUE) ; JSR @.IVAL ; LDA 2,@.+4 (table 0o7106) ; ADDZ 0,2 ;
        0o15536 LDA 2,0,2 ; JMP @0,2 ; entry 0o7110 -> 0o15542 draws the character.
        A digit is turned into its character by the same '+' branch: the image runs
        ADD 1,0 at 0o1341 with AC0=48 ('0') and AC1=7 -> 55 = '7' (TYPING_3PLUS4.md).
-    """
+       Numbers are shown in decimal with a leading '-' when negative — the image's
+       result line for 7*7 is "49", for 65 is "65", for 48+7 is "55", for 1-20 is
+       "-19" (decoded from the emulator framebuffer with the image glyphs).
+    echo=True is the model's typed-character echo path (keyboard_loop): the key code
+    is shown as its character ('A' stays 'A', not the number 65)."""
     m.trace.append("DSPCH")
-    v = m.a0
-    if 0 <= v <= 9:
-        sub = Interp(f"48+{v}")                 # 48 + digit -> character code
+    v = m.a0 & 0xFFFF
+    if echo:
+        m.out.append(chr(v))
+        return m.value
+    s = v - 0x10000 if v & 0x8000 else v
+    if 0 <= s <= 9:
+        sub = Interp(f"48+{s}")                 # 48 + digit -> character code
         v = NUM1(sub)
         m.trace += [f"display:{t}" for t in sub.trace]
         m.out.append(chr(v))
-    elif 32 <= v < 127:
-        m.out.append(chr(v))                    # an echo character (ASCII code)
     else:
-        m.out.append(str(v))                    # model fallback for multi-digit results
+        m.out.append(str(s))                    # decimal digits, '-' for negative
     return m.value
 
 
@@ -1118,7 +1177,7 @@ def keyboard_loop(m: Interp) -> Interp:
         else:
             m.buf += chr(r)
             m.a0 = r
-            DSPCH(m)
+            DSPCH(m, echo=True)                 # typed-character echo
     # unreachable
 
 
@@ -1165,6 +1224,7 @@ IMPLEMENTED = {
     "FET1": FET1, "STRVE": STRVE, "ISNEW": ISNEW, "APRET": APRET, "FPCOD": FPCOD,
     "SEQNC": SEQNC, "FOR1": FOR1, "RDSCAN": RDSCAN,
     "QUOT1": QUOT1, "PUT1": PUT1, "GET1": GET1, "QFET": QFET, "PEEKR": PEEKR,
+    "MEM1": MEM1,
 }
 
 
@@ -1610,6 +1670,55 @@ def main() -> int:
     print(f"GET1: x in table -> {g1}; missing y -> {g2}; non-table -> {g3}")
     checks.append(("GET1 returns the entry, NIL when absent or ARG0 is not a table",
                    g1 == 42 and g2 is None and g3 is None))
+
+    # 38. DSPCH numeric display: decimal digits, leading '-' for negatives — the image's
+    #     own result lines (decoded from the emulator framebuffer) for these expressions
+    disp = {}
+    for expr in ("7*7", "65", "48+7", "1-20", "7+7", "3+4"):
+        mm = Interp()
+        doit(mm, expr)
+        disp[expr] = "".join(mm.out)
+    print("DSPCH results: " + ", ".join(f"{e} -> {s!r}" for e, s in disp.items()))
+    checks.append(("DSPCH numbers in decimal: 7*7->49, 65->65, 48+7->55, 1-20->-19",
+                   disp["7*7"] == "49" and disp["65"] == "65" and disp["48+7"] == "55"
+                   and disp["1-20"] == "-19" and disp["7+7"] == "14"
+                   and disp["3+4"] == "7"))
+
+    # 39. the echo path shows the typed character, not its code as a number
+    mech = Interp()
+    put_kb(mech, ord("A"))
+    keyboard_loop(mech)
+    mech2 = Interp()
+    doit(mech2, "65")
+    print(f"echo 'A' -> {mech.out}; result 65 -> {mech2.out}")
+    checks.append(("echo of a typed key shows the character; result 65 shows '65'",
+                   mech.out == ["A"] and mech2.out == ["65"]))
+
+    # 40. MEM1 read: core[ARG0] -> interned value (absent word reads 0)
+    mrd = Interp()
+    mrd.frames.append(Frame("apply", [100]))
+    mrd.mem[100] = 42
+    rd1 = MEM1(mrd)
+    mrd2 = Interp()
+    mrd2.frames.append(Frame("apply", [200]))
+    rd2 = MEM1(mrd2)
+    print(f"MEM1 read: core[100]=42 -> {rd1}; core[200] (unset) -> {rd2}")
+    checks.append(("MEM1 reads core[ARG0] and interning it; unset word reads 0",
+                   rd1 == 42 and rd2 == 0 and "MEM1" in mrd.trace and "ERET" in mrd.trace))
+
+    # 41. MEM1 store with "_": next token is the value (number or GLOB), ARG0 is the address
+    mst = Interp("_ 42")
+    mst.frames.append(Frame("apply", [100]))
+    st1 = MEM1(mst)
+    mst2 = Interp("_ v")
+    mst2.glob["v"] = 7
+    mst2.frames.append(Frame("apply", [101]))
+    st2 = MEM1(mst2)
+    print(f"MEM1 store: '_ 42' at 100 -> {st1} mem={mst.mem}; '_ v' at 101 -> {st2} "
+          f"mem={mst2.mem}")
+    checks.append(("MEM1 '_ value' stores the value at core[ARG0] (number or GLOB name)",
+                   mst.mem.get(100) == 42 and st1 == 42 and mst2.mem.get(101) == 7
+                   and st2 == 7))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
