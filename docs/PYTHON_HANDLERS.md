@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (27/27 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (28/28 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -90,16 +90,21 @@ Run: `EVAL("x _ 3+4")` → `GLOB = {'x': 7}` (trace `ATOM1 -> NUM1 -> NUM20 -> I
 | `FPCOD(m)` | CODE 42, `0o13150`, FPCLAS.SR `FPCODC` | dispatch on `VALUE`: 0 = ISNW — INST set → fetch and return the float; INST nil → operator dispatch (`+ - * / < = <= > # >=`; `.`/`)` passive return; comparisons give self or FALS); 1 = IPART; 2 = FPART |
 | `SEQNC(m)` | CODE 22, `0o3621`, READ.SR `SEQCOD` | sequence `%` messages: `contents` → the sequence (SEQCNT); `next` → step the pointer, return the next element as an integer (nil at the end, SQNXS); `_` (SEQLA) not yet; else out to EVAL |
 | `FOR1(m)` | CODE 24, `0o3124`, CODE2.SR `FOR1C` | `FOR` loop with induction variable: frame args `(var, start, stop, step, body)`; val ← start − step; loop val += step, store in `GLOB[var]`, stop when the normalised val passes stop, else run the body (`EVTK`) |
+| `RDSCAN(m)` | CODE 14, `0o3271`, READ.SR `RDSCC` | read a token from the source: `FECH` the `:mask` argument; class of each char from `CTYP` (`GTB`); keep chars while `mask & class != 0`; mask 0 → one-character string; stop at the first char whose class does not match (not consumed) and return the collected string |
 
-`RDSCAN` (CODE 14) is the one `3+4` burst handler still a stub: `RDSCC` reads its `:mask`
-argument and walks the source characters through the `CTYP` char-class table with `GTB`,
-which is image data not yet recovered. Check 27 asserts 16 of the 17 burst handlers are
-implemented.
+`CTYP` was recovered from the image: it is the 256-byte string in VMEM at `0o36456`
+(`MEMBITS` cell `0o70` = `0o30342`, so `mem[0o30342 + 0o36456]`…), read by `GTB` with a
+one-byte swap. The classes are bit masks: `0` = `'`, `1` = other, `3` = digits (bit 2),
+`5` = letters (bit 4), `9` = space/tab/CR (bit 8); mask 2 reads digits, mask 4 letters,
+mask 3 digits plus other (`3+4` whole). The three `RDSCC` calls in the `3+4` do-it burst
+collect `'3'`, `'+'`, `'4'`.
+
+All 17 handlers the `3+4` burst reaches are implemented (check 27).
 
 ## Not yet transliterated
 
-Every other CODE slot (39 of 56, including `RDSCAN`, `TURTL`, `MOUSE`, `STCLR`, `FILIN`,
-`LEECH`, `XEQ`, `PEEKR`, …) is registered as a real Python function of the same name whose
+Every other CODE slot (38 of 56, including `TURTL`, `MOUSE`, `STCLR`, `FILIN`, `LEECH`,
+`XEQ`, `PEEKR`, `SSCOD`, …) is registered as a real Python function of the same name whose
 body raises `NotImplementedError` with the source file — the table is complete and each
 slot can be filled in one at a time.
 
@@ -132,7 +137,7 @@ then back to waiting for the keyboard.
 
 ## Verify gate
 
-`python3 tools/st72_handlers.py --verify` → 27/27:
+`python3 tools/st72_handlers.py --verify` → 28/28:
 
 1. 56 handlers registered, names equal `code_table.json`
 2. every slot is a callable function; `NUM1` implemented
@@ -160,4 +165,5 @@ then back to waiting for the keyboard.
 24. `FPCOD`: load, `+`, comparison → FALS, IPART, FPART
 25. `SEQNC`: `% next` walks the string, `% contents` returns it, nil at the end
 26. `FOR1` loops the induction variable with step +1 and −1
-27. 16 of the 17 `3+4` burst handlers implemented (`RDSCAN` needs the CTYP table)
+27. all 17 handlers of the `3+4` burst are implemented
+28. `RDSCAN` reads a digit run, a letter run, one char for mask 0, digits+ops for mask 3

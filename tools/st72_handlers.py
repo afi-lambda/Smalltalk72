@@ -598,6 +598,20 @@ def EVAL(m: Interp):
         raise ST72Error(f"EVAL: unexpected token {tok!r}")
 
 
+# READ.SR character-class table CTYP: the 256-byte string in VMEM at 0o36456, read with
+# GTB (class = ctyp[nxtchr+1]). Classes are bit masks: 0 = "'", 1 = other, 2+1 = digits
+# (3), 4+1 = letters (5), 8+1 = whitespace (9); RDSCAN keeps chars where mask & class != 0.
+CTYP_RANGES = [
+    (0x0000, 0x0008, 1), (0x0009, 0x0009, 9), (0x000A, 0x000B, 1), (0x000C, 0x000D, 9),
+    (0x000E, 0x001F, 1), (0x0020, 0x0020, 9), (0x0021, 0x0026, 1), (0x0027, 0x0027, 0),
+    (0x0028, 0x002F, 1), (0x0030, 0x0039, 3), (0x003A, 0x0040, 1), (0x0041, 0x005A, 5),
+    (0x005B, 0x0060, 1), (0x0061, 0x007A, 5), (0x007B, 0x00FF, 1),
+]
+CTYP = [0] * 256
+for _a, _b, _c in CTYP_RANGES:
+    for _i in range(_a, _b + 1):
+        CTYP[_i] = _c
+
 FP_OPS = ["+", "-", "*", "/", "<", "=", "<=", ">", "#", ">="]   # FPCLAS X1 table
 
 
@@ -759,6 +773,51 @@ def FOR1(m: Interp):
             raise ST72Error("FOR1: body is not callable")
 
 
+def RDSCAN(m: Interp):
+    """CODE 14, entry 0o3271 — READ.SR `RDSCC`: read a token from the source stream.
+
+       RDSCC: FECH the `:mask` argument (IVAL -> MASK); save PC; CTYP (0o36456) -> CTBS;
+       SNST seq reset; NXTCH <- first source char; if MASK = 0 -> PUTIT (one-character
+       string); NEXLP: GTB gives ctyp[NXTCH] — while (MASK & class) != 0 append the char
+       (SEQPB, AC2 = 1: string) and read the next source char; class & mask = 0 -> DONE,
+       return the new string.
+    Model: the source is the message text m.src from m.pos, read character by character
+    (whitespace before the source is skipped); the class table is CTYP above."""
+    m.trace.append("RDSCAN")
+    mask = FECH(m)
+    if not isinstance(mask, int) or isinstance(mask, bool):
+        raise ST72Error(f"RDSCAN: mask is not an integer: {mask!r}")
+    while m.pos < len(m.src) and m.src[m.pos].isspace():
+        m.pos += 1
+    out: list[str] = []
+
+    def next_char():
+        nonlocal m
+        if m.pos >= len(m.src):
+            return None
+        c = m.src[m.pos]
+        m.pos += 1
+        return c
+
+    c = next_char()
+    if c is None:
+        raise ST72Error("RDSCAN: source exhausted")
+    if mask == 0:                                     # PUTIT
+        out.append(c)
+    else:
+        while True:
+            if mask & CTYP[ord(c)] == 0:              # DONE
+                m.pos -= 1                            # the stopping char is not consumed
+                break
+            out.append(c)                             # SEQPB
+            c = next_char()
+            if c is None:
+                break
+    m.a0 = "".join(out)
+    m.value = m.a0
+    return ARET(m)
+
+
 def KYBD(m: Interp):
     """CODE 20, entry 0o2743 — CODE2.SR `KYBDC`: the keyboard message.
 
@@ -873,7 +932,7 @@ IMPLEMENTED = {
     "NUM1": NUM1, "KYBD": KYBD, "DSPCH": DSPCH, "RPT1": RPT1, "AGAIN": AGAIN,
     "DONE1": DONE1, "NULL": NULL, "EMPT1": EMPT1, "ATOM1": ATOM1, "MAT1": MAT1,
     "FET1": FET1, "STRVE": STRVE, "ISNEW": ISNEW, "APRET": APRET, "FPCOD": FPCOD,
-    "SEQNC": SEQNC, "FOR1": FOR1,
+    "SEQNC": SEQNC, "FOR1": FOR1, "RDSCAN": RDSCAN,
 }
 
 
@@ -1202,14 +1261,27 @@ def main() -> int:
     checks.append(("FOR1 loops the induction variable with step +1 and -1",
                    up == [1, 2, 3] and dn == [3, 2, 1]))
 
-    # 27. burst coverage: 16 of the 17 handlers the 3+4 burst reaches are implemented
+    # 27. burst coverage: all 17 handlers the 3+4 burst reaches are implemented
     burst = ["STRVE", "NUM1", "ATOM1", "MAT1", "SEQNC", "FPCOD", "EMPT1", "FET1",
              "ISNEW", "DSPCH", "RDSCAN", "DONE1", "APRET", "RPT1", "FOR1", "NULL", "KYBD"]
     done = [n for n in burst if n in IMPLEMENTED]
     left = [n for n in burst if n not in done]
     print(f"3+4 burst handlers implemented: {len(done)}/{len(burst)}; left: {left}")
-    checks.append(("16 of 17 burst handlers implemented (RDSCAN needs the CTYP table)",
-                   len(done) == 16 and left == ["RDSCAN"]))
+    checks.append(("all 17 handlers of the 3+4 burst are implemented", not left))
+
+    # 28. RDSCAN with the image's CTYP class table: digit mask, letter mask, mask 0, mask 3
+    mr1 = Interp("2 3+4")
+    r1 = RDSCAN(mr1)
+    mr2 = Interp("4 abc!")
+    r2 = RDSCAN(mr2)
+    mr3 = Interp("0 xyz")
+    r3 = RDSCAN(mr3)
+    mr4 = Interp("3 3+4")
+    r4 = RDSCAN(mr4)
+    print(f"RDSCAN: mask 2 on '3+4' -> {r1!r}; mask 4 on 'abc!' -> {r2!r}; "
+          f"mask 0 -> {r3!r}; mask 3 -> {r4!r}")
+    checks.append(("RDSCAN reads a digit run, a letter run, one char for mask 0, digits+ops for mask 3",
+                   r1 == "3" and r2 == "abc" and r3 == "x" and r4 == "3+4"))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
