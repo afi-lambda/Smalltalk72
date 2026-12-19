@@ -137,10 +137,12 @@ All 17 handlers the `3+4` burst reaches are implemented (check 27).
 
 ## Not yet transliterated
 
-Every other CODE slot (38 of 56, including `TURTL`, `MOUSE`, `STCLR`, `FILIN`, `LEECH`,
-`XEQ`, `PEEKR`, `SSCOD`, …) is registered as a real Python function of the same name whose
-body raises `NotImplementedError` with the source file — the table is complete and each
-slot can be filled in one at a time.
+24 of the 56 CODE slots are still stubs — real Python functions of the same name whose
+body raises `NotImplementedError` with the source file: `X1` ×9 (codes 0, 23, 41,
+44–49), `FILIN`, `TURTL`, `JUNTA`, `VFLUSH`, `ONEWAY`, `TWOWAY`, `MOUSE`, `XPAND`,
+`SSCOD`, `SPLOT` (cell zero — not linked in this build), `FCODE`, `STCLR`, `STCMP`,
+`STBLT`, `STBCL`. The table is complete and each slot can be filled in one at a time;
+`docs/img/handler-status.svg` shows the current state (32 implemented / 24 stubs).
 
 ## Keyboard wait loop and do-it
 
