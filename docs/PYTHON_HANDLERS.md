@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (32/32 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (37/37 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -25,7 +25,17 @@ docstring:
 | `NUM23(m)` | `0o1352` | sign bookkeeping, `JSR @.DIV`, `JMP INTNR` |
 | `INTNR(m)` | `0o1325` | `JSR @.INTN; JSR @.SVLI; JMP @.ERET` |
 | `RSELFC(m)` | `0o1335` | `LDAF INST; JSR @.SVAL; JMP @.ERET` |
+| `NUM25`, `NUM25A` | `0o1421`, `0o1416` | `=` `#`: equal / not-equal → self, else `FALS` |
+| `NUM24`, `NUM24A`, `NUM26`, `NUM26A` | `0o1426`, `0o1424`, `0o1434`, `0o1432` | `< <= > >=`: signed compare → self (left operand), else `RFALSE` |
+| `NUM27` | `0o1372` | `mod` via `MODC`: non-negative remainder modulo abs(modulus); `mod 0` errors |
+| `NUM30`..`NUM33` | `0o1454`, `0o1466`, `0o1472`, `0o1474` | `&/` shift (left/right count), `&+` or, `&*` and, `&-` xor |
+| `RFALSE` | `0o1443` | active false return: peek `?` (consume), value = FALS marker |
 | `INTN`, `SVLI`, `ERET` | cells `0o171`, `0o152`, `0o157` | intern / store value / return |
+| `QUOT1(m)` | CODE 9, `0o1503`, CODE.SR `QUOT1C` | quote: next token becomes the value (string), `SVAL`, `ARET` |
+| `PUT1(m)` | CODE 12, `0o1574`, CODE.SR `PUT1C` | `PUT`: ARG0 table (dict) ← ARG1 name = ARG2 value (`SPUT`), `ERET` |
+| `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
+| `QFET(m)` | CODE 36, `0o2342`, CODE.SR `QFETC` | quoted fetch: read next token (message pointer step), NIL at end, `SVAL`, `ARET` |
+| `PEEKR(m)` | CODE 39, `0o2355`, CODE.SR `PEEKC` | peek next token without consuming it, NIL at end, `SVAL`, `ARET` |
 
 `OPS` is the operator jump table (`0o1261 + i`): `[CHOKE, NUM20, NUM21, NUM22, NUM23,
 NUM25, NUM25A, NUM24, NUM24A, NUM26A, NUM26, NUM27]` for
@@ -234,3 +244,8 @@ word >> 1). The `'3'` glyph rows equal the ones in `GLYPH_RENDER.md`; `--verify`
 30. `mod`: `7 mod 3 = 1`, `9 mod 4 = 1`, `-7 mod 3 = 2`, `mod 0` raises
 31. logical ops: `&/` shift (left and right), `&+` or, `&*` and, `&-` xor
 32. `&` followed by a bad token is the `CHOKE` error
+33. `QUOT1` takes the next token as the value
+34. `PEEKR` returns the next token without consuming it (pointer unchanged)
+35. `QFET` consumes and returns the next token, NIL (`None`) at the end
+36. `PUT1` stores ARG2 under ARG1 in the ARG0 table
+37. `GET1` returns the entry, NIL when absent or ARG0 is not a table

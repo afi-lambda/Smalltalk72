@@ -656,6 +656,97 @@ def FET1(m: Interp):
     raise ST72Error(f"symbol has no value: {name!r}")
 
 
+def QUOT1(m: Interp):
+    """CODE 9, entry 0o1503 — CODE.SR `QUOT1C`: the quote operator.
+
+       QUOT1C: JSR @.AMPC (pick up the next token) ; ARET: JSR @.SVAL ; JMP @.ARET.
+    Model: the next message token becomes the value as a string; ARET applies it if the
+    message continues (the quoted object is returned otherwise)."""
+    m.trace.append("QUOT1")
+    tok = _next_token(m)
+    if tok == "":
+        raise ST72Error("QUOT1: no token to quote")
+    m.a0 = tok
+    SVAL(m)
+    return ARET(m)
+
+
+def PUT1(m: Interp):
+    """CODE 12, entry 0o1574 — CODE.SR `PUT1C`: PUT.
+
+       PUT1C: ONE 1,1 ; JSR @.LARG ; STA 0,VAL1        ; name  = ARG1
+              LDA 1,C2 ; JSR @.LARG ; STA 0,VAL0       ; value = ARG2
+              LDAF ARG0 ; MOV 0,2                      ; table = ARG0
+              LDA 1,VAL1 ; LDA 0,VAL0 ; JSR @.SPUT     ; store value under name
+              JMP @.ERET
+    Model: the frame's args[0] is the table (a dict, as GLOB is); SPUT's probe is the
+    dict assignment."""
+    m.trace.append("PUT1")
+    args = cur(m).args
+    if len(args) < 3:
+        raise ST72Error("PUT1: frame args must be (table, name, value)")
+    table, name, value = args[0], args[1], args[2]
+    if not isinstance(table, dict):
+        raise ST72Error(f"PUT1: not a table: {table!r}")
+    table[name] = value
+    m.a0 = value
+    SVAL(m)
+    return ERET(m)
+
+
+def GET1(m: Interp):
+    """CODE 28, entry 0o1715 — CODE.SR `GET1C`: GET.
+
+       GET1C: LDAF ARG0 ; JSR @.ISIT ; MASTER ; JMP RNIL     ; ARG0 must be a table
+              STA 0,EXPT ; ONE 1,1 ; JSR @.LARG ; MOV 0,1    ; name = ARG1
+              LDA 2,EXPT ; JSR @.SGET
+       RNIL:  NIL 0,0 ; JSR @.SVAL ; JMP @.ERET
+    Model: ARG0 a dict → its entry for ARG1 (SGET); missing name or non-table → NIL
+    (None), stored as the value and returned."""
+    m.trace.append("GET1")
+    args = cur(m).args
+    if len(args) < 2:
+        raise ST72Error("GET1: frame args must be (table, name)")
+    table, name = args[0], args[1]
+    value = table.get(name) if isinstance(table, dict) else None   # RNIL when absent
+    m.a0 = value
+    SVAL(m)
+    return ERET(m)
+
+
+def QFET(m: Interp):
+    """CODE 36, entry 0o2342 — CODE.SR `QFETC`: QUOTED FETCH.
+
+       QFETC: JSR LGMPC1 (read GLOB.MESS.PC.1: the next token, with the pointer cell);
+       nil token → ZZZ; else save it, write the stepped pointer back (STOR), reload it;
+       ZZZ: JSR @.SVAL ; JMP @.ARET.
+    Model: peek the next token; if present consume it (the pointer step) and return it
+    as the value; empty message → NIL (None)."""
+    m.trace.append("QFET")
+    tok = _peek_token(m)
+    if tok == "":
+        m.a0 = None
+        SVAL(m)
+        return ARET(m)
+    _next_token(m)                                     # STOR of the stepped pointer
+    m.a0 = tok
+    SVAL(m)
+    return ARET(m)
+
+
+def PEEKR(m: Interp):
+    """CODE 39, entry 0o2355 — CODE.SR `PEEKC`: PEEK AT NEXT TOKEN.
+
+       PEEKC: JSR LGMPC1 (read GLOB.MESS.PC.1) ; JMP ZZZ (SVAL ; JMP @.ARET).
+    Model: the next message token as a string, left unconsumed (the message pointer is
+    not written back); empty → NIL (None)."""
+    m.trace.append("PEEKR")
+    tok = _peek_token(m)
+    m.a0 = tok if tok != "" else None
+    SVAL(m)
+    return ARET(m)
+
+
 def STRVE(m: Interp):
     """CODE 3, entry 0o2463 — CODE2.SR `STRVEC`: the string class (and vector) handler.
 
@@ -1073,6 +1164,7 @@ IMPLEMENTED = {
     "DONE1": DONE1, "NULL": NULL, "EMPT1": EMPT1, "ATOM1": ATOM1, "MAT1": MAT1,
     "FET1": FET1, "STRVE": STRVE, "ISNEW": ISNEW, "APRET": APRET, "FPCOD": FPCOD,
     "SEQNC": SEQNC, "FOR1": FOR1, "RDSCAN": RDSCAN,
+    "QUOT1": QUOT1, "PUT1": PUT1, "GET1": GET1, "QFET": QFET, "PEEKR": PEEKR,
 }
 
 
@@ -1472,6 +1564,52 @@ def main() -> int:
         bad_amp = True
     print(f"'1 &x 2' raises ST72Error: {bad_amp}")
     checks.append(("'&' followed by a bad token is the CHOKE error", bad_amp))
+
+    # 33. QUOT1: the next token becomes the value (quote)
+    mq1 = Interp("hello world")
+    q1 = QUOT1(mq1)
+    print(f"QUOT1: 'hello world' -> {q1!r}; pos={mq1.pos}")
+    checks.append(("QUOT1 takes the next token as the value", q1 == "hello" and mq1.pos == 5))
+
+    # 34. PEEKR: the next token without consuming it
+    mpk = Interp("abc def")
+    pk1 = PEEKR(mpk)
+    pk2 = PEEKR(mpk)
+    print(f"PEEKR: {pk1!r}, {pk2!r}; pos={mpk.pos}")
+    checks.append(("PEEKR returns the next token and leaves the message pointer",
+                   pk1 == "abc" and pk2 == "abc" and mpk.pos == 0))
+
+    # 35. QFET: quoted fetch consumes the token; NIL (None) on an empty message
+    mqf = Interp("one two")
+    qf1 = QFET(mqf)
+    qf2 = QFET(mqf)
+    qf3 = QFET(mqf)
+    print(f"QFET: {qf1!r}, {qf2!r}, then {qf3!r}")
+    checks.append(("QFET consumes and returns the next token, NIL at the end",
+                   qf1 == "one" and qf2 == "two" and qf3 is None))
+
+    # 36. PUT1: store value (ARG2) under name (ARG1) in the table (ARG0)
+    mput = Interp()
+    tab: dict = {"a": 1}
+    mput.frames.append(Frame("apply", [tab, "x", 42]))
+    PUT1(mput)
+    print(f"PUT1: table {tab}")
+    checks.append(("PUT1 stores ARG2 under ARG1 in the ARG0 table",
+                   tab.get("x") == 42 and tab.get("a") == 1))
+
+    # 37. GET1: SGET the name (ARG1) from the table (ARG0); NIL when missing or not a table
+    mget = Interp()
+    mget.frames.append(Frame("apply", [{"x": 42}, "x"]))
+    g1 = GET1(mget)
+    mget2 = Interp()
+    mget2.frames.append(Frame("apply", [{"x": 42}, "y"]))
+    g2 = GET1(mget2)
+    mget3 = Interp()
+    mget3.frames.append(Frame("apply", [42, "x"]))
+    g3 = GET1(mget3)
+    print(f"GET1: x in table -> {g1}; missing y -> {g2}; non-table -> {g3}")
+    checks.append(("GET1 returns the entry, NIL when absent or ARG0 is not a table",
+                   g1 == 42 and g2 is None and g3 is None))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
