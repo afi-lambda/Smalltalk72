@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (56/56 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (60/60 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -36,6 +36,10 @@ docstring:
 | `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
+| `X1(m)` | CODE 0/23/41/44–49, COMM.SR `X1C` | unused CODE slots + out-of-range code numbers: `JSR @.QERR` "INVALID CODE ESCAPE." → raises `ST72Error` |
+| `VFLUSH(m)` | CODE 32, ALTINIT.SR `FLUSHC` | dummy in this build (`JMP @.EVAL`, no paging): no-op, value untouched |
+| `JUNTA(m)` | CODE 31, ALTINIT.SR `JUNTAC` | expand VMEM to fill the Alto / allocate + clear display: model clears `m.screen` (relocation not modelled) |
+| `XPAND(m)` | CODE 38, ALTINIT.SR `XPANDC` | display height: `m.dhite = max(56, m.dhite - arg)` (`MINHT=070`; default 684 rows) |
 | `SSCOD(m)` | CODE 40, SSCAN.SR `SSCODC` | substrector ops on Python str/list strectors, 1-based inclusive bounds clamped by `bound`: 0 fill, 1/2 find first/last byte, 3/4 find first/last non-byte (index or 0), 5/6 copy S2→S1 / S1→S2 (returns dest) |
 | `STCLR(m)` | CODE 52, CLEAR.SR `STCLRC` | clear/fill a display rectangle (5 args: x, width, y, height, clearvalue) on `m.screen` |
 | `STCMP(m)` | CODE 53, CLEAR.SR `STCMPC` | complement a display rectangle (4 args) on `m.screen` |
@@ -143,12 +147,12 @@ All 17 handlers the `3+4` burst reaches are implemented (check 27).
 
 ## Not yet transliterated
 
-24 of the 56 CODE slots are still stubs — real Python functions of the same name whose
-body raises `NotImplementedError` with the source file: `X1` ×9 (codes 0, 23, 41,
-44–49), `FILIN`, `TURTL`, `JUNTA`, `VFLUSH`, `ONEWAY`, `TWOWAY`, `MOUSE`, `XPAND`,
-`SSCOD`, `SPLOT` (cell zero — not linked in this build), `FCODE`, `STCLR`, `STCMP`,
-`STBLT`, `STBCL`. The table is complete and each slot can be filled in one at a time;
-`docs/img/handler-status.svg` shows the current state (32 implemented / 24 stubs).
+6 of the 56 CODE slots are still stubs — real Python functions of the same name whose
+body raises `NotImplementedError` with the source file: `TURTL`(21), `ONEWAY`(33),
+`TWOWAY`(34), `MOUSE`(35), `SPLOT`(43, cell zero — not linked in this build), `FCODE`(50).
+The table is complete and each slot can be filled in one at a time;
+`docs/img/handler-status.svg` shows the current state (50 slots implemented via 42
+functions — `X1` covers the 9 unlinked slots — and 6 stubs).
 
 ## Keyboard wait loop and do-it
 
@@ -303,3 +307,7 @@ live `3+4\` trace and `st72_font.py` at generation time):
 54. `DSPCH` draws its text into `m.screen` with `CONVERT` and advances `x`
 55. `SSCOD` find first/last byte and non-byte, fill, copy both ways
 56. the model composes its own screen (`press`: 3+4 + do-it → image layout)
+57. `X1` raises INVALID CODE ESCAPE for the unlinked CODE slots
+58. `VFLUSH` (`FLUSHC` dummy) leaves the value untouched
+59. `JUNTA` clears the model display (`m.screen` all zero)
+60. `XPAND` clamps `DHITE` at `MINHT=56` and reduces by the arg

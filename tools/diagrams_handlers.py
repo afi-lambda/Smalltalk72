@@ -67,6 +67,8 @@ def open_svg(path: str, svg: str) -> None:
 def handlers_loop(trace: list[str], m: H.Interp) -> None:
     W, Hh = 1180, 880
     b: list[str] = []
+    codes = load_codes()
+    n_impl = sum(1 for c in codes if c["handler"] in H.IMPLEMENTED)
 
     # ---- left column: the loop
     boxes(b, 40, 100, 620, 66, BLUE_F, BLUE, "H.put_kb(m, ch)  — the keyboard queue",
@@ -117,12 +119,12 @@ def handlers_loop(trace: list[str], m: H.Interp) -> None:
     b.append(text(700, 112, "dispatch(code, m) — the image's JMP @0,3", 12.5, MUTED, weight="bold"))
     boxes(b, 700, 122, 440, 84, GREEN_F, GREEN, "HANDLERS[code](m)",
           ["56 slot functions, names from docs/code_table.json",
-           f"{len(H.IMPLEMENTED)} implemented (green) · {56 - len(H.IMPLEMENTED)} stubs "
+           f"{n_impl} implemented (green) · {56 - n_impl} stubs "
            "(grey, NotImplementedError)",
            "build_registry() fills one entry per CODE slot"], size=10.5)
     names = ", ".join(sorted(H.IMPLEMENTED))
     b.append(rect(700, 212, 440, 122, WHITE, GREEN))
-    b.append(text(712, 233, f"implemented slots ({len(H.IMPLEMENTED)})", 12.5, GREEN,
+    b.append(text(712, 233, f"implemented slots ({n_impl})", 12.5, GREEN,
                   weight="bold", family=MONO))
     yy = 252
     for ln in wrap(names, 10.5, 416, "mono"):
@@ -154,7 +156,7 @@ def handlers_loop(trace: list[str], m: H.Interp) -> None:
     boxes(b, 700, 710, 440, 62, WHITE, GREY_S, "next diagram: status → handler-status.svg",
           ["all 56 CODE slots, which are implemented and which are stubs."])
     boxes(b, 40, 790, 1100, 56, WHITE, GREY_S, "gates",
-          [f"st72_handlers.py --verify {len(H.IMPLEMENTED)} implemented · 56/56 checks · "
+          [f"st72_handlers.py --verify {n_impl} slots implemented · 60/60 checks · "
            "st72_pygame.py --verify 6/6 · display_parity.py 0 differing words"])
 
     open_svg(os.path.join(OUT, "handlers-loop.svg"), frame(

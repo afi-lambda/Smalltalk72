@@ -91,7 +91,7 @@ class Interp:
                  "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
                  "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
-                 "lines", "cur")
+                 "lines", "cur", "dhite")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -124,6 +124,7 @@ class Interp:
         self.scr_y = 543
         self.lines: list[tuple[str, str, bool]] = []   # completed lines (kind, text, bar)
         self.cur = ""                          # text of the input line being typed
+        self.dhite = 684                       # .DHITE (cell 0o122): display height in rows
 
 
 # --------------------------------------------------------------------- read helpers
@@ -1321,6 +1322,61 @@ def _rect_move(m: Interp, sx: int, w: int, sy: int, dx: int, dy: int, h: int,
                 m.screen[yy * RASTER + xx // 16] &= ~(1 << (15 - xx % 16)) & 0xFFFF
 
 
+def X1(m: Interp):
+    """CODE 0/23/41/44..49 — COMM.SR `X1C`: INVALID CODE ESCAPE.
+
+       X1C: JSR @.QERR ; .TXT "INVALID CODE ESCAPE."
+       The CODE0 table points every unused slot at X1; CODESC also jumps here when the
+       code number is out of range (SLEU vs CMAX)."""
+    m.trace.append("X1")
+    raise ST72Error("INVALID CODE ESCAPE.")
+
+
+def VFLUSH(m: Interp):
+    """CODE 32 — ALTINIT.SR `FLUSHC`: display flush.
+
+       FLUSHC: JMP @.EVAL    ;DUMMIED, SINCE NO PAGING
+       The routine is a no-op in this build (no paging): the image simply returns to
+       the evaluator, so the model leaves the value untouched and returns."""
+    m.trace.append("VFLUSH")
+    return ERET(m)
+
+
+def JUNTA(m: Interp):
+    """CODE 31 — ALTINIT.SR `JUNTAC`: expand VMEM to fill the Alto.
+
+       JUNTAC: DIR ; JSRII .NEWP1 (install page 1)
+               LDA 0,@.MEMBI ; LDA 2,@.LAST ; INCZR 2,2 ; MOVZL 2,2
+               STA 2,@.MEMBI ; LDA 1,@.MEMSI ; JSR @.MOVE   ; move VMEM to the end
+               JSR ALDIS                                    ; allocate the display
+               JSR @.PNT ; CTABL-. ; JSRII .CLR ; .-.        ; clear the display
+               EIR ; JMP @.EVAL
+    Model: VMEM relocation/page 1 switching is not modelled (the model's memory is a
+    Python dict); the visible effect is the cleared display — m.screen is blanked."""
+    m.trace.append("JUNTA")
+    m.screen = [0] * (SCREEN_H * RASTER)
+    return ERET(m)
+
+
+def XPAND(m: Interp):
+    """CODE 38 — ALTINIT.SR `XPANDC`: change the display height.
+
+       XPANDC: LDAF ARG0 ; JSR @.IVAL        ; AC0 = argument
+               LDA 1,.DHITE ; SUB 0,1         ; AC1 = DHITE - arg
+               LDA 0,MINHT ; SLE 0,1 ; MOV 0,1 ; DHITE = max(MINHT, AC1)
+               STA 1,.DHITE ; JSR ALDIS ; JMP @.EVAL
+       MINHT: 70 (octal = 56 rows: don't let DHITE get smaller than 56).
+    Model: m.dhite (default 684 rows, the booted display height .DHITE = 0o1254) is
+    updated with the same clamp; ALDIS relocation is not modelled."""
+    m.trace.append("XPAND")
+    a = cur(m).args
+    if not a:
+        raise ST72Error("XPAND: frame has no ARG0")
+    arg = _arg_int(a[0])
+    m.dhite = max(56, m.dhite - arg)            # MINHT = 0o70 = 56
+    return ERET(m)
+
+
 def SSCOD(m: Interp):
     """CODE 40 — SSCAN.SR `SSCODC`: the substrector package (@CODE entry).
 
@@ -2037,6 +2093,7 @@ IMPLEMENTED = {
     "MEM1": MEM1, "APLY1": APLY1, "LEECH": LEECH, "EQ1": EQ1, "READ1": READ1,
     "TO1": TO1, "XEQ": XEQ, "USERL": USERL, "STOP": STOP, "FILIN": FILIN,
     "STCLR": STCLR, "STCMP": STCMP, "STBLT": STBLT, "STBCL": STBCL, "SSCOD": SSCOD,
+    "X1": X1, "VFLUSH": VFLUSH, "JUNTA": JUNTA, "XPAND": XPAND,
 }
 
 
@@ -2812,6 +2869,53 @@ def main() -> int:
           f"result7=0o{wr(543, 1):o} newprompt=0o{wr(556, 1):o}")
     checks.append(("the model composes its own screen (press: 3+4 + do-it -> layout)",
                    ok56))
+
+    # 57. X1: INVALID CODE ESCAPE (codes 0, 23, 41, 44..49 and out-of-range)
+    x1_msgs = []
+    for code in (0, 23, 41, 44, 49):
+        mx = Interp()
+        try:
+            dispatch(code, mx)
+        except ST72Error as e:
+            x1_msgs.append(str(e))
+    print(f"X1: dispatch(0/23/41/44/49) -> {x1_msgs[:2]} ... ({len(x1_msgs)} raises)")
+    checks.append(("X1 raises INVALID CODE ESCAPE for the unlinked CODE slots",
+                   len(x1_msgs) == 5 and all("INVALID CODE ESCAPE" in s for s in x1_msgs)
+                   and "X1" in IMPLEMENTED))
+
+    # 58. VFLUSH: FLUSHC is a no-op dummy (no paging) — value untouched
+    mv = Interp()
+    mv.value = 12
+    rv = VFLUSH(mv)
+    print(f"VFLUSH: value -> {rv}, trace={mv.trace}")
+    checks.append(("VFLUSH (FLUSHC dummy) leaves the value untouched",
+                   rv == 12 and "VFLUSH" in mv.trace))
+
+    # 59. JUNTA: clears the display (m.screen blank)
+    mj = Interp()
+    mj.screen[0] = 0o177777
+    mj.screen[1000] = 0o12345
+    JUNTA(mj)
+    print(f"JUNTA: screen set words after clear -> {sum(1 for w in mj.screen if w)}")
+    checks.append(("JUNTA clears the model display (m.screen all zero)",
+                   all(w == 0 for w in mj.screen) and "JUNTA" in mj.trace))
+
+    # 60. XPAND: DHITE = max(MINHT 56, DHITE - arg)
+    mh = Interp()
+    h0 = mh.dhite
+    mh.frames.append(Frame("eval", [100]))
+    XPAND(mh)
+    h1 = mh.dhite
+    mh.frames[-1].args = [684]
+    XPAND(mh)
+    h2 = mh.dhite
+    mh.frames[-1].args = [-84]
+    XPAND(mh)
+    h3 = mh.dhite
+    print(f"XPAND: DHITE {h0} -> {h1} (arg 100) -> {h2} (clamped at 56) -> {h3} (arg -84)")
+    checks.append(("XPAND clamps DHITE at MINHT=56 and reduces by the arg",
+                   h0 == 684 and h1 == 584 and h2 == 56 and h3 == 140
+                   and "XPAND" in mh.trace))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
