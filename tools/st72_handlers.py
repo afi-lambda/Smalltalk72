@@ -92,7 +92,7 @@ class Interp:
                  "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
                  "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
-                 "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn")
+                 "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn", "files")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -129,6 +129,7 @@ class Interp:
         self.mouse_x = 0                       # Alto mouse X (emulator MOUSE_X_ADDR 0o424)
         self.mouse_y = 0                       # Alto mouse Y (emulator MOUSE_Y_ADDR 0o425)
         self.mouse_btn = 0o177777              # button word 0o177030, active low (no button)
+        self.files: dict[str, dict] = {}       # FCODE model file store: name -> file
 
 
 # --------------------------------------------------------------------- read helpers
@@ -1366,6 +1367,172 @@ def _turtle_line(m: Interp, x0: float, y0: float, x1: float, y1: float,
             y0i += sy
 
 
+def FCODE(m: Interp):
+    """CODE 50 — SMFCODE.SR `FCODEC`: CODE escape from Smalltalk, the file functions.
+
+       FCODEC: LDA 0,VALUE ; JSR @.IVAL ; STA 0,FAC0     ; command number
+               LDAF INST ; MOV 0,2 ; SNN 2,2 ; JSR @.ERR  ; needs a file instance
+               JSR .+1 ; ADD 0,3 ; JMP 1,3                ; FTAB dispatch
+       FTAB (SMFCODE.SR):  1 LKENT lookup or enter    2 LOOK lookup
+         3 ENTR enter new file    4 SETRB set to page,char (read only)
+         5 SETWB set to page,char 6 GETW   7 PUTW   8 FLODM load VM
+         9 FSAVM save VM         10 FEOF  11 REWIND 12 FLUSH  13 SETEOF
+         14 FSHORT shorten       15 FDEL  16 GETS   17 PUTS  18 RELSET
+         19 ENTD enter directory 20 FPAGE 21 FRSEQ  22 FWSEQ 23 RENM  24 FEXIST
+       Helpers: GINT1/GINT2 FECH one/two integers; GARG FECH an object;
+       SPRIN/ERRET store INST as the value and return passively (ERET);
+       RVAL/ARRET intern AC0 and return actively (ARET).
+    Model: the file store is m.files {name: {"words": [16-bit words], "pos": int,
+    "ro": bool}}; m.inst is the current file handle dict {"__file__": True, "name"}.
+    Positions are word indices (SETRB/SETWB page,char = page*256 + char).  Modelled:
+    1-7, 10-15, 18, 19, 21-24.  Not modelled (raise ST72Error): 8 FLODM, 9 FSAVM,
+    16 GETS, 17 PUTS, 20 FPAGE (SMFILES VM/string/page I/O)."""
+    m.trace.append("FCODE")
+    cmd = m.value
+    if isinstance(cmd, str) and cmd.isdigit():
+        cmd = int(cmd)
+    if not isinstance(cmd, int):
+        raise ST72Error(f"FCODE: VALUE is not an integer command: {cmd!r}")
+    inst = m.inst
+    if not isinstance(inst, dict):
+        raise ST72Error("FCODE: a file instance (dict) is required in INST")
+    name = inst.get("name")
+    files = m.files
+    f = files.get(name) if isinstance(name, str) else None
+
+    def need_file() -> dict:
+        if f is None:
+            raise ST72Error(f"FCODE: no open file {name!r}")
+        return f
+
+    def arg_int() -> int:
+        return _arg_int(FECH(m))
+
+    def sp_ret():                                # SPRIN: value = INST, passive return
+        m.a0 = inst
+        SVAL(m)
+        return ERET(m)
+
+    def rv_ret(val: int):                        # RVAL: INTN/SVLI, ARET
+        m.a0 = val & 0xFFFF
+        m.value = INTN(m.a0)
+        SVLI(m)
+        return ARET(m)
+
+    def valid_name() -> bool:
+        return isinstance(name, str) and len(name) > 0
+
+    if cmd == 1:                                 # LKENT: lookup or enter
+        if not valid_name():
+            return FALS(m)
+        if f is None:
+            files[name] = {"words": [], "pos": 0, "ro": False}
+        else:
+            f["pos"] = 0
+        return sp_ret()
+    if cmd == 2:                                 # LOOK: lookup only
+        if not valid_name() or f is None:
+            return FALS(m)
+        f["pos"] = 0
+        return sp_ret()
+    if cmd in (3, 19):                           # ENTR / ENTD: enter a new file
+        if not valid_name() or f is not None:
+            return FALS(m)
+        files[name] = {"words": [], "pos": 0, "ro": False}
+        return sp_ret()
+    if cmd in (4, 5):                            # SETRB / SETWB: page, char
+        page, ch = arg_int(), arg_int()
+        f = need_file()
+        if cmd == 5 and f["ro"]:
+            raise ST72Error("FCODE: file is read-only")
+        f["pos"] = page * 256 + ch
+        return sp_ret()
+    if cmd == 6:                                 # GETW: read one word
+        f = need_file()
+        if f["pos"] >= len(f["words"]):
+            raise ST72Error("FCODE: GETW past end of file")
+        w = f["words"][f["pos"]]
+        f["pos"] += 1
+        return rv_ret(w)
+    if cmd == 7:                                 # PUTW: write one word
+        val = arg_int() & 0xFFFF
+        f = need_file()
+        if f["ro"]:
+            raise ST72Error("FCODE: file is read-only")
+        while len(f["words"]) <= f["pos"]:
+            f["words"].append(0)
+        f["words"][f["pos"]] = val
+        f["pos"] += 1
+        return sp_ret()
+    if cmd in (8, 9, 16, 17, 20):
+        raise ST72Error(f"FCODE: command {cmd} (VM/string/page I/O) not modelled")
+    if cmd == 10:                                # FEOF: at end → INST, else FALS
+        f = need_file()
+        if f["pos"] >= len(f["words"]):
+            return sp_ret()
+        return FALS(m)
+    if cmd == 11:                                # REWIND
+        need_file()["pos"] = 0
+        return sp_ret()
+    if cmd == 12:                                # FLUSH (no buffering in the model)
+        need_file()
+        return sp_ret()
+    if cmd == 13:                                # SETEOF: position to end
+        f = need_file()
+        f["pos"] = len(f["words"])
+        return sp_ret()
+    if cmd == 14:                                # FSHORT: shorten to page, char
+        page, ch = arg_int(), arg_int()
+        f = need_file()
+        n = page * 256 + ch
+        if f["ro"] or n > len(f["words"]):
+            return FALS(m)
+        del f["words"][n:]
+        f["pos"] = min(f["pos"], n)
+        return sp_ret()
+    if cmd == 15:                                # FDEL: delete the file
+        if f is None:
+            return FALS(m)
+        del files[name]
+        return ERET(m)
+    if cmd == 18:                                # RELSET: relative position
+        n = arg_int()
+        f = need_file()
+        f["pos"] = max(0, f["pos"] + n)
+        return sp_ret()
+    if cmd == 21:                                # FRSEQ: file words -> memory
+        addr, count = arg_int(), arg_int()
+        f = need_file()
+        for i in range(max(0, count)):
+            w = f["words"][f["pos"]] if f["pos"] < len(f["words"]) else 0
+            f["pos"] += 1
+            m.mem[addr + i] = w & 0xFFFF
+        return sp_ret()
+    if cmd == 22:                                # FWSEQ: memory words -> file
+        addr, count = arg_int(), arg_int()
+        f = need_file()
+        if f["ro"]:
+            raise ST72Error("FCODE: file is read-only")
+        for i in range(max(0, count)):
+            while len(f["words"]) <= f["pos"]:
+                f["words"].append(0)
+            f["words"][f["pos"]] = m.mem.get(addr + i, 0) & 0xFFFF
+            f["pos"] += 1
+        return sp_ret()
+    if cmd == 23:                                # RENM: rename
+        new = FECH(m)                            # GARG: the new name object
+        if not isinstance(new, str) or not new or f is None or new in files:
+            raise ST72Error("FCODE: rename failed")
+        files[new] = files.pop(name)
+        inst["name"] = new
+        return ERET(m)
+    if cmd == 24:                                # FEXIST: file exists?
+        if valid_name() and f is not None:
+            return ERET(m)
+        return FALS(m)
+    raise ST72Error(f"FCODE: unknown command {cmd}")
+
+
 def TURTL(m: Interp):
     """CODE 21 — TURTL.SR `TURTLC`: turtle graphics.
 
@@ -2267,7 +2434,7 @@ IMPLEMENTED = {
     "TO1": TO1, "XEQ": XEQ, "USERL": USERL, "STOP": STOP, "FILIN": FILIN,
     "STCLR": STCLR, "STCMP": STCMP, "STBLT": STBLT, "STBCL": STBCL, "SSCOD": SSCOD,
     "X1": X1, "VFLUSH": VFLUSH, "JUNTA": JUNTA, "XPAND": XPAND,
-    "TURTL": TURTL, "MOUSE": MOUSE, "ONEWAY": ONEWAY, "TWOWAY": TWOWAY,
+    "TURTL": TURTL, "MOUSE": MOUSE, "ONEWAY": ONEWAY, "TWOWAY": TWOWAY, "FCODE": FCODE,
 }
 
 
@@ -3148,6 +3315,110 @@ def main() -> int:
     checks.append(("ONEWAY/TWOWAY return post code 0 (no Ethernet device in the model)",
                    e1 == 0 and e2 == 0 and "ONEWAY" in me1.trace
                    and "TWOWAY" in me2.trace))
+
+    # 64. FCODE 1-3, 15, 23, 24: enter/lookup/lkent/exists/rename/delete
+    def mkfile(mm, name):
+        inst = {"__file__": True, "name": name}
+        mm.inst = inst
+        return inst
+    mf = Interp()
+    inst = mkfile(mf, "data")
+    mf.value = 3
+    r_enter = FCODE(mf)                              # ENTR: new file
+    ent_ok = "data" in mf.files and r_enter is inst
+    mf.value = 24
+    r_ex1 = FCODE(mf)                                # FEXIST: yes
+    mf.value = 3
+    r_dup = FCODE(mf)                                # ENTR again: exists -> FALS
+    mf.value = 2
+    r_look = FCODE(mf)                               # LOOK: found
+    mkfile(mf, "nope")
+    mf.value = 2
+    r_nolook = FCODE(mf)                             # LOOK: missing -> FALS
+    mkfile(mf, "newfile")
+    mf.value = 1
+    FCODE(mf)                                        # LKENT: creates
+    lk_ok = "newfile" in mf.files
+    mkfile(mf, "data")
+    mf.src, mf.pos = "b", 0
+    mf.glob["b"] = "renamed"
+    mf.value = 23
+    FCODE(mf)                                        # RENM: data -> renamed
+    ren_ok = ("renamed" in mf.files and "data" not in mf.files
+              and mf.inst["name"] == "renamed")
+    mf.value = 15
+    FCODE(mf)                                        # FDEL
+    mf.value = 24
+    r_gone = FCODE(mf)                               # FEXIST: no -> FALS
+    print(f"FCODE files: enter={ent_ok} ex1={r_ex1} dup={r_dup} look={r_look is inst} "
+          f"nolook={r_nolook} lkent={lk_ok} ren={ren_ok} del+exists={r_gone}")
+    checks.append(("FCODE 1/2/3/15/23/24: enter, lookup, lkent, rename, delete, exists",
+                   ent_ok and r_ex1 != -1 and r_dup == -1 and r_look is inst
+                   and r_nolook == -1 and lk_ok and ren_ok and r_gone == -1
+                   and "FCODE" in mf.trace))
+
+    # 65. FCODE 4-7, 10-14, 18: page,char positioning, GETW/PUTW, EOF, rewind,
+    #     seteof, fshort, relset
+    mw = Interp()
+    mkfile(mw, "f1")
+    mw.value = 3
+    FCODE(mw)                                        # ENTR
+    mw.src, mw.pos, mw.value = "0 2", 0, 5
+    FCODE(mw)                                        # SETWB page 0 char 2 -> pos 2
+    p1 = mw.files["f1"]["pos"]
+    mw.src, mw.pos, mw.value = "4660", 0, 7
+    r_put = FCODE(mw)                                # PUTW 4660 at 2 -> pos 3
+    words1 = list(mw.files["f1"]["words"])
+    mw.src, mw.pos, mw.value = "0 2", 0, 4
+    FCODE(mw)                                        # SETRB -> pos 2
+    mw.value = 6
+    r_get = FCODE(mw)                                # GETW -> 4660, pos 3
+    mw.value = 10
+    r_eof1 = FCODE(mw)                               # FEOF at pos 3 == len 3 -> INST
+    mw.value = 11
+    FCODE(mw)                                        # REWIND -> pos 0
+    mw.value = 10
+    r_eof0 = FCODE(mw)                               # FEOF -> FALS
+    mw.src, mw.pos, mw.value = "2", 0, 18
+    FCODE(mw)                                        # RELSET +2
+    p2 = mw.files["f1"]["pos"]
+    mw.value = 13
+    FCODE(mw)                                        # SETEOF -> pos 3
+    mw.src, mw.pos, mw.value = "0 1", 0, 14
+    FCODE(mw)                                        # FSHORT page 0 char 1 -> 1 word
+    words2 = list(mw.files["f1"]["words"])
+    print(f"FCODE words: setwb pos={p1} put->{words1} pos={mw.files['f1']['pos']} get={r_get} "
+          f"eof@3={r_eof1 is mw.inst} eof@0={r_eof0} relset pos={p2} short->{words2}")
+    checks.append(("FCODE 4-7/10-14/18: SETWB/PUTW/GETW/FEOF/REWIND/RELSET/SETEOF/FSHORT",
+                   p1 == 2 and words1 == [0, 0, 4660] and r_get == 4660
+                   and r_eof1 is mw.inst and r_eof0 == -1 and p2 == 2
+                   and words2 == [0]))
+
+    # 66. FCODE 21/22: FRSEQ / FWSEQ between file words and m.mem; unmodelled 20
+    mq = Interp()
+    mkfile(mq, "f2")
+    mq.value = 3
+    FCODE(mq)                                        # ENTR
+    mq.mem[100], mq.mem[101] = 0x1234, 0x5678
+    mq.src, mq.pos, mq.value = "100 2", 0, 22
+    FCODE(mq)                                        # FWSEQ mem 100.. -> file
+    wq = list(mq.files["f2"]["words"])
+    mq.value = 11
+    FCODE(mq)                                        # REWIND
+    mq.src, mq.pos, mq.value = "200 2", 0, 21
+    FCODE(mq)                                        # FRSEQ file -> mem 200..
+    seq_ok = (wq == [0x1234, 0x5678] and mq.mem.get(200) == 0x1234
+              and mq.mem.get(201) == 0x5678)
+    bad20 = False
+    mq.value = 20
+    try:
+        FCODE(mq)
+    except ST72Error as e:
+        bad20 = "not modelled" in str(e)
+    print(f"FCODE seq: words={[hex(w) for w in wq]}, mem200={hex(mq.mem.get(200, 0))} "
+          f"mem201={hex(mq.mem.get(201, 0))}; cmd 20 raises {bad20}")
+    checks.append(("FCODE 21/22 FRSEQ/FWSEQ copy words between m.mem and the file",
+                   seq_ok and bad20))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (63/63 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (66/66 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -36,6 +36,7 @@ docstring:
 | `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
+| `FCODE(m)` | CODE 50, SMFCODE.SR `FCODEC` | the file-function escape (FTAB 1..24): model store `m.files` {name: `words`, `pos`, `ro`}, handle dict `m.inst`; modelled: 1 LKENT, 2 LOOK, 3/19 ENTR/ENTD, 4/5 SETRB/SETWB (page*256+char), 6 GETW, 7 PUTW, 10 FEOF, 11 REWIND, 12 FLUSH, 13 SETEOF, 14 FSHORT, 15 FDEL, 18 RELSET, 21/22 FRSEQ/FWSEQ (file ↔ `m.mem`), 23 RENM, 24 FEXIST; 8/9/16/17/20 (VM/string/page I/O) raise "not modelled" |
 | `TURTL(m)` | CODE 21, TURTL.SR `TURTLC` | turtle graphics: instance dict in `m.inst` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`); tokens `go <len>`, `goto <x> <y>`, `turn <deg>` drawn into `m.screen` (Bresenham, width 1..8); `.`/end → value = instance; pen up only moves |
 | `MOUSE(m)` | CODE 35, ALTINIT.SR `MOUSEC` | arg 0..7 → `(~m.mouse_btn) & arg` (word 0o177030 active low, default 0o177777), 8 → `m.mouse_x`, 9 → `m.mouse_y`; negative/>9 → "Mouse arg not in range 0-9." (DCB tab adjustment not modelled) |
 | `ONEWAY(m)` | CODE 33, BLAST.SR `ONEC` | transmit one Ethernet packet → model has no device: packet not sent, post code 0 |
@@ -151,11 +152,11 @@ All 17 handlers the `3+4` burst reaches are implemented (check 27).
 
 ## Not yet transliterated
 
-2 of the 56 CODE slots are still stubs — real Python functions of the same name whose
-body raises `NotImplementedError` with the source file: `SPLOT`(43, cell zero — not
-linked in this build) and `FCODE`(50, the 24-command SMFCODE.SR file table).
-`docs/img/handler-status.svg` shows the current state (54 slots implemented via 46
-functions — `X1` covers the 9 unlinked slots — and 2 stubs).
+1 of the 56 CODE slots is still a stub: `SPLOT`(43) — its CODE cell is zero in this
+build (the routine is not linked), so there is nothing to transliterate; the slot
+keeps raising `NotImplementedError`. `docs/img/handler-status.svg` shows the current
+state (55 slots implemented via 47 functions — `X1` covers the 9 unlinked slots —
+and 1 stub).
 
 ## Keyboard wait loop and do-it
 
@@ -317,3 +318,6 @@ live `3+4\` trace and `st72_font.py` at generation time):
 61. `MOUSE`: buttons active-low AND arg, X/Y for 8/9, MERR for bad arg
 62. `TURTL` `go`/`turn`/`goto` draw into `m.screen`; pen up only moves
 63. `ONEWAY`/`TWOWAY` return post code 0 (no Ethernet device in the model)
+64. `FCODE` 1/2/3/15/23/24: enter, lookup, lkent, rename, delete, exists
+65. `FCODE` 4-7/10-14/18: SETWB/PUTW/GETW/FEOF/REWIND/RELSET/SETEOF/FSHORT
+66. `FCODE` 21/22 FRSEQ/FWSEQ copy words between `m.mem` and the file
