@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (50/50 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (52/52 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -36,6 +36,10 @@ docstring:
 | `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
+| `STCLR(m)` | CODE 52, CLEAR.SR `STCLRC` | clear/fill a display rectangle (5 args: x, width, y, height, clearvalue) on `m.screen` |
+| `STCMP(m)` | CODE 53, CLEAR.SR `STCMPC` | complement a display rectangle (4 args) on `m.screen` |
+| `STBLT(m)` | CODE 54, BLKMV.SR `STBLTC` | move a block (7 args: sx, w, sy, h, dx, dy, mode; mode 0 clears dest, mode 1 overlay) |
+| `STBCL(m)` | CODE 55, BLKMV.SR `STBCLC` | move block and clear the source pixels outside the destination overlap |
 | `FILIN(m)` | CODE 16, `0o35460`, CRUTCH.SR `FILINC` | FILIN: ARG0 is a file name (string or dict `chars`/`name`); opens it, stores the text in `m.file_in`, `m.tget = "FGET"`; failure / non-atom → restores `TTGET` and raises "filin choked!" |
 | `USERL(m)` | CODE 7, `0o36053`, CRUTCH.SR `USERLC` | USER LOOP: print the value + newline to `m.out` (`POCTC`/`CRLFC`), read the typed list (`_read_list`) into ARG0, value = list, `ARET` |
 | `STOP(m)` | CODE 8, `0o35426`, CRUTCH.SR `STOPC` | STOP: halt the model (`m.halted = True`), return the current value (no BCPL return stack / page save in the model) |
@@ -287,3 +291,5 @@ live `3+4\` trace and `st72_font.py` at generation time):
 48. `STOP` halts the model and returns the current value
 49. `USERL` prints the value + newline and reads the typed list into ARG0
 50. `FILIN` opens a file (`m.file_in`, `tget=FGET`), else "filin choked!"
+51. `STCLR` fills (black) / clears, `STCMP` complements, clipped to the display
+52. `STBLT` moves pixels (overlay), `STBCL` clears the source outside the destination

@@ -66,7 +66,7 @@ class Frame:
 
     def __init__(self, mode: str = "eval", args=()) -> None:
         self.mode = mode
-        self.args = list(args)
+        self.args: list[Any] = list(args)
 
 
 class _Again(Exception):
@@ -89,7 +89,7 @@ class Interp:
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
                  "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
-                 "halted", "tget", "file_in")
+                 "halted", "tget", "file_in", "screen")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -117,6 +117,7 @@ class Interp:
         self.halted = False                    # STOP (CRUTCH.SR STOPC) returned to the host
         self.tget = "TTGET"                    # CRUTCH get-char pointer: TTGET or FGET
         self.file_in: str | None = None        # text of the file opened by FILIN
+        self.screen: list[int] = [0] * (684 * 32)  # display bitmap words (512x684)
 
 
 # --------------------------------------------------------------------- read helpers
@@ -1118,6 +1119,156 @@ def _read_list(m: Interp) -> list:
     return stack[0]
 
 
+# ------------------------------------------------------------ display bitmap ops
+SCREEN_W, SCREEN_H, RASTER = 512, 684, 32        # Alto display, same as nova_emulator.py
+
+
+def _arg_int(v: Any) -> int:
+    if isinstance(v, int):
+        return v
+    if isinstance(v, str) and v.lstrip("-").isdigit():
+        return int(v)
+    raise ST72Error(f"display op: not an integer argument: {v!r}")
+
+
+def _rect_apply(m: Interp, x: int, w: int, y: int, h: int, value: int = 0,
+                complement: bool = False) -> bool:
+    """Set / clear / complement the pixels of a rectangle in m.screen (word rows of 32
+    16-bit words, bit 15 = leftmost pixel), clipped to the display.  Returns False when
+    the rectangle does not intersect the display."""
+    x0, x1 = max(0, x), min(SCREEN_W, x + w)
+    y0, y1 = max(0, y), min(SCREEN_H, y + h)
+    if x0 >= x1 or y0 >= y1:
+        return False
+    for yy in range(y0, y1):
+        base = yy * RASTER
+        for wx in range(x0 // 16, (x1 - 1) // 16 + 1):
+            pa, pb = max(x0, wx * 16), min(x1, wx * 16 + 16)
+            mask = 0
+            for px in range(pa, pb):
+                mask |= 1 << (15 - (px - wx * 16))
+            idx = base + wx
+            if complement:
+                m.screen[idx] ^= mask
+            elif value & 1:
+                m.screen[idx] |= mask
+            else:
+                m.screen[idx] &= ~mask & 0xFFFF
+    return True
+
+
+def _rect_move(m: Interp, sx: int, w: int, sy: int, dx: int, dy: int, h: int,
+               mode: int, clear_source: bool) -> None:
+    """STBLT / STBCL: move a w×h rectangle from (sx,sy) to (dx,dy).  mode 0 clears the
+    destination rectangle before OR-ing the source (overwrite); mode 1 overlays.  With
+    clear_source the source pixels outside the destination intersection are cleared."""
+    snap = list(m.screen)                        # read source from a snapshot (overlap)
+    rows = []
+    for r in range(h):
+        yy = sy + r
+        row = []
+        for c in range(w):
+            xx = sx + c
+            if 0 <= xx < SCREEN_W and 0 <= yy < SCREEN_H:
+                row.append((snap[yy * RASTER + xx // 16] >> (15 - xx % 16)) & 1)
+            else:
+                row.append(0)
+        rows.append(row)
+    if mode == 0:
+        _rect_apply(m, dx, w, dy, h, value=0)
+    for r in range(h):
+        yy = dy + r
+        if not 0 <= yy < SCREEN_H:
+            continue
+        for c in range(w):
+            xx = dx + c
+            if 0 <= xx < SCREEN_W and rows[r][c]:
+                m.screen[yy * RASTER + xx // 16] |= 1 << (15 - xx % 16)
+    if clear_source:
+        ix0, ix1 = max(sx, dx), min(sx + w, dx + w)
+        iy0, iy1 = max(sy, dy), min(sy + h, dy + h)
+        for r in range(h):
+            yy = sy + r
+            if not 0 <= yy < SCREEN_H:
+                continue
+            for c in range(w):
+                xx = sx + c
+                if not 0 <= xx < SCREEN_W:
+                    continue
+                if ix0 <= xx < ix1 and iy0 <= yy < iy1:
+                    continue
+                m.screen[yy * RASTER + xx // 16] &= ~(1 << (15 - xx % 16)) & 0xFFFF
+
+
+def STCLR(m: Interp):
+    """CODE 52 — CLEAR.SR `STCLRC`: block store clear — clear/fill a display rectangle.
+
+       STCLRC: LDA 0,FIVE ; STA 0,MSCNT ; BOTH: JSRII .GTMS (GTMES gets the 5 arguments
+               from the activation record) ; CLEARC ...
+       CLEARC: BASTB = table ptr ; CLRVLU = arg[4] ; JSRII .INSC (intersect source table
+               with the display) ; no intersection -> return ; set XY / block store +
+               mask the rectangle ; CLRTN ; JMP @.EVAL
+       Clearvalue 0 = white, -1 = black (CLEAR.SR header comment).
+    Model: the activation arguments are (x, width, y, height, clearvalue); the rectangle
+    is applied to m.screen (the model's 512x684 Alto bitmap words), clipped to the
+    display."""
+    m.trace.append("STCLR")
+    a = cur(m).args
+    if len(a) < 5:
+        raise ST72Error("STCLR: needs 5 arguments (x, width, y, height, clearvalue)")
+    x, w, y, h, val = (_arg_int(v) for v in a[:5])
+    _rect_apply(m, x, w, y, h, value=val)
+    return ERET(m)
+
+
+def STCMP(m: Interp):
+    """CODE 53 — CLEAR.SR `STCMPC`: complement a display rectangle.
+
+       STCMPC: NIL 0,0 ; STA 0,COMSW ; LDA 0,FOUR ; STA 0,MSCNT ; JMP BOTH
+       (the common CLEARC path with the complement switch set; 4 arguments).
+    Model: arguments (x, width, y, height); the rectangle's pixels are XOR-ed in m.screen."""
+    m.trace.append("STCMP")
+    a = cur(m).args
+    if len(a) < 4:
+        raise ST72Error("STCMP: needs 4 arguments (x, width, y, height)")
+    x, w, y, h = (_arg_int(v) for v in a[:4])
+    _rect_apply(m, x, w, y, h, complement=True)
+    return ERET(m)
+
+
+def STBLT(m: Interp):
+    """CODE 54 — BLKMV.SR `STBLTC`: move a display block.
+
+       BLKMV.SR header: 7 arguments — SRCEX, WDTH, SRCEY, HEIGHT, DESTX, DESTY, MODE;
+       MODE 0 clears the destination before OR-ing the source (overwrite), MODE 1 does
+       not (overlay).  STBLTC: 7 arguments from the activation record, then BLKMV.
+    Model: the move is applied to m.screen (read from a snapshot so overlapping moves
+    work like a block copy), clipped to the display."""
+    m.trace.append("STBLT")
+    a = cur(m).args
+    if len(a) < 7:
+        raise ST72Error("STBLT: needs 7 arguments (sx, w, sy, h, dx, dy, mode)")
+    sx, w, sy, h, dx, dy, mode = (_arg_int(v) for v in a[:7])
+    _rect_move(m, sx, w, sy, dx, dy, h, mode, clear_source=False)
+    return ERET(m)
+
+
+def STBCL(m: Interp):
+    """CODE 55 — BLKMV.SR `STBCLC`: move a display block and clear the source.
+
+       BLKMV.SR: move-and-clear simply clears the portion of the source area not
+       intersecting with the destination; same 7 arguments as STBLT.
+    Model: _rect_move with clear_source (source pixels outside the destination overlap
+    are cleared in m.screen)."""
+    m.trace.append("STBCL")
+    a = cur(m).args
+    if len(a) < 7:
+        raise ST72Error("STBCL: needs 7 arguments (sx, w, sy, h, dx, dy, mode)")
+    sx, w, sy, h, dx, dy, mode = (_arg_int(v) for v in a[:7])
+    _rect_move(m, sx, w, sy, dx, dy, h, mode, clear_source=True)
+    return ERET(m)
+
+
 def FILIN(m: Interp):
     """CODE 16, entry 0o35460 — CRUTCH.SR `FILINC`: FILIN — open a file for reading.
 
@@ -1633,6 +1784,7 @@ IMPLEMENTED = {
     "QUOT1": QUOT1, "PUT1": PUT1, "GET1": GET1, "QFET": QFET, "PEEKR": PEEKR,
     "MEM1": MEM1, "APLY1": APLY1, "LEECH": LEECH, "EQ1": EQ1, "READ1": READ1,
     "TO1": TO1, "XEQ": XEQ, "USERL": USERL, "STOP": STOP, "FILIN": FILIN,
+    "STCLR": STCLR, "STCMP": STCMP, "STBLT": STBLT, "STBCL": STBCL,
 }
 
 
@@ -2290,6 +2442,41 @@ def main() -> int:
     checks.append(("FILIN opens a file (m.file_in, tget=FGET), else 'filin choked!'",
                    ok_a and bad_open and bad_atom and mfi2.tget == "TTGET"
                    and mfi3.tget == "TTGET" and "FILIN" in mfi.trace))
+
+    # 51. STCLR / STCMP: fill and complement a rectangle on the model bitmap, clipped
+    msc = Interp()
+    msc.frames.append(Frame("eval", [0, 16, 0, 1, 0o177777]))   # x=0 w=16 y=0 h=1 black
+    STCLR(msc)
+    r1 = msc.screen[0]
+    msc.frames[-1].args = [0, 16, 0, 1]                        # complement same rect
+    STCMP(msc)
+    r2 = msc.screen[0]
+    msc.frames[-1].args = [-8, 16, 0, 1, 0o177777]             # x=-8: left half clipped
+    STCLR(msc)
+    r3 = msc.screen[0]
+    msc.frames[-1].args = [0, 16, 0, 1, 0]
+    STCLR(msc)
+    r4 = msc.screen[0]
+    print(f"STCLR/STCMP: fill=0o{r1:o}, complement=0o{r2:o}, clipped(-8,w=16)=0o{r3:o}, "
+          f"clear=0o{r4:o}")
+    checks.append(("STCLR fills (black) / clears, STCMP complements, clipped to display",
+                   r1 == 0xFFFF and r2 == 0 and r3 == 0xFF00 and r4 == 0))
+
+    # 52. STBLT / STBCL: move a block (mode 1 overlay), STBCL clears the source outside
+    #     the destination overlap
+    mmv = Interp()
+    mmv.screen[0] = 0b1010000000000000          # source pixels 0 and 2 set (x=0..7)
+    mmv.frames.append(Frame("eval", [0, 8, 0, 1, 16, 0, 1]))    # move to x=16 overlay
+    STBLT(mmv)
+    mv1 = mmv.screen[1]
+    mmv.frames[-1].args = [0, 8, 0, 1, 8, 0, 1]                # STBCL to x=8
+    STBCL(mmv)
+    mv2_src, mv2_dst = mmv.screen[0], mmv.screen[1]
+    print(f"STBLT: dest word1=0o{mv1:o}; STBCL: src word0=0o{mv2_src:o}, "
+          f"word1=0o{mv2_dst:o}")
+    checks.append(("STBLT moves pixels (overlay), STBCL clears the source outside dest",
+                   mv1 == 0b1010000000000000 and mv2_dst == 0b1010000000000000
+                   and mv2_src == 0b0000000010100000))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
