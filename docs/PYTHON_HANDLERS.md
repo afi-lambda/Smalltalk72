@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (77/77 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (79/79 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -143,7 +143,7 @@ Run: `EVAL("x _ 3+4")` → `GLOB = {'x': 7}` (trace `ATOM1 -> NUM1 -> NUM20 -> I
 | `FPCOD(m)` | CODE 42, `0o13150`, FPCLAS.SR `FPCODC` | dispatch on `VALUE`: 0 = ISNW — INST set → fetch and return the float; INST nil → operator dispatch (`+ - * / < = <= > # >=`; `.`/`)` passive return; comparisons give self or FALS); 1 = IPART; 2 = FPART |
 | `SEQNC(m)` | CODE 22, `0o3621`, READ.SR `SEQCOD` | sequence `%` messages: `contents` → the sequence (SEQCNT); `next` → step the pointer, return the next element as an integer (nil at the end, SQNXS); `_` (SEQLA) not yet; else out to EVAL |
 | `FOR1(m)` | CODE 24, `0o3124`, CODE2.SR `FOR1C` | `FOR` loop with induction variable: frame args `(var, start, stop, step, body)`; val ← start − step; loop val += step, store in `GLOB[var]`, stop when the normalised val passes stop, else run the body (`EVTK`) |
-| `RDSCAN(m)` | CODE 14, `0o3271`, READ.SR `RDSCC` | read a token from the source: `FECH` the `:mask` argument; class of each char from `CTYP` (`GTB`); keep chars while `mask & class != 0`; mask 0 → one-character string; stop at the first char whose class does not match (not consumed) and return the collected string |
+| `RDSCAN(m)` | CODE 14, `0o3271`, READ.SR `RDSCC` | read a token by class mask: `FECH` the `:mask`; keep chars while `mask & CTYP[char] != 0` (mask 0 → one char), stop at the first non-matching char (not consumed), return the string. On a `Msg` (inside EVAL) it scans the raw text at the current token's offset and advances `Msg.pos`, keeping the remainder of a partially scanned token; outside EVAL it reads `m.src` from `m.pos` |
 
 `CTYP` was recovered from the image: it is the 256-byte string in VMEM at `0o36456`
 (`MEMBITS` cell `0o70` = `0o30342`, so `mem[0o30342 + 0o36456]`…), read by `GTB` with a
@@ -336,3 +336,5 @@ live `3+4\` trace and `st72_font.py` at generation time):
 75. EVAL `%` MACH: peek match, ?-clause resume, false, ? resume
 76. EVAL `?` (CONDS) splices the list into the message stream
 77. EVAL TORI/ACTIV runs `Template` and `@DO` bodies; `@CODE` dispatches
+78. RDSCAN reads the Msg text: letters mask, remainder token kept
+79. RDSCAN digits mask; EVAL `@CODE 14` scans a token then continues

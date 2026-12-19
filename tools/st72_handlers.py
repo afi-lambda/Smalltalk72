@@ -67,11 +67,14 @@ class Msg:
     _peek_token/_next_token.  CONDS splices a new tail into the stream (splice) and
     MACH moves the position while searching ?-clauses."""
 
-    __slots__ = ("toks", "pos")
+    __slots__ = ("toks", "pos", "text", "starts")
 
-    def __init__(self, toks=()) -> None:
+    def __init__(self, toks=(), text: str | None = None,
+                 starts: list[int] | None = None) -> None:
         self.toks = list(toks)
         self.pos = 0
+        self.text = text                      # the raw text the tokens came from
+        self.starts = list(starts) if starts is not None else None   # char offset/token
 
     def find(self, tok: str, start: int = 0) -> int | None:
         for i in range(start, len(self.toks)):
@@ -171,6 +174,16 @@ TOKEN_RE = re.compile(r"@[A-Za-z]+|\d+\.\d+|[A-Za-z]+|<=|>=|\d+|\S")
 def _tokenize(text: str) -> list[str]:
     """Split message text into the model's tokens (same pattern as _next_token)."""
     return TOKEN_RE.findall(text)
+
+
+def _msg_from_text(text: str) -> Msg:
+    """Build a Msg with token offsets into the raw text (used by RDSCAN)."""
+    toks: list[str] = []
+    starts: list[int] = []
+    for mm in TOKEN_RE.finditer(text):
+        toks.append(mm.group(0))
+        starts.append(mm.start())
+    return Msg(toks, text, starts)
 
 
 def _next_token(m: Interp) -> str:
@@ -2316,7 +2329,7 @@ def _activate(m: Interp, body: list) -> None:
     body tokens run through EVAL in a fresh Msg (the caller's stream is restored)."""
     m.trace.append("ACTIV")
     saved_msg, saved_inst = m.msg, m.inst
-    m.msg = Msg(_tokenize(" ".join(str(t) for t in body)))
+    m.msg = _msg_from_text(" ".join(str(t) for t in body))
     try:
         EVAL(m)
     finally:
@@ -2428,7 +2441,7 @@ def EVAL(m: Interp):
       other name -> ATOM1 (INST = the atom: assignment, lookup, comparison)
     Unknown words raise ERR1 "symbol has no value." (as EFIND does)."""
     if m.msg is None:
-        m.msg = Msg(_tokenize(m.src[m.pos:]))
+        m.msg = _msg_from_text(m.src[m.pos:])
         m.src = ""
         m.pos = 0
     while True:
@@ -2679,38 +2692,56 @@ def RDSCAN(m: Interp):
        string); NEXLP: GTB gives ctyp[NXTCH] — while (MASK & class) != 0 append the char
        (SEQPB, AC2 = 1: string) and read the next source char; class & mask = 0 -> DONE,
        return the new string.
-    Model: the source is the message text m.src from m.pos, read character by character
-    (whitespace before the source is skipped); the class table is CTYP above."""
+    Model: the source is the message stream — when EVAL is running, RDSCAN reads
+    characters from the Msg's raw text at the character offset of the current token
+    (Msg.starts) and updates Msg.pos to the first token after the scanned characters
+    (a partially scanned token keeps its remainder); outside EVAL it reads m.src
+    from m.pos.  The class table is CTYP above."""
     m.trace.append("RDSCAN")
     mask = FECH(m)
     if not isinstance(mask, int) or isinstance(mask, bool):
         raise ST72Error(f"RDSCAN: mask is not an integer: {mask!r}")
-    while m.pos < len(m.src) and m.src[m.pos].isspace():
-        m.pos += 1
     out: list[str] = []
-
-    def next_char():
-        nonlocal m
-        if m.pos >= len(m.src):
-            return None
-        c = m.src[m.pos]
-        m.pos += 1
-        return c
-
-    c = next_char()
-    if c is None:
-        raise ST72Error("RDSCAN: source exhausted")
-    if mask == 0:                                     # PUTIT
-        out.append(c)
+    if m.msg is not None and m.msg.text is not None and m.msg.starts is not None:
+        msg = m.msg
+        if msg.pos >= len(msg.toks):
+            raise ST72Error("RDSCAN: source exhausted")
+        text = msg.text
+        p = msg.starts[msg.pos]
+        while p < len(text) and text[p].isspace():
+            p += 1
+        if p >= len(text):
+            raise ST72Error("RDSCAN: source exhausted")
+        if mask == 0:                                 # PUTIT: one character
+            out.append(text[p])
+            p += 1
+        else:
+            while p < len(text) and mask & CTYP[ord(text[p])] != 0:   # SEQPB
+                out.append(text[p])
+                p += 1
+        # map the character position back to a token index
+        i = msg.pos
+        while i < len(msg.toks) and msg.starts[i] < p:
+            end_i = msg.starts[i] + len(msg.toks[i])
+            if p < end_i:                              # stopped inside a token
+                msg.toks[i] = msg.toks[i][p - msg.starts[i]:]
+                msg.starts[i] = p
+                break
+            i += 1
+        msg.pos = i
     else:
-        while True:
-            if mask & CTYP[ord(c)] == 0:              # DONE
-                m.pos -= 1                            # the stopping char is not consumed
-                break
-            out.append(c)                             # SEQPB
-            c = next_char()
-            if c is None:
-                break
+        while m.pos < len(m.src) and m.src[m.pos].isspace():
+            m.pos += 1
+        if m.pos >= len(m.src):
+            raise ST72Error("RDSCAN: source exhausted")
+        if mask == 0:                                     # PUTIT
+            out.append(m.src[m.pos])
+            m.pos += 1
+        else:
+            while (m.pos < len(m.src)
+                   and mask & CTYP[ord(m.src[m.pos])] != 0): # SEQPB
+                out.append(m.src[m.pos])
+                m.pos += 1
     m.a0 = "".join(out)
     m.value = m.a0
     return ARET(m)
@@ -4073,6 +4104,34 @@ def main() -> int:
     checks.append(("EVAL TORI/ACTIV runs Template and @DO bodies; @CODE dispatches",
                    r77a == 7 and r77b == 42 and "VFLUSH" in e77c.trace
                    and "ACTIV" in e77a.trace and "symbol has no value." in e77err))
+
+    # 78. RDSCAN on the Msg stream: letters mask (4), stopping at a class boundary,
+    #     a partial token keeps its remainder
+    r78a = Interp()
+    r78a.msg = _msg_from_text("4 hello world 42")
+    v78a = RDSCAN(r78a)
+    p78a = _peek_token(r78a)
+    r78b = Interp()
+    r78b.msg = _msg_from_text("4 abc123 x")
+    v78b = RDSCAN(r78b)
+    p78b = _peek_token(r78b)
+    print(f"RDSCAN Msg: letters -> {v78a!r} next={p78a!r}; partial -> {v78b!r} "
+          f"next={p78b!r}")
+    checks.append(("RDSCAN reads the Msg text: letters mask, remainder token kept",
+                   v78a == "hello" and p78a == "world" and v78b == "abc"
+                   and p78b == "123"))
+
+    # 79. RDSCAN digits mask (2) and inside EVAL through @CODE 14
+    r79 = Interp()
+    r79.msg = _msg_from_text("2 42 abc")
+    v79 = RDSCAN(r79)
+    p79 = _peek_token(r79)
+    e79 = Interp("@CODE 14 4 abc 7")
+    v79e = EVAL(e79)
+    print(f"RDSCAN digits -> {v79!r} next={p79!r}; EVAL '@CODE 14 4 abc 7' -> {v79e}")
+    checks.append(("RDSCAN digits mask; EVAL @CODE 14 scans a token then continues",
+                   v79 == "42" and p79 == "abc" and v79e == 7
+                   and "RDSCAN" in e79.trace))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

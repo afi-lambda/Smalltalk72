@@ -132,7 +132,7 @@
 <rect x="30" y="780" width="1120" height="62" rx="6" fill="#ffffff" stroke="#b9b9b2" stroke-width="1.4"/>
 <text x="42" y="801" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">the same loop in the real image (docs/KEYBOARD_WAIT.md)</text>
 <text x="42" y="819" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">While no key is typed the CPU executes only 0o25772..0o26001 (KBCKC) and 0o26040..0o26047 (TTGETC): 100 % of the waiting phase.</text>
-<text x="42" y="832.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">kb_wait.py --verify 4/4 (wait loop, PR == PW at idle, GETC dequeues, ESC -&gt; KBINTC); model: st72_handlers.py --verify 77/77.</text>
+<text x="42" y="832.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">kb_wait.py --verify 4/4 (wait loop, PR == PW at idle, GETC dequeues, ESC -&gt; KBINTC); model: st72_handlers.py --verify 79/79.</text>
 <rect x="30" y="856" width="1120" height="84" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
 <text x="42" y="877" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">what the do-it character is</text>
 <text x="42" y="895" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">The Alto keyboard code for do-it is 10; in the emulator UI and in st72_pygame the '\' key (and Return) is pushed as 10.</text>

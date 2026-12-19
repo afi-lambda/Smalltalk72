@@ -18,8 +18,8 @@ additions.
 | `img/coverage.svg` | generated | the four builds, linkable vs missing |
 | `img/handlers-loop.svg` | generated | Python handler model: `put_kb` → `keyboard_loop` → `KYBD`/`DSPCH`/do-it, live `3+4\` trace, `dispatch(code, m)` table |
 | `img/num1-dispatch.svg` | generated | `NUM1`: TAB1 lookup, the 16-slot operator jump table (`OPS[OPIX]`), `INTNR`/`RSELFC`/`RFALSE`, verified results |
-| `img/handler-status.svg` | generated | all 56 CODE slots: 23 implemented vs 33 stubs, owner file per slot |
-| `img/screen-and-trace.svg` | generated | key → model → `redraw()` → dirty-word blit → Termux:X11, with the 512×684 screen layout and the parity proof |
+| `img/handler-status.svg` | generated | all 56 CODE slots: 55 implemented (47 functions; `X1` covers the 9 unlinked slots) vs 1 stub (`SPLOT` not linked), owner file per slot |
+| `img/screen-and-trace.svg` | generated | key → model `press()`/`compose_screen()` → dirty-word blit → Termux:X11, with the 512×684 screen layout and the parity proof |
 | `img/keyboard-wait-doit.svg` | generated | keyboard queue, `KBCKC`/`TTGETC` wait loop, model `keyboard_loop()`, and the do-it path of `3+4\` |
 | `MISSING.md` | hand-written | what is absent, what it blocks, what is recoverable |
 | `RECOVERY.md` | hand-written | what the working memory image can and cannot give back, with a cost ladder |
@@ -35,7 +35,7 @@ additions.
 | `BOOT.md` | hand-written | reset stub to keyboard loop: 51,813 instructions, 20 CODE dispatches, `LOADE` 1954 times; `tools/boot_trace.py --verify` |
 | `GLYPH_RENDER.md` | hand-written | how a typed `3` reaches the framebuffer: font glyph at `0o73123` copied to scratch, two `CONVERT` blits; `tools/glyph_trace.py --verify` |
 | `NUM1_ASM.md` | hand-written | the `NUM1` 3+4 path as a Nova assembly listing assembled in Python; 22/22 words equal the image, run gives 7; `tools/num1_nova.py --verify` |
-| `PYTHON_HANDLERS.md` | hand-written | one Python function per CODE handler, keyboard wait loop + do-it 3+4 -> 7, pygame front-end drawn with the image's glyphs/banner (bit-identical to nova_emulator's screen); `tools/st72_handlers.py --verify`, `tools/st72_pygame.py --verify`, `tools/extract_font.py --verify`, `tools/display_parity.py` |
+| `PYTHON_HANDLERS.md` | hand-written | one Python function per CODE handler (55/56 slots; `SPLOT` not linked), EVAL with a mutable `Msg` stream (bind/quote/`%` match/`?` splice/`!`/`@DO` activations), keyboard wait loop + do-it 3+4 -> 7, model-composed screen and pygame front-end (bit-identical to nova_emulator's screen); `tools/st72_handlers.py --verify` 79/79, `tools/st72_pygame.py --verify` 6/6, `tools/extract_font.py --verify` 4/4, `tools/display_parity.py` |
 | `BINDINGS.md` | generated | symbol bindings recovered by aligning source instructions with image words; cross-file and known-column flags |
 | `review/REASSEMBLY_TEST.md` | hand-written | frozen-bindings reassembly test: 49/50 words exact, 0 mismatches, 1 unsupported |
 | `EXTERNAL_SITES.md` | generated | census of external-reference sites in the 22 display-editor files (289 sites, 103 names) |
@@ -49,7 +49,7 @@ cd ~/smalltalk72-nova-sources
 python3 tools/sources_inventory.py --print-summary
 python3 tools/code_table.py          # add --python-repo DIR to change the cross-map target
 python3 tools/diagrams.py            # rewrites docs/img/*.svg
-python3 tools/diagrams_handlers.py   # rewrites the 4 handler-model SVGs
+python3 tools/diagrams_handlers.py   # rewrites the 5 handler-model SVGs
 python3 tools/analyse_image.py       # reads bkupmem.js, rewrites docs/IMAGE_MAP.md
 python3 tools/cfg.py                 # code/data map; run before derive_cell_names
 python3 tools/derive_cell_names.py   # aligns sources with disassembly -> docs/CELL_NAMES.md
