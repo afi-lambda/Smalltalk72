@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (71/71 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (77/77 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -123,7 +123,11 @@ a `RPT1` loop (`AGAIN` twice, `DONE1` on the third pass → value 30) and `EMPT1
 | `MAT1(m)` | CODE 17, `0o2014`, CODE.SR `MAT1C` | read a token name, peek the next message token: equal → ERET (the name), else FALS |
 | `FET1(m)` | CODE 18, `0o1732`, CODE.SR `FET1C` | read a name, look it up in GLOB (trailing `#` = no-eval form); unbound → error "symbol has no value" |
 | `STRVE(m)` | CODE 3, `0o2463`, CODE2.SR `STRVEC` | string instance: `[` subscript (FECH index, bounds check, `_` → byte store, else byte load as integer), `length` → INRET, `.`/nil/`?` → passive return of INST; `eval` (list eval) and new-structure paths not modelled |
-| `EVAL(m)` | EVAL.SR `EVAL`/`EL1`/`EMODE` | the model evaluator loop: `.` → nil; number → `NUM1`; `:` → `FET1`; atom → `ATOM1` (INST = the atom) |
+| `Msg` | EVAL.SR MESS | the mutable message stream (`toks`, `pos`; `find`, `splice`); EVAL builds one from the text and handlers read it through `_peek_token`/`_next_token` |
+| `EVAL(m)` | EVAL.SR `EVAL`/`EL1`/`EMODE`/`EFIND`/`TORI`/`AMODE` | the model evaluator loop: `.` → nil (EM1); `@CODE n` → `dispatch(n, m)` (CODESC); `:` → `_fmode` + `_bind`; `%` → `_mach`; `!` → FARET (FECH then ARET); `?` → `_conds` splice (CONDS); number → `NUM1`; name bound in GLOB (not followed by `_`/`=`) → EFIND/TORI (`_tori`: `@DO` activation, number continuation, else the value); other name → `ATOM1`; unknown punctuation → ERR1 "symbol has no value." |
+| `_fmode(m)` | EVAL.SR FMODE/BIND | after `:`: `:" tok` quotes the token, `:# name` looks it up in GLOB without evaluation, `: tok` FETCHes it; `_bind` runs the value on the rest (number → `_num_apply`; template → activation) or leaves it as the result when the message is void |
+| `_mach(m)` | EVAL.SR MACH/MACHLP/MACH1/MACH2 | `% pattern`: matches the next token (consumes it); otherwise scans ahead for a `?` clause containing a `%` whose token matches; no `?` → value FALS (-1); `?` with no `%` → resumes after the `?` |
+| `_tori` / `_activate(m, body)` | EVAL.SR TORI/ACTIV | runs a value: nil → nil; `Template` with a `do` body or a dict whose `@DO` is a token list → `ACTIV` (the body runs as a nested message through EVAL, caller's stream restored); number with operator next → `_num_apply`; else the value |
 
 Run: `EVAL("x _ 3+4")` → `GLOB = {'x': 7}` (trace `ATOM1 -> NUM1 -> NUM20 -> INTNR -> ERET
 -> ERET`); `5 = 5` → 5, `5 = 6` → FALS; `MAT1("x x")` → `x`, `MAT1("x y")` → FALS;
@@ -326,3 +330,9 @@ live `3+4\` trace and `st72_font.py` at generation time):
 69. `XEQ` memory refs: LDA/STA/ISZ/DSZ with wrap skip, PC-rel and `@`
 70. `XEQ` control/specials: JMP, JSR, JSRII, MUL, DIV, CYCLE
 71. `XEQ` BLT/BLKS/EIR/CONVERT work; unknown I/O raises `ST72Error`
+72. EVAL FMODE/BIND: `:x + 2` → 7 and `:x` → 5
+73. EVAL `:"tok` quotes the token; `:#name` looks up without eval
+74. EVAL `!` (FARET) fetches the next token and returns it
+75. EVAL `%` MACH: peek match, ?-clause resume, false, ? resume
+76. EVAL `?` (CONDS) splices the list into the message stream
+77. EVAL TORI/ACTIV runs `Template` and `@DO` bodies; `@CODE` dispatches

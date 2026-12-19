@@ -48,14 +48,42 @@ class ST72Error(Exception):
 
 
 class Template:
-    """A class template in the model: name, instance size, instance slot."""
+    """A class template in the model: name, instance size, instance slot, and an
+    optional `do` body — the token list of the class's @DO vector, run by EVAL's
+    TORI/ACTIV as a message stream when the template is applied."""
 
-    __slots__ = ("name", "size", "instance")
+    __slots__ = ("name", "size", "instance", "do")
 
-    def __init__(self, name: str, size: int = 0) -> None:
+    def __init__(self, name: str, size: int = 0, do: list | None = None) -> None:
         self.name = name
         self.size = size
         self.instance = None
+        self.do = do
+
+
+class Msg:
+    """EVAL.SR MESS: a message stream — the mutable token list the evaluator consumes
+    (PC = pos).  EVAL builds one from the text; handlers read it through
+    _peek_token/_next_token.  CONDS splices a new tail into the stream (splice) and
+    MACH moves the position while searching ?-clauses."""
+
+    __slots__ = ("toks", "pos")
+
+    def __init__(self, toks=()) -> None:
+        self.toks = list(toks)
+        self.pos = 0
+
+    def find(self, tok: str, start: int = 0) -> int | None:
+        for i in range(start, len(self.toks)):
+            if self.toks[i] == tok:
+                return i
+        return None
+
+    def splice(self, toks) -> None:
+        """CONDS: STOR the list into MESSX.PC — the list's tokens are inserted at the
+        current position (the position stays on the first list token; what followed
+        the '?' in the stream stays after the list)."""
+        self.toks[self.pos:self.pos] = list(toks)
 
 
 class Frame:
@@ -93,7 +121,7 @@ class Interp:
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
                  "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
                  "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn", "files",
-                 "pc", "xeq_next")
+                 "pc", "xeq_next", "msg")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -133,16 +161,33 @@ class Interp:
         self.files: dict[str, dict] = {}       # FCODE model file store: name -> file
         self.pc = 0                            # XEQ: address of the instruction word
         self.xeq_next = None                   # XEQ: next PC returned by the word
+        self.msg: Any = None                   # EVAL: the Msg stream being consumed (None = m.src)
 
 
 # --------------------------------------------------------------------- read helpers
+TOKEN_RE = re.compile(r"@[A-Za-z]+|\d+\.\d+|[A-Za-z]+|<=|>=|\d+|\S")
+
+
+def _tokenize(text: str) -> list[str]:
+    """Split message text into the model's tokens (same pattern as _next_token)."""
+    return TOKEN_RE.findall(text)
+
+
 def _next_token(m: Interp) -> str:
-    """JSR @.AMPC — pick up the next token from the message text."""
+    """JSR @.AMPC — pick up the next token from the message text (or from the Msg
+    stream m.msg when EVAL is running)."""
+    if m.msg is not None:
+        msg: Msg = m.msg
+        if msg.pos >= len(msg.toks):
+            return ""
+        t = msg.toks[msg.pos]
+        msg.pos += 1
+        return t
     while m.pos < len(m.src) and m.src[m.pos].isspace():
         m.pos += 1
     if m.pos >= len(m.src):
         return ""
-    mm = re.match(r"\d+\.\d+|[A-Za-z]+|<=|>=|\d+|\S", m.src[m.pos:])
+    mm = TOKEN_RE.match(m.src[m.pos:])
     assert mm is not None
     tok = mm.group(0)
     m.pos += len(tok)
@@ -151,6 +196,9 @@ def _next_token(m: Interp) -> str:
 
 def _peek_token(m: Interp) -> str:
     """LDA 0,.QPER ; JSR @.PEEK — look at the next token without consuming it."""
+    if m.msg is not None:
+        msg: Msg = m.msg
+        return msg.toks[msg.pos] if msg.pos < len(msg.toks) else ""
     save = m.pos
     t = _next_token(m)
     m.pos = save
@@ -307,7 +355,14 @@ def NUM1(m: Interp):
     tok = _next_token(m)
     if not tok.isdigit():
         raise ST72Error(f"NUM1: not a number token: {tok!r}")
-    m.a0 = int(tok)                     # the number token -> integer object
+    return _num_apply(m, int(tok))      # the number token -> integer object
+
+
+def _num_apply(m: Interp, num: int):
+    """NUM1 after the number is in AC0: apply the operator table to the rest of the
+    message (no operator -> RSELFC, the number is the value).  Also used by EVAL's
+    BIND/TORI when a bound value is a number with an operator following it."""
+    m.a0 = num
     op = _peek_token(m)                 # LDA 0,.QPER ; JSR @.PEEK
     if op not in TAB1:                  # JSR @.INDX
         return RSELFC(m)                # not an operator: return the number
@@ -846,6 +901,7 @@ def APLY1(m: Interp):
     else:
         m.src = arg1 if isinstance(arg1, str) else str(arg1)   # MESS ← GLOB.MESS
         m.pos = 0
+        m.msg = None
     m.a0 = arg0                                      # LDAF ARG0
     SVAL(m)                                          # JSR @.SVAL
     return ARET(m)
@@ -1380,6 +1436,7 @@ def press(m: Interp, ch: str) -> Interp:
             m.src = ""
             m.waiting = False
             m.out = []
+            m.msg = None
         else:
             m.lines.append(("out", new, False))
         m.cur = ""
@@ -2244,37 +2301,199 @@ def STRVE(m: Interp):
     raise ST72Error(f"STRVE: unexpected message token {tok!r}")
 
 
-def EVAL(m: Interp):
-    """EVAL.SR `EVAL`/`EL1`/`EMODE` — the evaluator loop (model subset).
+def _peek_after(m: Interp) -> str:
+    """Look at the token after the current one without consuming anything."""
+    save = m.msg.pos
+    _next_token(m)
+    t = _peek_token(m)
+    m.msg.pos = save
+    return t
 
-    Reads tokens from the message stream (m.src at m.pos) until it is exhausted:
-      '.'        -> end of message: value <- nil (EM1)
-      number     -> NUM1 (number class: number, then operator + operand)
-      ':'        -> FET1 (fetch and apply a name in the global environment)
-      atom       -> ATOM1 (INST = the atom: lookup / "_" assignment / "eval" / "=")
-    The image's class lookup (TORI: small int -> NCLAS, instance/template -> class code)
-    is the model's token classification."""
+
+def _activate(m: Interp, body: list) -> None:
+    """EVAL.SR ACTIV: run a template's @DO vector.  The eight activation fields
+    (CLASS/PC/MODE/MESS/GLOB/RETN/INST/ARG0) map to the model's saved msg/inst; the
+    body tokens run through EVAL in a fresh Msg (the caller's stream is restored)."""
+    m.trace.append("ACTIV")
+    saved_msg, saved_inst = m.msg, m.inst
+    m.msg = Msg(_tokenize(" ".join(str(t) for t in body)))
+    try:
+        EVAL(m)
+    finally:
+        m.msg, m.inst = saved_msg, saved_inst
+
+
+def _tori(m: Interp, val: Any) -> None:
+    """EVAL.SR TORI: run a value against the rest of the message.
+    nil -> RNIL (value nil); a Template (with a `do` body) or a template dict whose
+    @DO is a token list -> ACTIV; a number with an operator next -> the number class
+    continues (_num_apply); anything else -> the value itself (PASRT)."""
+    if val is None:
+        m.value = None
+        return
+    if isinstance(val, Template) and val.do is not None:
+        _activate(m, list(val.do))
+        return
+    if isinstance(val, dict) and isinstance(val.get("@DO"), (list, tuple)) and val["@DO"]:
+        _activate(m, list(val["@DO"]))
+        return
+    if isinstance(val, int) and not isinstance(val, bool) and _peek_token(m) in TAB1:
+        _num_apply(m, val)
+        return
+    m.value = val
+
+
+def _bind(m: Interp, value: Any) -> None:
+    """EVAL.SR BIND: after FMODE produced a value: if the message is void (`""` or
+    `.`) the value is the result (JMP @.EVAL); otherwise PUT the value and run it
+    (TORI) — a number applies to the following operator, a template activates."""
+    m.a0 = value
+    SVAL(m)
+    if _peek_token(m) in ("", "."):
+        return
+    _tori(m, value)
+
+
+def _fmode(m: Interp) -> None:
+    """EVAL.SR FMODE — the ':' bind: FM3 ':" token' quote (the token string itself),
+    FM6 ':# name' no-eval (GLOB[name] without applying it), FM7 ': token' FETCH
+    (FECH the token); then BIND."""
+    nxt = _peek_token(m)
+    if nxt == '"':                               # FM3: :" quote
+        _next_token(m)
+        value: Any = _next_token(m)
+        if value == "":
+            raise ST72Error("FMODE: no token to quote")
+    elif nxt == "#":                             # FM6: :# no-eval
+        _next_token(m)
+        name = _next_token(m)
+        if name not in m.glob:
+            raise ST72Error("symbol has no value.")
+        value = m.glob[name]
+    else:                                        # FM7: FETCH
+        value = FECH(m)
+    _bind(m, value)
+
+
+def _mach(m: Interp) -> str:
+    """EVAL.SR MACH/MACHLP/MACH1/MACH2 — the '%' match-peek.
+    Takes the pattern token; PEEK: if the next message token equals the pattern it is
+    consumed and the evaluator proceeds.  Else MACHLP scans ahead for a '?' clause
+    and inside it a '%' whose following token equals the pattern; if found, the
+    stream resumes there.  No '?' at all -> MACH1: the value is EMPTY (the model's
+    FALS -1) run on the message; a '?' with no '%' -> MACH2: resume after the '?'."""
+    msg: Msg = m.msg
+    pat = _next_token(m)                         # APC: the pattern token
+    if _peek_token(m) == pat:                    # PEEK matches (PEEK advances)
+        _next_token(m)
+        return "match"
+    while True:
+        q = msg.find("?", msg.pos)               # NEXT for '?'
+        if q is None:                            # MACH1: no ?-clause
+            m.value = -1                         # EMPTY -> RUN false
+            m.a0 = -1
+            return "false"
+        t = q + 1                                # T: token after '?'
+        pc = t
+        pct = None
+        while True:
+            pct = msg.find("%", pc)              # NEXT for '%'
+            if pct is None:
+                break
+            msg.pos = pct + 1
+            if _peek_token(m) == pat:
+                _next_token(m)
+                return "match"
+            break                                # failed again: MACHLP
+        if pct is None:                          # MACH2: resume at T
+            msg.pos = t
+            return "resume"
+
+
+def EVAL(m: Interp):
+    """EVAL.SR `EVAL`/`EL1`/`EMODE`/`EFIND`/`TORI`/`AMODE` — the evaluator loop.
+
+    Consumes the message stream (a Msg built from m.src; handlers read it through
+    _peek_token/_next_token) until it is exhausted:
+      '.'        -> EM1: value <- nil, continue
+      '@CODE n'  -> CODES: code escape (COMM.SR CODESC: dispatch CODE n)
+      ':'        -> FMODE + BIND (_fmode): ':"' quote, ':#' no-eval, ':' FETCH
+      '%'        -> MACH (_mach): match-peek with ?-clauses
+      '!'        -> FARET: fetch the next token and ARET (active return)
+      '?'        -> CONDS: splice the following parenthesised list into the message
+      number     -> NUM1 (number class: operator table)
+      name bound in GLOB (not followed by '_' or '=') -> EFIND/TORI: the binding's
+                    value is run (_tori: @DO activation, number continuation, or
+                    the value itself)
+      other name -> ATOM1 (INST = the atom: assignment, lookup, comparison)
+    Unknown words raise ERR1 "symbol has no value." (as EFIND does)."""
+    if m.msg is None:
+        m.msg = Msg(_tokenize(m.src[m.pos:]))
+        m.src = ""
+        m.pos = 0
     while True:
         tok = _peek_token(m)
         if tok == "":
             return m.value
-        if tok == ".":
+        if tok == ".":                           # EM1
             _next_token(m)
             m.value = None
+            continue
+        if tok == "@CODE":                       # CODES
+            _next_token(m)
+            n = _next_token(m)
+            if not n.isdigit():
+                raise ST72Error(f"EVAL: @CODE needs a number, got {n!r}")
+            dispatch(int(n), m)
+            continue
+        if tok == ":":                           # FMODE
+            _next_token(m)
+            _fmode(m)
+            continue
+        if tok == "%":                           # MACH
+            _next_token(m)
+            _mach(m)
+            continue
+        if tok == "!":                           # FARET
+            _next_token(m)
+            v = FECH(m)
+            m.a0 = v
+            SVAL(m)
+            ARET(m)
+            continue
+        if tok == "?":                           # CONDS
+            _next_token(m)
+            if _peek_token(m) != "(":
+                raise ST72Error("CONDS: expected '(' after '?'")
+            _next_token(m)
+            lst: list[Any] = []
+            depth = 1
+            while True:
+                t = _next_token(m)
+                if t == "":
+                    raise ST72Error("CONDS: unterminated '(' list")
+                if t == "(":
+                    depth += 1
+                elif t == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                lst.append(t)
+            m.msg.splice(lst)
             continue
         if tok.isdigit():
             NUM1(m)
             continue
-        if tok == ":":
-            _next_token(m)
-            FET1(m)
-            continue
         if re.match(r"[A-Za-z_]", tok):
+            if tok in m.glob and _peek_after(m) not in ("_", "="):
+                _next_token(m)
+                _tori(m, m.glob[tok])            # EFIND -> TORI
+                continue
             _next_token(m)
             m.inst = tok
             ATOM1(m)
             continue
-        raise ST72Error(f"EVAL: unexpected token {tok!r}")
+        raise ST72Error(f"EVAL: unexpected token {tok!r}; symbol has no value.")
 
 
 # READ.SR character-class table CTYP: the 256-byte string in VMEM at 0o36456, read with
@@ -2592,6 +2811,7 @@ def doit(m: Interp, line: str):
     display the result with DSPCH; the line buffer is cleared."""
     m.src = line
     m.pos = 0
+    m.msg = None
     m.a0 = 0
     m.value = 0
     NUM1(m)                                     # m.value <- result
@@ -3781,6 +4001,78 @@ def main() -> int:
                    and x_blt.a0 == 0o203 and x_eir.xeq_next == 1
                    and x_conv.mem.get(0o3100) == 1 and x_conv.a3 == 0o10
                    and x_conv.a1 == 0 and io_bad))
+
+    # 72. EVAL FMODE/BIND: ':x + 2' fetches x and runs the number on the rest
+    e72a = Interp(":x + 2")
+    e72a.glob["x"] = 5
+    r72a = EVAL(e72a)
+    e72b = Interp(":x")
+    e72b.glob["x"] = 5
+    r72b = EVAL(e72b)
+    print(f"EVAL bind: ':x + 2' -> {r72a}, ':x' -> {r72b}")
+    checks.append(("EVAL FMODE/BIND: ':x + 2' -> 7 and ':x' -> 5",
+                   r72a == 7 and r72b == 5))
+
+    # 73. EVAL quote-bind ':"tok' and no-eval ':#name'
+    e73a = Interp(':"hello')
+    r73a = EVAL(e73a)
+    e73b = Interp(":#n + 1")
+    e73b.glob["n"] = 4
+    r73b = EVAL(e73b)
+    print(f"EVAL quote/no-eval: ':\"hello' -> {r73a!r}; ':#n + 1' (n=4) -> {r73b}")
+    checks.append(("EVAL ':\"tok' quotes the token; ':#name' looks up without eval",
+                   r73a == "hello" and r73b == 5))
+
+    # 74. EVAL '!' FARET: fetch the next token and ARET
+    e74 = Interp("! x")
+    e74.glob["x"] = 9
+    r74 = EVAL(e74)
+    print(f"EVAL FARET: '! x' (x=9) -> {r74}")
+    checks.append(("EVAL '!' (FARET) fetches the next token and returns it", r74 == 9))
+
+    # 75. EVAL '%' MACH: match, ?-clause match, fallback false, '?' without '%'
+    e75a = Interp("% a a 5")
+    r75a = EVAL(e75a)
+    e75b = Interp("% a b ? % a 7")
+    r75b = EVAL(e75b)
+    e75c = Interp("% a")
+    r75c = EVAL(e75c)
+    e75d = Interp("% a b ? 9")
+    r75d = EVAL(e75d)
+    print(f"EVAL MACH: match->{r75a}; ?-clause '%'->{r75b}; no '?'->{r75c}; "
+          f"'?' no '%'->{r75d}")
+    checks.append(("EVAL '%' MACH: peek match, ?-clause resume, false, ? resume",
+                   r75a == 5 and r75b == 7 and r75c == -1 and r75d == 9))
+
+    # 76. EVAL '?' CONDS: splice the following parenthesised list into the stream
+    e76 = Interp("? ( 5 + 2 )")
+    r76 = EVAL(e76)
+    e76b = Interp("? ( 1 + 2 )")
+    r76b = EVAL(e76b)
+    print(f"EVAL CONDS: '? ( 5 + 2 )' -> {r76}; '? ( 1 + 2 )' -> {r76b}")
+    checks.append(("EVAL '?' (CONDS) splices the list into the message stream",
+                   r76 == 7 and r76b == 3))
+
+    # 77. EVAL TORI/ACTIV: a Template (or @DO dict) runs its body as a message;
+    #     @CODE n dispatches a CODE slot; unknown punctuation raises ERR1 text
+    e77a = Interp("dbl")
+    e77a.glob["dbl"] = Template("dbl", 0, ["3", "+", "4"])
+    r77a = EVAL(e77a)
+    e77b = Interp("m")
+    e77b.glob["m"] = {"@TITL": "m", "@DO": ["6", "*", "7"]}
+    r77b = EVAL(e77b)
+    e77c = Interp("@CODE 32")
+    r77c = EVAL(e77c)
+    e77err = ""
+    try:
+        EVAL(Interp('"'))
+    except ST72Error as e:
+        e77err = str(e)
+    print(f"EVAL TORI: template '3+4'->{r77a}; @DO dict '6*7'->{r77b}; "
+          f"'@CODE 32' trace={e77c.trace}; bad token -> {e77err!r}")
+    checks.append(("EVAL TORI/ACTIV runs Template and @DO bodies; @CODE dispatches",
+                   r77a == 7 and r77b == 42 and "VFLUSH" in e77c.trace
+                   and "ACTIV" in e77a.trace and "symbol has no value." in e77err))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
