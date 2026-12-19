@@ -236,6 +236,8 @@ live `3+4\` trace and `st72_font.py` at generation time):
 - `docs/img/handler-status.svg` — the 56 CODE slots, implemented vs stub.
 - `docs/img/screen-and-trace.svg` — key → model → `redraw()` → dirty-word blit →
   Termux:X11, and the screen layout with the `display_parity.py` proof.
+- `docs/img/keyboard-wait-doit.svg` — the keyboard queue, the image's `KBCKC`/`TTGETC`
+  wait loop, the model's `keyboard_loop()`, and the do-it path for `3+4\`.
 
 ## Verify gate
 

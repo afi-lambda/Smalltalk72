@@ -20,6 +20,7 @@ additions.
 | `img/num1-dispatch.svg` | generated | `NUM1`: TAB1 lookup, the 16-slot operator jump table (`OPS[OPIX]`), `INTNR`/`RSELFC`/`RFALSE`, verified results |
 | `img/handler-status.svg` | generated | all 56 CODE slots: 23 implemented vs 33 stubs, owner file per slot |
 | `img/screen-and-trace.svg` | generated | key → model → `redraw()` → dirty-word blit → Termux:X11, with the 512×684 screen layout and the parity proof |
+| `img/keyboard-wait-doit.svg` | generated | keyboard queue, `KBCKC`/`TTGETC` wait loop, model `keyboard_loop()`, and the do-it path of `3+4\` |
 | `MISSING.md` | hand-written | what is absent, what it blocks, what is recoverable |
 | `RECOVERY.md` | hand-written | what the working memory image can and cannot give back, with a cost ladder |
 | `IMAGE_MAP.md` | generated | CODE 0–55 → cell → routine address in `bkupmem.js` |

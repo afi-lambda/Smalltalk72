@@ -421,6 +421,145 @@ def screen_and_trace(trace: list[str]) -> None:
         W, Hh, b))
 
 
+
+
+# ------------------------------------------------------------ 5 · keyboard wait + do-it
+def keyboard_doit(trace: list[str], m: H.Interp) -> None:
+    W, Hh = 1180, 1010
+    b: list[str] = []
+
+    # ---- the keyboard queue
+    b.append(rect(30, 100, 600, 152, WHITE, BLUE))
+    b.append(text(42, 121, "The keyboard queue — ALTINIT.SR / page zero (same in nova_emulator put_kb)",
+                  12.5, BLUE, weight="bold", family=MONO))
+    b.append(text(42, 141, "PR 0o26133   PW 0o26134   KBMODP 0o26135 (= 0o100)   KBQ 0o26136 → base 0o7326",
+                  10.5, INK, family=MONO))
+    qx, qy = 46, 156
+    cells = ["3", "+", "4", "10", "", "", "", ""]
+    for i, lab in enumerate(cells):
+        xx = qx + i * 66
+        b.append(rect(xx, qy, 60, 34, GREEN_F if i < 4 else GREY_F, GREEN if i < 4 else GREY_S,
+                      rx=4, sw=1.1))
+        b.append(text(xx + 30, qy + 22, lab, 10.5, INK, anchor="middle", family=MONO))
+        b.append(text(xx + 30, qy + 48, f"0o{0o60 + i:o}", 9.5, FAINT, anchor="middle", family=MONO))
+    b.append(arrow(qx, qy + 62, qx + 6, qy + 62, BLUE))
+    b.append(text(qx, qy + 76, "PR (read pointer)", 9.8, BLUE, family=MONO))
+    b.append(arrow(qx + 262, qy + 62, qx + 268, qy + 62, GREEN))
+    b.append(text(qx + 190, qy + 76, "PW (write pointer, after the last key)", 9.8, GREEN, family=MONO))
+    b.append(text(42, 246, "empty ⟺ PR == PW  →  KBCKC returns no-skip  →  the wait loop spins",
+                  10, MUTED, family=MONO))
+
+    # ---- KBCKC
+    boxes(b, 30, 268, 290, 200, GREY_F, GREY_S, "KBCKC — 0o25772",
+          ["LDA 0,.+141     ; PR",
+           "LDA 1,.+141     ; PW",
+           "SUBN 0,1,SNR    ; PR == PW ?",
+           "JMP 0,3         ; equal -> empty (no skip)",
+           "LDA 2,@.+140    ; base 0o7326",
+           "ADD 0,2",
+           "LDA 0,0,2       ; AC0 = queue[PR]",
+           "JMP 1,3         ; non-empty -> skip",
+           "GETC 0o26001: dequeue,",
+           "PR = (PR + 1) mod 0o100"], size=10)
+
+    # ---- TTGETC wait loop
+    boxes(b, 332, 268, 300, 200, AMBER_F, AMBER, "TTGETC — 0o26040 CKI: the wait loop",
+          ["0o26040 LDA 0,@156   ; @.EVAL",
+           "0o26041 LDA 1,.+7    ; .TRAP",
+           "0o26042 SUBN 0,1,SNR ; trap set?",
+           "0o26043 JMP .-25     ; -> KBINTC 0o26016",
+           "0o26044 JSR .-52     ; -> KBCKC",
+           "0o26045 JMP .-5      ; -> 0o26040 (spin)",
+           "0o26046 JSR .-44     ; -> GETC",
+           "0o26047 JMP @.-135   ; -> JMP @ALRET",
+           "",
+           "kb_wait.py: 100% of the idle phase",
+           "(548,187 of 600,000 steps) is in",
+           "KBCKC + TTGETC."], size=9.8)
+    arrow(320, 300, 332, 300)
+    arrow(482, 468, 482, 498)
+    text(494, 488, "key in queue → return AC0 = char", 10, MUTED, family=MONO)
+
+    # ---- special keys
+    boxes(b, 30, 498, 602, 72, AMBER_F, AMBER,
+          "special keys (emulator put_kb)",
+          ["ESC (27) is not queued: put_kb writes .ATRAP into .EVAL; the 0o26042 test",
+           "branches to KBINTC 0o26016, which clears the trap and pops to top level."],
+          size=10)
+
+    # ---- model column
+    rx, rw = 650, 500
+    boxes(b, rx, 100, rw, 60, BLUE_F, BLUE, "Python model — tools/st72_handlers.py",
+          ["put_kb(m, ch): m.kbq[m.kbpw] = code; m.kbpw = (m.kbpw + 1) mod 0o100"], size=10)
+    arrow(rx + rw // 2, 160, rx + rw // 2, 174)
+    boxes(b, rx, 174, rw, 66, BLUE_F, BLUE, "keyboard_loop(m):  r = KYBD(m)  — CODE 20",
+          ["KYBD → TTGETC → KBCKC: pop m.kbq[m.kbpr] or None when PR == PW",
+           "empty → return m  (m.waiting = True)"], size=10)
+    arrow(rx + rw // 2, 240, rx + rw // 2, 254)
+    boxes(b, rx, 254, rw, 40, BLUE_F, BLUE, "r == 10 ?   (do-it: '\\' or Return)", [])
+    arrow(rx + 130, 294, rx + 130, 308)
+    arrow(rx + 370, 294, rx + 370, 308)
+    text(rx + 136, 304, "no", 10, MUTED, family=MONO)
+    text(rx + 376, 304, "yes", 10, MUTED, family=MONO)
+    boxes(b, rx, 308, 240, 96, WHITE, BLUE, "echo (any other key)",
+          ["m.buf += chr(r)", "m.a0 = r", "DSPCH(m, echo=True)", "out += chr(r)"], size=10)
+    boxes(b, rx + 260, 308, 240, 96, BLUE_F, BLUE, "do-it (r == 10)",
+          ["doit(m, m.buf)", "NUM1 → NUM20 → INTNR", "→ ERET → DSPCH", "m.buf = ''"], size=10)
+    arrow(rx + 120, 404, rx + 120, 420)
+    arrow(rx + 380, 404, rx + 380, 420)
+    boxes(b, rx, 420, rw, 36, GREEN_F, GREEN, "back to KYBD  (while True)", [])
+    boxes(b, rx, 470, rw, 124, WHITE, BLUE, "live trace: typing 3+4\\",
+          wrap(" → ".join(trace), 10, rw - 24, "mono"), size=10)
+
+    # ---- do-it pipeline
+    py = 660
+    b.append(text(30, py - 8, "do-it — the path of 3 + 4 then '\\' (image addresses in grey)", 11.5,
+                  MUTED, weight="bold"))
+    steps = [
+        ("keys", "put_kb('3','+','4', 10)", "PR/PW ring", GREEN_F, GREEN),
+        ("echo", "KYBD → DSPCH ×3", "input line base 528: prompt, 3, +, 4", GREEN_F, GREEN),
+        ("do-it", "r == 10 / char 10", "'\\' (Return) in the window", BLUE_F, BLUE),
+        ("evaluate", "doit → NUM1", "TAB1: '+' → NUM20 ADD 1,0", BLUE_F, BLUE),
+        ("intern", "INTNR", "INTN; SVLI; ERET → 7", BLUE_F, BLUE),
+        ("result", "DSPCH", "result line base 542: '7'", GREEN_F, GREEN),
+        ("next", "new prompt", "line base 556; buf = ''", GREY_F, GREY_S),
+    ]
+    sx, sw2, gap = 30, 148, 10
+    for i, (name, l1, l2, fill, stroke) in enumerate(steps):
+        xx = sx + i * (sw2 + gap)
+        b.append(rect(xx, py, sw2, 86, fill, stroke))
+        b.append(text(xx + 8, py + 20, name, 11.5, INK, weight="bold", family=MONO))
+        for j, ln in enumerate(wrap(l1, 9.5, sw2 - 14, "mono")):
+            b.append(text(xx + 8, py + 38 + j * 12, ln, 9.5, INK, family=MONO))
+        yy = py + 38 + len(wrap(l1, 9.5, sw2 - 14, "mono")) * 12 + 2
+        for ln in wrap(l2, 8.8, sw2 - 14, "mono"):
+            b.append(text(xx + 8, yy, ln, 8.8, MUTED, family=MONO))
+            yy += 11
+        if i < len(steps) - 1:
+            arrow(xx + sw2, py + 43, xx + sw2 + gap, py + 43)
+
+    # ---- notes
+    boxes(b, 30, 780, 1120, 62, WHITE, GREY_S, "the same loop in the real image (docs/KEYBOARD_WAIT.md)",
+          ["While no key is typed the CPU executes only 0o25772..0o26001 (KBCKC) and "
+           "0o26040..0o26047 (TTGETC): 100 % of the waiting phase.",
+           "kb_wait.py --verify 4/4 (wait loop, PR == PW at idle, GETC dequeues, ESC -> KBINTC); "
+           "model: st72_handlers.py --verify 52/52."], size=10)
+    boxes(b, 30, 856, 1120, 84, BLUE_F, BLUE, "what the do-it character is",
+          ["The Alto keyboard code for do-it is 10; in the emulator UI and in st72_pygame "
+           "the '\\' key (and Return) is pushed as 10.",
+           "The model's doit(m, line) evaluates the line with NUM1 (number, TAB1 operator, "
+           "OPS jump table), stores m.last_result, and DSPCH appends the",
+           "result to m.out; the pygame layer draws m.out into the 512×684 bitmap with the "
+           "image glyphs (display_parity.py: 0 differing words)."], size=10)
+
+    open_svg(os.path.join(OUT, "keyboard-wait-doit.svg"), frame(
+        "Keyboard wait loop and do-it",
+        "Left: the running image's wait loop (TTGETC / KBCKC, ALTINIT.SR) and the "
+        "keyboard queue. Right: the Python model's keyboard_loop(). Bottom: what happens "
+        "when 3+4 is followed by the do-it character. Addresses from docs/KEYBOARD_WAIT.md.",
+        W, Hh, b))
+
+
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     trace, m = live_trace()
@@ -428,8 +567,9 @@ def main() -> None:
     num1_dispatch()
     handler_status()
     screen_and_trace(trace)
+    keyboard_doit(trace, m)
     for f in ("handlers-loop.svg", "num1-dispatch.svg", "handler-status.svg",
-              "screen-and-trace.svg"):
+              "screen-and-trace.svg", "keyboard-wait-doit.svg"):
         p = os.path.join(OUT, f)
         print(f"docs/img/{f}  {os.path.getsize(p)} bytes")
 

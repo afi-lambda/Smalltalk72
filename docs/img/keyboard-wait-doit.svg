@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1010"
+     viewBox="0 0 1180 1010" role="img" aria-label="Keyboard wait loop and do-it">
+<title>Keyboard wait loop and do-it</title>
+<desc>Left: the running image's wait loop (TTGETC / KBCKC, ALTINIT.SR) and the keyboard queue. Right: the Python model's keyboard_loop(). Bottom: what happens when 3+4 is followed by the do-it character. Addresses from docs/KEYBOARD_WAIT.md.</desc>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+          orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b1b"/></marker>
+</defs>
+<rect x="0" y="0" width="1180" height="1010" fill="#fbfbfa"/>
+<text x="30" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="bold">Keyboard wait loop and do-it</text>
+<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">Left: the running image's wait loop (TTGETC / KBCKC, ALTINIT.SR) and the keyboard queue. Right: the Python model's keyboard_loop(). Bottom: what happens when 3+4 is</text>
+<text x="30" y="79.875" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">followed by the do-it character. Addresses from docs/KEYBOARD_WAIT.md.</text>
+<rect x="30" y="100" width="600" height="152" rx="6" fill="#ffffff" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="42" y="121" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="start" font-weight="bold">The keyboard queue — ALTINIT.SR / page zero (same in nova_emulator put_kb)</text>
+<text x="42" y="141" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">PR 0o26133   PW 0o26134   KBMODP 0o26135 (= 0o100)   KBQ 0o26136 → base 0o7326</text>
+<rect x="46" y="156" width="60" height="34" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="76" y="178" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="middle" font-weight="normal">3</text>
+<text x="76" y="204" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">0o60</text>
+<rect x="112" y="156" width="60" height="34" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="142" y="178" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="middle" font-weight="normal">+</text>
+<text x="142" y="204" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">0o61</text>
+<rect x="178" y="156" width="60" height="34" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="208" y="178" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="middle" font-weight="normal">4</text>
+<text x="208" y="204" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">0o62</text>
+<rect x="244" y="156" width="60" height="34" rx="4" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.1"/>
+<text x="274" y="178" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="middle" font-weight="normal">10</text>
+<text x="274" y="204" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">0o63</text>
+<rect x="310" y="156" width="60" height="34" rx="4" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.1"/>
+<text x="340" y="178" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="middle" font-weight="normal"></text>
+<text x="340" y="204" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">0o64</text>
+<rect x="376" y="156" width="60" height="34" rx="4" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.1"/>
+<text x="406" y="178" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="middle" font-weight="normal"></text>
+<text x="406" y="204" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">0o65</text>
+<rect x="442" y="156" width="60" height="34" rx="4" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.1"/>
+<text x="472" y="178" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="middle" font-weight="normal"></text>
+<text x="472" y="204" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">0o66</text>
+<rect x="508" y="156" width="60" height="34" rx="4" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.1"/>
+<text x="538" y="178" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="middle" font-weight="normal"></text>
+<text x="538" y="204" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">0o67</text>
+<line x1="46" y1="218" x2="52" y2="218" stroke="#2f6f9f" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="46" y="232" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#2f6f9f" text-anchor="start" font-weight="normal">PR (read pointer)</text>
+<line x1="308" y1="218" x2="314" y2="218" stroke="#2f7d4f" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="236" y="232" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#2f7d4f" text-anchor="start" font-weight="normal">PW (write pointer, after the last key)</text>
+<text x="42" y="246" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#5b5b5b" text-anchor="start" font-weight="normal">empty ⟺ PR == PW  →  KBCKC returns no-skip  →  the wait loop spins</text>
+<rect x="30" y="268" width="290" height="200" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="42" y="289" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">KBCKC — 0o25772</text>
+<text x="42" y="307" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">LDA 0,.+141 ; PR</text>
+<text x="42" y="320.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">LDA 1,.+141 ; PW</text>
+<text x="42" y="333.4" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">SUBN 0,1,SNR ; PR == PW ?</text>
+<text x="42" y="346.59999999999997" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">JMP 0,3 ; equal -&gt; empty (no skip)</text>
+<text x="42" y="359.79999999999995" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">LDA 2,@.+140 ; base 0o7326</text>
+<text x="42" y="372.99999999999994" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">ADD 0,2</text>
+<text x="42" y="386.19999999999993" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">LDA 0,0,2 ; AC0 = queue[PR]</text>
+<text x="42" y="399.3999999999999" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">JMP 1,3 ; non-empty -&gt; skip</text>
+<text x="42" y="412.5999999999999" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">GETC 0o26001: dequeue,</text>
+<text x="42" y="425.7999999999999" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">PR = (PR + 1) mod 0o100</text>
+<rect x="332" y="268" width="300" height="200" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="344" y="289" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">TTGETC — 0o26040 CKI: the wait loop</text>
+<text x="344" y="307" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">0o26040 LDA 0,@156 ; @.EVAL</text>
+<text x="344" y="320.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">0o26041 LDA 1,.+7 ; .TRAP</text>
+<text x="344" y="333.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">0o26042 SUBN 0,1,SNR ; trap set?</text>
+<text x="344" y="346.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">0o26043 JMP .-25 ; -&gt; KBINTC 0o26016</text>
+<text x="344" y="359.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">0o26044 JSR .-52 ; -&gt; KBCKC</text>
+<text x="344" y="372.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">0o26045 JMP .-5 ; -&gt; 0o26040 (spin)</text>
+<text x="344" y="385.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">0o26046 JSR .-44 ; -&gt; GETC</text>
+<text x="344" y="398.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">0o26047 JMP @.-135 ; -&gt; JMP @ALRET</text>
+<text x="344" y="411.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">kb_wait.py: 100% of the idle phase</text>
+<text x="344" y="424.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">(548,187 of 600,000 steps) is in</text>
+<text x="344" y="437.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">KBCKC + TTGETC.</text>
+<rect x="30" y="498" width="602" height="72" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
+<text x="42" y="519" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">special keys (emulator put_kb)</text>
+<text x="42" y="537" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">ESC (27) is not queued: put_kb writes .ATRAP into .EVAL; the 0o26042 test</text>
+<text x="42" y="550.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">branches to KBINTC 0o26016, which clears the trap and pops to top level.</text>
+<rect x="650" y="100" width="500" height="60" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="662" y="121" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">Python model — tools/st72_handlers.py</text>
+<text x="662" y="139" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">put_kb(m, ch): m.kbq[m.kbpw] = code; m.kbpw = (m.kbpw + 1) mod 0o100</text>
+<rect x="650" y="174" width="500" height="66" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="662" y="195" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">keyboard_loop(m):  r = KYBD(m)  — CODE 20</text>
+<text x="662" y="213" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">KYBD → TTGETC → KBCKC: pop m.kbq[m.kbpr] or None when PR == PW</text>
+<text x="662" y="226.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">empty → return m (m.waiting = True)</text>
+<rect x="650" y="254" width="500" height="40" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="662" y="275" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">r == 10 ?   (do-it: '\' or Return)</text>
+<rect x="650" y="308" width="240" height="96" rx="6" fill="#ffffff" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="662" y="329" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">echo (any other key)</text>
+<text x="662" y="347" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.buf += chr(r)</text>
+<text x="662" y="360.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.a0 = r</text>
+<text x="662" y="373.4" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">DSPCH(m, echo=True)</text>
+<text x="662" y="386.59999999999997" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">out += chr(r)</text>
+<rect x="910" y="308" width="240" height="96" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="922" y="329" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">do-it (r == 10)</text>
+<text x="922" y="347" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">doit(m, m.buf)</text>
+<text x="922" y="360.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">NUM1 → NUM20 → INTNR</text>
+<text x="922" y="373.4" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">→ ERET → DSPCH</text>
+<text x="922" y="386.59999999999997" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.buf = ''</text>
+<rect x="650" y="420" width="500" height="36" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="662" y="441" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">back to KYBD  (while True)</text>
+<rect x="650" y="470" width="500" height="124" rx="6" fill="#ffffff" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="662" y="491" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">live trace: typing 3+4\</text>
+<text x="662" y="509" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">KYBD → DSPCH → KYBD → DSPCH → KYBD → DSPCH → KYBD → NUM1 → NUM20 → INTNR → ERET</text>
+<text x="662" y="522.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">→ DSPCH → display:NUM1 → display:NUM20 → display:INTNR → display:ERET → KYBD</text>
+<text x="30" y="652" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="bold">do-it — the path of 3 + 4 then '\' (image addresses in grey)</text>
+<rect x="30" y="660" width="148" height="86" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="38" y="680" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">keys</text>
+<text x="38" y="698" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">put_kb('3','+','4', 10)</text>
+<text x="38" y="712" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">PR/PW ring</text>
+<rect x="188" y="660" width="148" height="86" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="196" y="680" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">echo</text>
+<text x="196" y="698" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">KYBD → DSPCH ×3</text>
+<text x="196" y="712" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">input line base 528:</text>
+<text x="196" y="723" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">prompt, 3, +, 4</text>
+<rect x="346" y="660" width="148" height="86" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="354" y="680" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">do-it</text>
+<text x="354" y="698" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">r == 10 / char 10</text>
+<text x="354" y="712" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">'\' (Return) in the</text>
+<text x="354" y="723" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">window</text>
+<rect x="504" y="660" width="148" height="86" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="512" y="680" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">evaluate</text>
+<text x="512" y="698" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">doit → NUM1</text>
+<text x="512" y="712" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">TAB1: '+' → NUM20 ADD 1,0</text>
+<rect x="662" y="660" width="148" height="86" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="670" y="680" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">intern</text>
+<text x="670" y="698" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">INTNR</text>
+<text x="670" y="712" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">INTN; SVLI; ERET → 7</text>
+<rect x="820" y="660" width="148" height="86" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="828" y="680" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">result</text>
+<text x="828" y="698" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">DSPCH</text>
+<text x="828" y="712" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">result line base 542: '7'</text>
+<rect x="978" y="660" width="148" height="86" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="986" y="680" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">next</text>
+<text x="986" y="698" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">new prompt</text>
+<text x="986" y="712" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="8.8" fill="#5b5b5b" text-anchor="start" font-weight="normal">line base 556; buf = ''</text>
+<rect x="30" y="780" width="1120" height="62" rx="6" fill="#ffffff" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="42" y="801" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">the same loop in the real image (docs/KEYBOARD_WAIT.md)</text>
+<text x="42" y="819" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">While no key is typed the CPU executes only 0o25772..0o26001 (KBCKC) and 0o26040..0o26047 (TTGETC): 100 % of the waiting phase.</text>
+<text x="42" y="832.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">kb_wait.py --verify 4/4 (wait loop, PR == PW at idle, GETC dequeues, ESC -&gt; KBINTC); model: st72_handlers.py --verify 52/52.</text>
+<rect x="30" y="856" width="1120" height="84" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="42" y="877" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">what the do-it character is</text>
+<text x="42" y="895" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">The Alto keyboard code for do-it is 10; in the emulator UI and in st72_pygame the '\' key (and Return) is pushed as 10.</text>
+<text x="42" y="908.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">The model's doit(m, line) evaluates the line with NUM1 (number, TAB1 operator, OPS jump table), stores m.last_result, and DSPCH appends the</text>
+<text x="42" y="921.4000000000001" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">result to m.out; the pygame layer draws m.out into the 512×684 bitmap with the image glyphs (display_parity.py: 0 differing words).</text>
+</svg>
