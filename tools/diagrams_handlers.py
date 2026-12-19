@@ -154,7 +154,7 @@ def handlers_loop(trace: list[str], m: H.Interp) -> None:
     boxes(b, 700, 710, 440, 62, WHITE, GREY_S, "next diagram: status → handler-status.svg",
           ["all 56 CODE slots, which are implemented and which are stubs."])
     boxes(b, 40, 790, 1100, 56, WHITE, GREY_S, "gates",
-          [f"st72_handlers.py --verify {len(H.IMPLEMENTED)} implemented · 45/45 checks · "
+          [f"st72_handlers.py --verify {len(H.IMPLEMENTED)} implemented · 46/46 checks · "
            "st72_pygame.py --verify 6/6 · display_parity.py 0 differing words"])
 
     open_svg(os.path.join(OUT, "handlers-loop.svg"), frame(
@@ -331,7 +331,7 @@ def handler_status() -> None:
                   10, MUTED, family=MONO))
     y1 = y0 + 166
     boxes(b, 30, y1, 1120, 46, BLUE_F, BLUE, "gates",
-          [f"st72_handlers.py --verify 45/45 · st72_pygame.py --verify 6/6 · "
+          [f"st72_handlers.py --verify 46/46 · st72_pygame.py --verify 6/6 · "
            "display_parity.py: 0 differing words · extract_font.py --verify 4/4"])
     open_svg(os.path.join(OUT, "handler-status.svg"), frame(
         "The 56 CODE slots: which handlers exist in the Python model",

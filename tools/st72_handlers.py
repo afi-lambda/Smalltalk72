@@ -917,6 +917,62 @@ def LEECH(m: Interp):
     return ARET(m)
 
 
+def TO1(m: Interp):
+    """CODE 19, entry 0o2033 — CODE.SR `TO1C`: TO — define a class table (template).
+
+       TO1C: JSR @.AMPC ; STA 0,TONAM ; STAF ARG0     ; the class name
+             JSR @.LMPC ; STA 0,TOPT                   ; remember the message pointer
+             TO2: count atomic tokens (LOAD <= MXATM) -> TOCT
+             TO3: table mask/size 2^(2N)+4 ; LAL4 ; fill with NIL
+             TO4: table[0] = MASTER ; table[1] = TMASK
+             TO5: loop over declared atoms; ':' (QCOLN) ends a section (stores ARSIZ =
+                  TOCT, zeroes it); otherwise TABLE[SPUT atom] = base + BOFFS offset
+                  (activation: ARG0+ ; instance: 0+ ; class: NIL)
+             PUTCD: ARSIZ = last count ; SPUT "@DO" ; "@SIZE" = INSIZ ;
+                    TABLE+2 = ARSIZ+BOFFS ; TABLE+3 = DOLOC ; "@TITL" = name ;
+                    PUT GLOB[TONAM] = TABLE ; REFD ; JMP @.EVAL
+    Model: the template is a dict bound in GLOB under its name:
+       {"@TITL": name, "@DO": "", "@SIZE": n_inst, "act": [...], "ins": [...],
+        "cls": [...], "table": {atom: offset-or-None}}
+    Atoms are the identifier tokens; ':' starts the next section (act → ins → cls);
+    the first non-identifier token ends the declaration (PUTCD)."""
+    m.trace.append("TO1")
+    name = _next_token(m)
+    if name.endswith(":"):
+        name = name[:-1]
+    if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name or ""):
+        raise ST72Error(f"TO1: class name expected, got {name!r}")
+    order = ["act", "ins", "cls"]
+    sections: dict[str, list] = {"act": [], "ins": [], "cls": []}
+    cursec = 0
+    while True:
+        tok = _peek_token(m)
+        if tok == ":":
+            _next_token(m)
+            if cursec < 2:
+                cursec += 1
+            continue
+        if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", tok or "") and tok not in TAB1:
+            _next_token(m)
+            sections[order[cursec]].append(tok)
+            continue
+        break
+    table: dict = {}
+    for i, a in enumerate(sections["act"]):
+        table[a] = f"ARG{i}"                       # activation: ARG0 + offset
+    for i, a in enumerate(sections["ins"]):
+        table[a] = i                               # instance offset
+    for a in sections["cls"]:
+        table[a] = None                            # class value = NIL
+    tpl = {"@TITL": name, "@DO": "", "@SIZE": len(sections["ins"]),
+           "act": sections["act"], "ins": sections["ins"], "cls": sections["cls"],
+           "table": table, "__class__": "template"}
+    m.glob[name] = tpl                             # PUT GLOB, VALUE, TABLE ; REFD
+    m.a0 = name
+    SVAL(m)
+    return ARET(m)
+
+
 def EQ1(m: Interp):
     """CODE 15, entry 0o2233 — CODE.SR `EQ1C`: EQ — POINTER COMPARE.
 
@@ -1397,6 +1453,7 @@ IMPLEMENTED = {
     "SEQNC": SEQNC, "FOR1": FOR1, "RDSCAN": RDSCAN,
     "QUOT1": QUOT1, "PUT1": PUT1, "GET1": GET1, "QFET": QFET, "PEEKR": PEEKR,
     "MEM1": MEM1, "APLY1": APLY1, "LEECH": LEECH, "EQ1": EQ1, "READ1": READ1,
+    "TO1": TO1,
 }
 
 
@@ -1959,6 +2016,24 @@ def main() -> int:
     checks.append(("READ1 reads a typed list from the queue with nested sublists",
                    rl1 == ["a", 1, ["b", 2]] and rl2 == [["x"]]
                    and mrd1.value == rl1 and "READ1" in mrd1.trace))
+
+    # 46. TO1: class definition (name, sections separated by ':', atom table)
+    mto = Interp("point a b : c d : e")
+    vto = TO1(mto)
+    tpl = mto.glob.get("point")
+    ok46 = (vto == "point" and isinstance(tpl, dict)
+            and tpl["@TITL"] == "point" and tpl["@SIZE"] == 2
+            and tpl["act"] == ["a", "b"] and tpl["ins"] == ["c", "d"]
+            and tpl["cls"] == ["e"]
+            and tpl["table"] == {"a": "ARG0", "b": "ARG1", "c": 0, "d": 1, "e": None}
+            and "TO1" in mto.trace)
+    mto2 = Interp("pair x : y 5")
+    TO1(mto2)
+    tpl2 = mto2.glob.get("pair", {})
+    print(f"TO1: point -> {tpl}; stops at non-atom: {_peek_token(mto2)!r}")
+    checks.append(("TO1 builds the template table: act/ins/cls sections, offsets, @SIZE",
+                   ok46 and tpl2.get("act") == ["x"] and tpl2.get("ins") == ["y"]
+                   and _peek_token(mto2) == "5"))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
