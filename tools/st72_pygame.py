@@ -210,6 +210,7 @@ class ModelDisplay:
     def run(self) -> None:
         pygame = self.pygame
         self.render_screen(repaint=True)
+        pygame.display.flip()                 # show the boot screen before any key
         while True:
             dirty = False
             for event in pygame.event.get():
