@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (6/6 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (15/15 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -39,13 +39,38 @@ Runs:
 6*7 -> 42 via NUM21 ; 9/2 -> 4 via NUM23 ; 42 -> 42 via RSELFC
 ```
 
+## Evaluator scaffolding and control-flow handlers
+
+The state now carries what the evaluator's control handlers work on:
+
+- `Frame(mode, args)` — one activation record (AREC): `mode` is `"eval"` (C2, EVAL.SR
+  `EMODE`), `"apply"` (C3, `AMODE`), or the pop marks `"repeat"` (`RPTMK`) / `"for"`
+  (`FORMK`); `args` is the `ARG0..` cells. `Interp.frames` is the AREC stack (`[0]` = top
+  level), `Interp.glob` the GLOB table, `Interp.self_val`, `Interp.inst`.
+- `cur(m)` — the current activation record; `POPRP(m)` — CODE.SR `POPRP`: pop activations
+  until `MODE` is the repeat/for mark (top level → error "I couldn't find an enclosing
+  repeat"); `_Again` / `_Done` — the signals AGAINC and DONE1C raise to their repeat loop.
+
+| function | Nova | behaviour |
+|---|---|---|
+| `RPT1(m)` | CODE 1, `0o1101`, CODE.SR `RPT1C` | REPEAT: `LDAF ARG0; JSRII .EVTK; JMP RPT1C` — evaluate the body over and over on a `"repeat"` frame; `AGAIN` loops it, `DONE1` leaves it with a value |
+| `AGAIN(m)` | CODE 6, CODE.SR `AGAINC` | `JSR POPRP; JMP 0,3` — unwind to the repeat/for mark and signal the loop |
+| `DONE1(m)` | CODE 25, `0o1107`, CODE.SR `DONE1C` | `LDAF ARG0; JSR @.SVAL; JSR POPRP; JMP @.ERET` — store ARG0, unwind to the repeat, return it (the repeat activation is returned too) |
+| `NULL(m)` | CODE 37, `0o2246`, CODE.SR `NULLC` | `LDAF ARG0; SNL 0,0; JMP @.FALS; JMP @.ERET` — nil → FALSE, else ARG0 |
+| `EMPT1(m)` | CODE 11, `0o1610`, CODE.SR `EMPT1C` | sets INST to EMPTY if nil; peeks the next token: void (nil or `.`) → `RSELF` (returns INST); token in X4 (`? or and > = <`) → conditional machinery (not yet); anything else → out to `@.EVAL` |
+| `RSELF(m)`, `SVAL(m)`, `RSELFC(m)` | `RSELFC` `0o1335`, cell `0o151` | return INST / store AC0 as the value |
+
+In the model the body of a repeat is a Python callable stored in `ARG0` (standing in for the
+message-stream body the real `EVTKS` evaluates). Checks 11–15 run `NULL`, `DONE1`, `AGAIN`,
+a `RPT1` loop (`AGAIN` twice, `DONE1` on the third pass → value 30) and `EMPT1`.
+
 ## Not yet transliterated
 
-Every other CODE slot (52 of 56, including `STRVE`, `ATOM1`, `MAT1`, `SEQNC`, `FPCOD`,
-`RPT1`, `DONE1`, …) is registered as a real Python function of the same
-name whose body raises `NotImplementedError` with the source file — the table is complete
-and each slot can be filled in one at a time. The behavioural notes for the 17 handlers
-the `3+4` burst reaches are in `TYPING_3PLUS4.md`.
+Every other CODE slot (48 of 56, including `STRVE`, `ATOM1`, `MAT1`, `SEQNC`, `FPCOD`,
+`FET1`, `ISNEW`, `APRET`, `RDSCAN`, `FOR1`, …) is registered as a real Python function of
+the same name whose body raises `NotImplementedError` with the source file — the table is
+complete and each slot can be filled in one at a time. The behavioural notes for the 17
+handlers the `3+4` burst reaches are in `TYPING_3PLUS4.md`.
 
 ## Keyboard wait loop and do-it
 
@@ -76,7 +101,7 @@ then back to waiting for the keyboard.
 
 ## Verify gate
 
-`python3 tools/st72_handlers.py --verify` → 10/10:
+`python3 tools/st72_handlers.py --verify` → 15/15:
 
 1. 56 handlers registered, names equal `code_table.json`
 2. every slot is a callable function; `NUM1` implemented
@@ -88,3 +113,8 @@ then back to waiting for the keyboard.
 8. the wait loop echoes `3+4`, the do-it computes 7 and displays it, back to waiting
 9. the loop trace is `(KYBD, DSPCH)x3, KYBD, NUM1, NUM20, INTNR, ERET, DSPCH, KYBD`
 10. displaying a digit uses the 48+digit `+` branch (`48+7 -> '7'`)
+11. `NULL` returns FALS for a nil ARG0 and the value otherwise
+12. `DONE1` unwinds to the repeat mark and leaves with ARG0 = 42
+13. `AGAIN` unwinds to the repeat frame and signals the loop
+14. `RPT1` loops the body with AGAIN and leaves on DONE1 with the value (3 passes, 30)
+15. `EMPT1` returns INST on a void message and falls out to EVAL otherwise

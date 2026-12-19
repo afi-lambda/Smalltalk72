@@ -42,17 +42,46 @@ class ST72Error(Exception):
     """Kernel error (the image's .ERR path)."""
 
 
+class Frame:
+    """One activation record (AREC): MODE and the ARG0.. cells.
+
+    MODE is "eval" (C2, EVAL.SR EMODE), "apply" (C3, AMODE) or the repeat marks
+    "repeat" (RPTMK) / "for" (FORMK) that POPRP unwinds to."""
+
+    __slots__ = ("mode", "args")
+
+    def __init__(self, mode: str = "eval", args=()) -> None:
+        self.mode = mode
+        self.args = list(args)
+
+
+class _Again(Exception):
+    """AGAINC: return to the enclosing repeat/for loop (`JMP 0,3`)."""
+
+
+class _Done(Exception):
+    """DONE1C: leave the repeat with a value."""
+
+    def __init__(self, value):
+        super().__init__(value)
+        self.value = value
+
+
 class Interp:
     """Working state of the kernel while a handler runs: the four ACs, the value cell, the
     text being read (message stream), the keyboard queue (KBPW/KBPR/KBQ, 0o26133/0o26134/
     0o26136) and the output."""
 
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
-                 "kbq", "kbpr", "kbpw", "buf", "waiting")
+                 "kbq", "kbpr", "kbpw", "buf", "waiting",
+                 "frames", "glob", "self_val", "inst")
 
     def __init__(self, src: str = "") -> None:
-        self.a0 = self.a1 = self.a2 = self.a3 = 0
-        self.value: int | None = None
+        self.a0: Any = 0
+        self.a1: Any = 0
+        self.a2: Any = 0
+        self.a3: Any = 0
+        self.value: Any = None
         self.src = src
         self.pos = 0
         self.out: list[str] = []
@@ -61,6 +90,10 @@ class Interp:
         self.kbpr = self.kbpw = 0o60          # both pointers start at 0o60
         self.buf = ""                         # the typed line
         self.waiting = False
+        self.frames: list[Frame] = [Frame("eval")]   # AREC stack; [0] = top level
+        self.glob: dict = {}                  # GLOB: name -> value
+        self.self_val = None                  # SELF
+        self.inst = None                      # INST
 
 
 # --------------------------------------------------------------------- read helpers
@@ -88,6 +121,11 @@ def _peek_token(m: Interp) -> str:
 def _s16(v: int) -> int:
     v &= 0xFFFF
     return v - 0x10000 if v & 0x8000 else v
+
+
+def cur(m: "Interp") -> Frame:
+    """The current activation record (the top of the AREC stack)."""
+    return m.frames[-1]
 
 
 # ------------------------------------------------------- primitive stubs (the . cells)
@@ -237,6 +275,113 @@ def RSELFC(m: Interp):
     return ERET(m)
 
 
+def RSELF(m: Interp):
+    """CODE.SR `RSELF` (-> RSELFC 0o1335) — `LDAF INST ; JSR @.SVAL ; JMP @.ERET`."""
+    m.trace.append("RSELF")
+    m.a0 = m.inst
+    SVAL(m)
+    return ERET(m)
+
+
+def SVAL(m: Interp) -> None:
+    """JSR @.SVAL (cell 0o151 -> 0o5417): store AC0 as the value (`SVLI` with REFI/REFD
+    reference counting; the model has no ref counts, so it is SVLI)."""
+    m.value = m.a0
+
+
+def POPRP(m: Interp) -> None:
+    """CODE.SR `POPRP` (0o...): return up to the enclosing repeat/for mark —
+    pop activations until the current MODE is RPTMK ('repeat') or FORMK ('for');
+    hitting the top level is the error "I couldn't find an enclosing repeat"."""
+    while m.frames and m.frames[-1].mode not in ("repeat", "for"):
+        m.frames.pop()
+    if not m.frames:
+        raise ST72Error("I couldn't find an enclosing repeat")
+
+
+def RPT1(m: Interp):
+    """CODE 1, entry 0o1101 — CODE.SR `RPT1C`: REPEAT.
+
+       RPT1C: LDAF ARG0 ; JSRII .EVTK (EVTKS: evaluate ARG0) ; RPTX: JMP RPT1C
+       The body (ARG0) is evaluated over and over; AGAIN returns to this loop, DONE1 leaves
+       it with a value. Here ARG0 is a Python callable standing in for the message-stream
+       body that the real EVTKS evaluates; the repeat frame is marked MODE 'repeat' so
+       POPRP (DONE1/AGAIN) can find it."""
+    m.trace.append("RPT1")
+    args = cur(m).args
+    body = args[0] if args else None
+    if not callable(body):
+        raise ST72Error("RPT1: ARG0 is not a body")
+    m.frames.append(Frame("repeat", args))
+    try:
+        while True:
+            try:
+                body(m)
+                return ERET(m)                # body fell through: return its value
+            except _Again:
+                continue                      # AGAINC -> JMP 0,3 (round again)
+    except _Done as d:
+        m.a0 = d.value
+        m.value = d.value
+        return ERET(m)
+
+
+def AGAIN(m: Interp):
+    """CODE 6 — CODE.SR `AGAINC`: AGAIN — `JSR POPRP ; JMP 0,3`: unwind to the repeat/for
+    mark and go back to its loop."""
+    m.trace.append("AGAIN")
+    POPRP(m)
+    raise _Again()
+
+
+def DONE1(m: Interp):
+    """CODE 25, entry 0o1107 — CODE.SR `DONE1C`: DONE — `LDAF ARG0 ; JSR @.SVAL ;
+    JSR POPRP ; JMP @.ERET`: store ARG0 as the value, unwind to the enclosing repeat and
+    return it."""
+    m.trace.append("DONE1")
+    args = cur(m).args
+    v = args[0] if args else None
+    m.a0 = v
+    SVAL(m)
+    POPRP(m)
+    m.frames.pop()                            # JMP @.ERET returns the repeat activation too
+    raise _Done(v)
+
+
+def NULL(m: Interp):
+    """CODE 37, entry 0o2246 — CODE.SR `NULLC`: NULL — test whether a local variable is
+    undefined: `LDAF ARG0 ; SNL 0,0 ; JMP @.FALS ; JMP @.ERET` (nil -> FALSE, else ARG0)."""
+    m.trace.append("NULL")
+    args = cur(m).args
+    v = args[0] if args else None
+    if v is None:
+        return FALS(m)
+    m.a0 = v
+    SVAL(m)
+    return ERET(m)
+
+
+X4 = ["?", "or", "and", ">", "=", "<"]         # CODE.SR EMPT1C operator table
+
+
+def EMPT1(m: Interp):
+    """CODE 11, entry 0o1610 — CODE.SR `EMPT1C`: EMPTY CLASS OPS.
+
+       EMPT1C: if INST is nil set INST to EMPTY (REFI); LMPC: peek the next token;
+       void message (nil or '.') -> JMP @.RSELF; else INDX in X4 (? or and > = <);
+       not found -> JMP @.EVAL (fall out to the evaluator); found -> the conditional/
+       'or' message machinery (not transliterated yet)."""
+    m.trace.append("EMPT1")
+    if m.inst is None:
+        m.inst = "EMPTY"
+    tok = _peek_token(m)
+    if tok in ("", "."):                       # void message
+        return RSELF(m)
+    if tok not in X4:
+        return ERET(m)                         # JMP @.EVAL: out to Smalltalk
+    raise NotImplementedError(f"EMPT1: operator {tok!r} not transliterated yet")
+
+
 def KYBD(m: Interp):
     """CODE 20, entry 0o2743 — CODE2.SR `KYBDC`: the keyboard message.
 
@@ -348,7 +493,9 @@ def _load_table() -> list[dict]:
 
 def build_registry() -> dict[int, FunctionType]:
     """code -> function, one per CODE slot, named after the handler."""
-    implemented = {"NUM1": NUM1, "KYBD": KYBD, "DSPCH": DSPCH}
+    implemented = {"NUM1": NUM1, "KYBD": KYBD, "DSPCH": DSPCH,
+                   "RPT1": RPT1, "AGAIN": AGAIN, "DONE1": DONE1, "NULL": NULL,
+                   "EMPT1": EMPT1}
     reg: dict[int, FunctionType] = {}
     for e in _load_table():
         code, name = e["code"], e["handler"]
@@ -462,6 +609,69 @@ def main() -> int:
             ["DSPCH"] and "display:NUM20" in md.trace)
     print(f"DSPCH(7): out={md.out}, trace={' -> '.join(md.trace)}")
     checks.append(("displaying a digit uses the 48+digit '+' branch (48+7 -> '7')", ok10))
+
+    # ---- evaluator scaffolding: frames (ARECs), repeat marks, POPRP, signals
+    # 11. NULL: ARG0 nil -> FALS; ARG0 value -> returned
+    mn = Interp()
+    mn.frames.append(Frame("eval", [None]))
+    r_nil = NULL(mn)
+    mn2 = Interp()
+    mn2.frames.append(Frame("eval", [7]))
+    r_val = NULL(mn2)
+    print(f"NULL: arg None -> value={r_nil} (FALS marker -1); arg 7 -> value={r_val}")
+    checks.append(("NULL returns FALS for a nil ARG0 and the value otherwise",
+                   r_nil == -1 and r_val == 7 and "FALS" in mn.trace))
+
+    # 12. DONE1: store ARG0, POPRP up to the repeat mark, leave with the value
+    mdo = Interp()
+    mdo.frames = [Frame("eval"), Frame("repeat"), Frame("eval", [42])]
+    try:
+        DONE1(mdo)
+    except _Done as d:
+        done_val = d.value
+    print(f"DONE1: value={done_val}, frames left={[f.mode for f in mdo.frames]}")
+    checks.append(("DONE1 unwinds to the repeat mark and leaves with ARG0 = 42",
+                   done_val == 42 and len(mdo.frames) == 1 and mdo.frames[0].mode == "eval"))
+
+    # 13. AGAIN: unwind to the repeat mark, stay there, raise the loop signal
+    mag = Interp()
+    mag.frames = [Frame("eval"), Frame("repeat"), Frame("eval")]
+    again_raised = False
+    try:
+        AGAIN(mag)
+    except _Again:
+        again_raised = True
+    print(f"AGAIN: raised={again_raised}, frames left={[f.mode for f in mag.frames]}")
+    checks.append(("AGAIN unwinds to the repeat frame and signals the loop",
+                   again_raised and [f.mode for f in mag.frames] == ["eval", "repeat"]))
+
+    # 14. RPT1: body runs 3 times (AGAIN twice, DONE1 at 3) and returns 30
+    calls: list[int] = []
+    def body(m):
+        calls.append(1)
+        if len(calls) < 3:
+            m.frames.append(Frame("eval"))
+            AGAIN(m)
+        m.frames.append(Frame("eval", [len(calls) * 10]))
+        DONE1(m)
+    mr = Interp()
+    mr.frames = [Frame("eval", [body])]
+    rv = RPT1(mr)
+    print(f"RPT1: body ran {len(calls)} times, returned {rv}, frames left={len(mr.frames)}")
+    checks.append(("RPT1 loops the body with AGAIN and leaves on DONE1 with the value",
+                   len(calls) == 3 and rv == 30 and len(mr.frames) == 1))
+
+    # 15. EMPT1: void message (end or '.') -> RSELF (INST); any other token -> out to EVAL
+    me = Interp()
+    me.inst = 42
+    re1 = EMPT1(me)
+    me2 = Interp()
+    me2.pos = 0
+    me2.src = "xyz"
+    re2 = EMPT1(me2)
+    print(f"EMPT1: void -> {re1} (RSELF/INST), token 'xyz' -> {re2} (falls out to EVAL)")
+    checks.append(("EMPT1 returns INST on a void message and falls out otherwise",
+                   re1 == 42 and "RSELF" in me.trace and re2 is None and "ERET" in me2.trace))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
