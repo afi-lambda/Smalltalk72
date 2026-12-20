@@ -106,5 +106,6 @@ points."
 
 ## Status
 
-Review recorded; no code changes made. Awaiting decision on whether to execute the
-narrow `press` extraction slice.
+Review recorded; no code changes made. Plan written as
+`docs/PLAN_ui_evaluation_separation.md` (status: not started). Awaiting decision on
+execution.
