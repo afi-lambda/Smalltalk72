@@ -61,6 +61,27 @@ class FalsVal(int):
         return "EMPTY"
 
 
+NATMS = 4000                    # SMALL.PARMS NATMS: atom table size (power of two)
+
+
+class Atom(str):
+    """An interned atom (READ.SR MKATC): the value is the atom's print name (PNAME).
+    Equal names give the identical object (string equality is the hash lookup)."""
+
+    __slots__ = ()
+
+
+def _intern_atom(m: Interp, name: str) -> Atom:
+    """READ.SR MKATC: return the interned atom for a print name (NATMS table)."""
+    a = m.atoms.get(name)
+    if a is None:
+        if len(m.atoms) >= NATMS:
+            raise ST72Error("atom table full")
+        a = Atom(name)
+        m.atoms[name] = a
+    return a
+
+
 class Template:
     """A class template in the model: name, instance size, instance slot, and an
     optional `do` body — the token list of the class's @DO vector, run by EVAL's
@@ -138,7 +159,7 @@ class Interp:
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
                  "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
                  "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn", "files",
-                 "pc", "xeq_next", "msg", "mouse_tab")
+                 "pc", "xeq_next", "msg", "mouse_tab", "atoms")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -180,6 +201,7 @@ class Interp:
         self.pc = 0                            # XEQ: address of the instruction word
         self.xeq_next = None                   # XEQ: next PC returned by the word
         self.msg: Any = None                   # EVAL: the Msg stream being consumed (None = m.src)
+        self.atoms: dict[str, Atom] = {}       # MKATOM intern table (name -> Atom), NATMS entries
 
 
 # --------------------------------------------------------------------- read helpers
@@ -674,8 +696,9 @@ def EMPT1(m: Interp):
 
        EMPT1C: if INST is nil set INST to EMPTY (REFI); LMPC: peek the next token;
        void message (nil or '.') -> JMP @.RSELF; else INDX in X4 (? or and > = <);
-       not found -> JMP @.EVAL (fall out to the evaluator); found -> the conditional/
-       'or' message machinery (not transliterated yet)."""
+       not found -> JMP @.EVAL (fall out to the evaluator); found -> AMPC the operator,
+       FECH the next input: "?" (EMPT2) skips its clause and returns INST (RSELF), the
+       others return the argument's value (the DSZ EXPT "'or'" branch)."""
     m.trace.append("EMPT1")
     if m.inst is None:
         m.inst = "EMPTY"
@@ -684,7 +707,17 @@ def EMPT1(m: Interp):
         return RSELF(m)
     if tok not in X4:
         return ERET(m)                         # JMP @.EVAL: out to Smalltalk
-    raise NotImplementedError(f"EMPT1: operator {tok!r} not transliterated yet")
+    # X4 found (INDX): AMPC consumes the operator, FECH evaluates the next input;
+    # "?" (EMPT2) skips its clause and returns INST (RSELF); "or" (DSZ EXPT) returns
+    # with the argument's value; the other comparisons return the argument value too.
+    _next_token(m)
+    if tok == "?":                             # EMPT2: AMPC; AMPC; JSRII .RSELF
+        _next_token(m)                        # skip the clause token (or (? ...) token)
+        return RSELF(m)
+    v = FECH(m)
+    m.a0 = v
+    SVAL(m)
+    return ERET(m)
 
 
 # ----------------------------------------------------------- evaluator helpers (EVAL.SR)
@@ -730,18 +763,18 @@ def ATOM1(m: Interp):
        ATOM1C: if INST is nil -> NEWAT (FECH the string, MKATOM, return it).
        Else peek the next token:
          "_"     -> ATM2: FECH the value, PUT it under this atom in GLOB, ERET
-         "chars" -> ATM3: LOAD the atom's print name (not modelled: no atom memory)
+         "chars" -> ATM3: LOAD the atom's print name (PNAME) and ARET
          "eval"  -> ATM4: FIND the atom in GLOB and return its binding (ARET)
          "="     -> ATM5: FECH, compare with INST: equal -> ERET else FALS
          else    -> RS1: end of message -> RSELFC (the atom itself)
     """
     m.trace.append("ATOM1")
-    if m.inst is None:                                 # NEWAT
+    if m.inst is None:                                 # NEWAT: FECH the string, MKATOM
         name = _next_token(m)
         if not re.match(r"[A-Za-z_]", name or ""):
             raise ST72Error(f"ATOM1: NEWAT needs a name, got {name!r}")
-        m.inst = name
-        m.a0 = name
+        m.inst = _intern_atom(m, name)
+        m.a0 = m.inst
         SVAL(m)
         return ARET(m)
     tok = _peek_token(m)
@@ -752,8 +785,11 @@ def ATOM1(m: Interp):
         m.a0 = val
         SVAL(m)
         return ERET(m)
-    if tok == "chars":                                 # ATM3
-        raise NotImplementedError("ATOM1: 'chars' (print name) not transliterated yet")
+    if tok == "chars":                                 # ATM3: LOAD the PNAME, ARET
+        _next_token(m)
+        m.a0 = str(m.inst) if isinstance(m.inst, Atom) else m.inst
+        SVAL(m)
+        return ARET(m)
     if tok == "eval":                                  # ATM4: binding lookup
         _next_token(m)
         if m.inst not in m.glob:
@@ -2307,34 +2343,87 @@ def READ1(m: Interp):
     return ARET(m)
 
 
-def STRVE(m: Interp):
-    """CODE 3, entry 0o2463 — CODE2.SR `STRVEC`: the string class (and vector) handler.
+def _list_eval(m: Interp, body: list) -> Any:
+    """CODE2.SR `LEVAL` (STV3 list eval): save MESS in ARG0, set MESS <- SELF, value
+    nil, then evaluate the vector's body words one at a time; `.` (QPER) sets the value
+    to nil and continues; nil ends the list; restore MESS and ARET the result.
 
-       STRVEC: INST nil -> STV4 (new structure; not modelled).
-       STRVA: peek the next token: "[" -> STV1 subscript (FECH index, bounds-checked;
-       "_" -> STVST store byte, else STRLD load byte as an integer); "length" -> STV2
-       (length, INRET); "eval" -> STV3 list eval (vectors; not modelled); '.'/nil/"?" ->
-       PASRT (return INST)."""
+    Model: the list elements become a temporary Msg token stream run through EVAL
+    (`.` resets the value to nil, as EVAL's EM1 does); the caller's stream is restored.
+    Nested sublists are passed as their string form (not parsed here)."""
+    toks: list[str] = []
+    for el in body:
+        if el is None:
+            toks.append(".")
+        elif isinstance(el, list):
+            toks.append(str(el))
+        else:
+            toks.append(str(el))
+    sub = Msg(toks)
+    saved_msg, saved_inst = m.msg, m.inst
+    m.msg = sub
+    m.inst = m.self_val
+    EVAL(m)
+    res = m.value
+    m.msg, m.inst = saved_msg, saved_inst
+    m.a0 = res
+    SVAL(m)
+    return ARET(m)
+
+
+def STRVE(m: Interp):
+    """CODE 3, entry 0o2463 — CODE2.SR `STRVEC`: the string and vector class handler.
+
+       STRVEC: INST nil -> STV4: FECH the length (IVAL; SP: negative -> ERR2 "Subscript
+       out of bounds"), allocate a new structure of that length, SVAL, ERET.
+       STRVA: peek the next token: "[" -> STV1 subscript (FECH index, bounds-checked
+       LEN <= index -> ERR2; "_" -> STVST store byte/word, else STRLD load byte/word as
+       an integer); "length" -> STV2 (length, INRET); "eval" -> STV3 list eval (vectors;
+       strings fall through to STVA1); '.'/nil/"?" -> PASRT (return INST); else out to
+       EVAL.
+
+    Model: strings are Python str (byte elements), vectors are Python list (word
+    elements, NIL = None); subscript store replaces the element.
+    """
     m.trace.append("STRVE")
-    if not isinstance(m.inst, str):
-        raise NotImplementedError("STRVE: only string instances are modelled")
+    if m.inst is None:                                 # STV4: create a new structure
+        n = FECH(m)
+        if not isinstance(n, int) or isinstance(n, bool):
+            raise ST72Error(f"STRVE: new structure length not an integer: {n!r}")
+        if n < 0:
+            raise ST72Error("Subscript out of bounds")
+        m.inst = [None] * n                            # new vector, NIL filled
+        m.a0 = m.inst
+        SVAL(m)
+        return ERET(m)
+    inst = m.inst
+    is_vec = isinstance(inst, list)
+    if not isinstance(inst, str) and not is_vec:
+        raise ST72Error(f"STRVE: unexpected instance {inst!r}")
     tok = _peek_token(m)
     if tok == "[":                                     # STV1: subscript
         _next_token(m)
         sub = FECH(m)
         if not isinstance(sub, int) or isinstance(sub, bool):
             raise ST72Error(f"STRVE: subscript not an integer: {sub!r}")
-        if sub < 0 or sub >= len(m.inst):
+        if sub < 0 or sub >= len(inst):
             raise ST72Error("Subscript out of bounds")
         if _peek_token(m) == "_":                      # STVST: store
             _next_token(m)
             v = FECH(m)
-            ch = chr(v) if isinstance(v, int) else str(v)[0]
-            m.inst = m.inst[:sub] + ch + m.inst[sub + 1:]
+            if is_vec:
+                inst[sub] = v
+            else:
+                ch = chr(v & 0xFF) if isinstance(v, int) else str(v)[0]
+                m.inst = inst[:sub] + ch + inst[sub + 1:]
             m.a0 = m.inst
             SVAL(m)
             return ARET(m)
-        m.a0 = ord(m.inst[sub])                        # STRLD + INRET
+        if is_vec:                                     # vector load (ARET)
+            m.a0 = inst[sub]
+            SVAL(m)
+            return ARET(m)
+        m.a0 = ord(inst[sub])                          # STRLD byte + INRET
         INRET(m)
         return ARET(m)
     if tok == "length":                                # STV2
@@ -2342,13 +2431,16 @@ def STRVE(m: Interp):
         m.a0 = len(m.inst)
         INRET(m)
         return ARET(m)
-    if tok == "eval":
-        raise NotImplementedError("STRVE: 'eval' (list eval) not transliterated yet")
+    if tok == "eval":                                  # STV3: vectors only
+        if is_vec:
+            _next_token(m)
+            return _list_eval(m, m.inst)
+        return ERET(m)                                 # STVA1: string -> out to EVAL
     if tok in ("", ".", "?"):                          # PASRT: return INST
         m.a0 = m.inst
         SVAL(m)
         return ERET(m)
-    raise ST72Error(f"STRVE: unexpected message token {tok!r}")
+    return ERET(m)                                     # STVA1: out to EVAL
 
 
 def _peek_after(m: Interp) -> str:
@@ -2540,7 +2632,7 @@ def EVAL(m: Interp):
                 _tori(m, m.glob[tok])            # EFIND -> TORI
                 continue
             _next_token(m)
-            m.inst = tok
+            m.inst = _intern_atom(m, tok)        # MKATOM in EVAL; INST = the atom
             ATOM1(m)
             continue
         raise ST72Error(f"EVAL: unexpected token {tok!r}; symbol has no value.")
@@ -2667,8 +2759,39 @@ def SEQNC(m: Interp):
        else JMP @.EVAL."""
     m.trace.append("SEQNC")
     tok = _peek_token(m)
-    if tok == "_":
-        raise NotImplementedError("SEQNC: '% _' (SEQLA) not transliterated yet")
+    if tok == "_":                              # SEQLA: store a byte / string at PTR
+        _next_token(m)
+        v = FECH(m)
+        seq = m.inst
+        if isinstance(seq, str):
+            pos = m.seqpos
+            if isinstance(v, str):              # SEQLA1: string arg -> SMF copy chars
+                data = [ord(c) & 0xFF for c in v]
+            else:                               # PUTC: IVAL char
+                data = [int(v) & 0xFF]
+            for byte in data:
+                if pos >= len(seq):             # SEQPB -> GROW (length * 3/2)
+                    nlen = max(pos + 1, len(seq) * 3 // 2 + 1)
+                    seq = seq + "\0" * (nlen - len(seq))
+                seq = seq[:pos] + chr(byte) + seq[pos + 1:]
+                pos += 1
+            m.inst = seq
+            m.seqpos = pos
+        elif isinstance(seq, list):            # VSEQ: store word entries
+            pos = m.seqpos
+            data = ([ord(c) for c in v] if isinstance(v, str) else [v])
+            for el in data:
+                if pos >= len(seq):
+                    nlen = max(pos + 1, len(seq) * 3 // 2 + 1)
+                    seq.extend([None] * (nlen - len(seq)))
+                seq[pos] = el
+                pos += 1
+            m.seqpos = pos
+        else:
+            raise ST72Error(f"SEQNC: not a sequence: {seq!r}")
+        m.a0 = m.inst
+        SVAL(m)
+        return ERET(m)
     if tok == "contents":                        # SEQCNT
         _next_token(m)
         m.a0 = m.inst
@@ -4204,6 +4327,91 @@ def main() -> int:
     checks.append(("TURTL FRM frame clips the line at xmax",
                    px81(15, 10) and not px81(25, 10)
                    and st81["X"] == 40))
+
+    # 82. atom interning (MKATOM) and ATOM1 "chars" returns the print name
+    m82 = Interp("x _ 5")
+    EVAL(m82)
+    atom1 = m82.atoms.get("x")
+    m82b = Interp("chars")
+    m82b.inst = atom1
+    pname = ATOM1(m82b)
+    m82c = Interp("x")
+    m82c.glob["x"] = 5
+    EVAL(m82c)
+    m82d = Interp("foo")
+    EVAL(m82d)
+    print(f"ATOM: interned x={atom1!r} ({type(atom1).__name__}); chars -> {pname!r}; "
+          f"EVAL 'x'(bound) -> {m82c.value!r}; EVAL 'foo' -> {m82d.value!r} "
+          f"({type(m82d.value).__name__})")
+    checks.append(("atoms are interned (Atom) and ATOM1 'chars' returns the PNAME",
+                   isinstance(atom1, Atom) and atom1 is m82.atoms.get("x")
+                   and isinstance(m82d.value, Atom) and pname == "x"
+                   and type(pname) is str and m82c.value == 5
+                   and "ATOM1" in m82b.trace))
+
+    # 83. STRVE new structure (STV4) and vector subscript load/store
+    m83 = Interp("4")
+    m83.inst = None
+    newvec = STRVE(m83)
+    m83b = Interp("[2 _ 42")
+    m83b.inst = [None] * 4
+    STRVE(m83b)
+    m83c = Interp("[2")
+    m83c.inst = m83b.inst
+    got = STRVE(m83c)
+    print(f"STRVE new(4) -> {newvec}; [2 _ 42 -> {m83b.inst}; [2 -> {got}")
+    checks.append(("STRVE STV4 makes a new NIL vector; vector [load/store work",
+                   newvec == [None, None, None, None]
+                   and m83b.inst == [None, None, 42, None] and got == 42))
+
+    # 84. STRVE list eval (STV3/LEVAL): run the vector body through EVAL, '.' -> nil
+    m84 = Interp("eval")
+    m84.inst = ["3", "*", "4"]
+    r84 = STRVE(m84)
+    m84b = Interp("eval")
+    m84b.inst = ["1", ".", "2"]
+    r84b = STRVE(m84b)
+    print(f"STRVE eval: ['3','*','4'] -> {r84}; ['1','.','2'] -> {r84b}")
+    checks.append(("STRVE list eval runs the body tokens; '.' resets the value",
+                   r84 == 12 and r84b == 2))
+
+    # 85. EMPT1 X4 operators: 'or' evaluates and returns the argument; '?' skips its
+    #     clause and returns INST (RSELF)
+    m85a = Interp("or 5")
+    m85a.inst = "EMPTY"
+    r85a = EMPT1(m85a)
+    m85b = Interp("? 9")
+    m85b.inst = "EMPTY"
+    r85b = EMPT1(m85b)
+    print(f"EMPT1: 'or 5' -> {r85a}; '? 9' -> {r85b}")
+    checks.append(("EMPT1 operators: 'or' returns the evaluated argument, '?' RSELF",
+                   r85a == 5 and r85b == "EMPTY" and "RSELF" in m85b.trace))
+
+    # 86. SEQNC '% _' (SEQLA): byte store into a string (grows when past the end),
+    #     string argument copies its chars, vector stores words
+    m86 = Interp("_ 65")
+    m86.inst = "abc"
+    SEQNC(m86)
+    m86b = Interp("_ 90")
+    m86b.inst = list("abc")
+    m86b.inst = "abc"
+    m86b.seqpos = 5
+    SEQNC(m86b)
+    m86c = Interp("_ s")
+    m86c.inst = "hello"
+    m86c.glob["s"] = "hi"
+    SEQNC(m86c)
+    m86d = Interp("_ 42")
+    m86d.inst = [0, 0, 0]
+    m86d.seqpos = 1
+    SEQNC(m86d)
+    print(f"SEQNC '% _': byte -> {m86.inst!r} pos {m86.seqpos}; grow -> {m86b.inst!r}; "
+          f"string arg -> {m86c.inst!r}; vector -> {m86d.inst}")
+    checks.append(("SEQNC '% _' stores a byte (growing the string), copies a string "
+                   "argument, stores vector words",
+                   m86.inst == "Abc" and m86.seqpos == 1
+                   and m86b.inst[:5] == "abc\0\0" and m86b.inst[5] == "Z"
+                   and m86c.inst == "hillo" and m86d.inst == [0, 42, 0]))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
