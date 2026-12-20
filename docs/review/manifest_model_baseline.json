@@ -4,39 +4,17 @@
   "tool": "tools/baseline_manifest.py",
   "schema": 1,
   "phase": "Phase 0 of docs/PLAN_model_architecture.md",
-  "generated_utc": "2026-12-20T16:10:56Z",
+  "generated_utc": "2026-12-20T16:18:40Z",
   "generator_sha256": "d53420332daaa50e60e292c8652064498acc81c887d53da04271688e33b906c6",
   "runtime_python": "3.13.5"
  },
  "repo": {
   "root": "/home/alain/smalltalk72-nova-sources",
-  "head": "62486c9baf238d60438b7432fe3add1dcb187066",
+  "head": "c663f5b6d16bd63b8004889cb7b24b389aa193cc",
   "branch": "docs/image-recovery",
-  "describe": "st72-model-v1.0-5-g62486c9-dirty",
+  "describe": "st72-model-v1.0-6-gc663f5b",
   "tags_at_head": [],
-  "dirty_files": [
-   "M docs/ARCHITECTURE.md",
-   " M docs/PLAN_model_architecture.md",
-   " M docs/PYTHON_HANDLERS.md",
-   " M docs/README.md",
-   " M docs/img/handler-status.svg",
-   " M docs/img/handlers-loop.svg",
-   " M docs/img/keyboard-echo.svg",
-   " M docs/img/keyboard-wait-doit.svg",
-   " M docs/img/num1-dispatch.svg",
-   " M docs/review/manifest_model_baseline.json",
-   " M tools/baseline_manifest.py",
-   " M tools/diagrams_handlers.py",
-   " M tools/display_parity.py",
-   " M tools/eval_parity.py",
-   " M tools/quality.py",
-   " M tools/st72_handlers.py",
-   " M tools/st72_pygame.py",
-   "?? tests/__pycache__/",
-   "?? tests/test_st72_package.py",
-   "?? tools/__pycache__/",
-   "?? tools/st72/"
-  ]
+  "dirty_files": []
  },
  "inputs": {
   "python": {
@@ -166,7 +144,7 @@
  "checks": {
   "command": "/usr/bin/python3 tools/st72_handlers.py --verify",
   "returncode": 0,
-  "duration_s": 1.38,
+  "duration_s": 1.49,
   "summary_line": "99/99 st72-handlers checks passed",
   "total": 99,
   "passed": 99,
@@ -1850,7 +1828,7 @@
   "complete": true,
   "cases_total": 35,
   "cases_recorded": 35,
-  "duration_s": 103.3,
+  "duration_s": 89.5,
   "display_parity_point": {
    "source": "tools/display_parity.py (mirrored through the same helpers: st72_pygame.ModelDisplay vs eval_parity.emu_screen)",
    "keys": "3+4\\ (do-it = backslash)",
@@ -2208,12 +2186,12 @@
   ]
  },
  "timings_s": {
-  "inputs": 2.08,
+  "inputs": 1.87,
   "code_table": 0.0,
-  "checks": 1.61,
-  "slots": 0.01,
+  "checks": 1.67,
+  "slots": 0.02,
   "font": 0.0,
-  "framebuffer": 105.66,
-  "total": 109.39
+  "framebuffer": 91.61,
+  "total": 95.21
  }
 }
