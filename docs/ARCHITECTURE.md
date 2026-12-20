@@ -400,7 +400,9 @@ Measured facts in this section come from `docs/review/manifest_model_baseline.js
 
 | File | Role | Imports (local) | Notes |
 |---|---|---|---|
-| `tools/st72_handlers.py` | the whole model: `Interp`, types, tokenizer/EVAL, CODE dispatch, all 47 transliterated handlers, display composition, turtle/mouse/file escapes, **plus the 99 verification checks** and the CLI | `st72_font` only | 5,241 lines; 56 CODE slots, 55 implemented, 1 stub (`SPLOT`); `--verify` = 99/99 in ~1.5 s |
+| `tools/st72_handlers.py` | the model: `Interp`, types, tokenizer/EVAL, CODE dispatch, all 47 transliterated handlers, display composition, turtle/mouse/file escapes, plus the compatibility CLI | `st72_font` only | 3,735 lines; 56 CODE slots, 55 implemented, 1 stub (`SPLOT`); `--verify` calls `st72_checks.run_all()` = 99/99 in ~1.5 s |
+| `tools/st72_checks.py` | the 99 model checks and their runner (`run_all()`), moved out of `st72_handlers.py:main()` in Phase 1 | `st72_handlers`, `st72_font` | 1,656 lines; one authoritative set for `--verify` and `tests/`; checks 98/99 are source-based model checks |
+| `tests/test_st72_checks.py` | pytest adapter: runs `run_all()` once, one case per check | `st72_checks` | 101 passed; headless, no pygame import, not needed by `--verify` |
 | `tools/st72_font.py` | image font `FONT` (94 glyphs, 873 rows) and the 16-row `BANNER` bitmap | — | **generated** by `tools/extract_font.py`; do not hand-edit |
 | `tools/st72_pygame.py` | pygame front end: `ModelDisplay`, event loop, blitter | `pygame`, `st72_handlers`, `st72_font` | `--verify` = 6/6 (needs real pygame, ~5 s) |
 | `tools/eval_parity.py` | framebuffer differential: model vs `nova_emulator` at 29 typed lines + 6 sessions | `st72_handlers` | installs an empty `pygame` stub via `sys.modules.setdefault`; 35/35 in ~80 s |
@@ -411,9 +413,9 @@ Measured facts in this section come from `docs/review/manifest_model_baseline.js
 | `tools/quality.py` | Phase 0 gate runner (ruff, mypy, py_compile, all gates, SVG parse, manifest drift) | same as above | `--verify`, `--fast`, `--strict-lint` |
 
 Current coupling, stated plainly: the evaluator module owns the screen (`Interp.screen`,
-`scr_x`/`scr_y`, `err_frame`, `dsp`) and the verification suite, and the headless parity
-runner avoids importing pygame by faking the module. Those three facts are what Phases
-1, 3 and 4 change.
+`scr_x`/`scr_y`, `err_frame`, `dsp`), and the headless parity runner avoids importing pygame
+by faking the module. (The verification suite no longer lives there: Phase 1 moved it to
+`tools/st72_checks.py`.) Those two facts are what Phases 3 and 4 change.
 
 ### 13.2 Proposed layout and dependency rules
 
@@ -491,8 +493,8 @@ after the do-it key and an ordering test must not assume a later flush.
 | framebuffer parity | `python3 tools/eval_parity.py` | 35/35 (29 lines + 6 sessions) | ~80 s |
 | recovery closure | `python3 tools/recovery_closure.py --verify` | 7/7 | 0.2 s |
 | SVG parse | `xml.etree` over `docs/img/*.svg` | 10 files parse | <0.1 s |
-| lint | `ruff check tools/st72_handlers.py` | **5 findings — known debt** (E731 ×2, F841 ×3) | 0.1 s |
-| typing | `mypy tools/st72_handlers.py` | **61 errors — known debt** (assignment 56, operator 2, no-redef 1, return-value 1, index 1) | ~6 s |
+| lint | `ruff check tools/st72_handlers.py tools/st72_checks.py` | **5 findings — known debt** (E731 ×2 in the model, F841 ×3 in the checks) | 0.1 s |
+| typing | `mypy tools/st72_handlers.py tools/st72_checks.py` | **61 errors — known debt** (assignment 56, operator 2, no-redef 1, return-value 1, index 1; 26 model / 35 checks) | ~6 s |
 | byte-compile | `python3 -m compileall -q tools` | pass | 0.5 s |
 | manifest drift | `docs/review/manifest_model_baseline.json` vs tree | match | ~1.5 s |
 
@@ -513,7 +515,9 @@ findings (an unknown rule/error code, or a higher count) are regressions and fai
 
 `docs/review/manifest_model_baseline.json` is **generated** by
 `python3 tools/baseline_manifest.py --write` (~95 s with framebuffer digests, ~2 s with
-`--no-framebuffer`); never hand-edit it. It pins, for `52a76d2`:
+`--no-framebuffer`); never hand-edit it. It pins, for `21977b1` (Phase 0 pinned `52a76d2`;
+the artifact was regenerated in Phase 1 so the per-check `source_line` points into
+`tools/st72_checks.py` — digests, IDs, order and results are unchanged):
 
 - the 99 check IDs (derived from the description text, which Phase 1 preserves), their
   order, result and the per-check `source_evidence` marker;
@@ -540,7 +544,11 @@ as a regeneration). `quality.py` runs the cheap comparison as a gate.
 
 ### 13.7 Not done yet
 
-- The 99 checks are still inside `st72_handlers.py:main()` (Phase 1).
+- Phase 1 is done in the working tree above `21977b1`: the 99 checks live in
+  `tools/st72_checks.py`, `--verify` is a call into `run_all()`, `tests/test_st72_checks.py`
+  is the pytest adapter, and the manifest was regenerated (only `source_line` moved). The
+  suite is still one sequential script — the shared-`Interp` dependencies are deliberately
+  not split into fixtures yet.
 - No `tools/st72/` package; `Interp` still owns the screen; parity still fakes `pygame`
   (Phases 3–4).
 - `diagrams_handlers.py` still scans `st72_handlers.py` and embeds its filename and

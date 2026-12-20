@@ -268,7 +268,17 @@ live `3+4\` trace and `st72_font.py` at generation time):
 
 ## Verify gate
 
-`python3 tools/st72_handlers.py --verify` → 32/32:
+`python3 tools/st72_handlers.py --verify` → 99/99:
+
+The checks themselves live in `tools/st72_checks.py` (`run_all()`), extracted from the CLI
+module in Phase 1 of `docs/PLAN_model_architecture.md`; the handler module keeps the model
+and a compatibility `--verify`. `python3 -m pytest tests/ -q` runs the same code (one pytest
+case per check + a count and verdict case) and is not needed by `--verify`.
+
+Items 98 and 99 are **source-based model checks, not image-parity checks**: no framebuffer
+comparison can confirm them (`docs/NEGATIVES.md`: the allocator overflow table and exact
+DSPCH scan conversion were never measured). Image parity is what `tools/eval_parity.py`
+and `tools/display_parity.py` measure.
 
 1. 56 handlers registered, names equal `code_table.json`
 2. every slot is a callable function; `NUM1` implemented
@@ -367,5 +377,5 @@ live `3+4\` trace and `st72_font.py` at generation time):
 95. error frame draws the measured border, title line, cursor arrow and inner prompt
 96. error frame continues: next input/result append inside the frame
 97. FLOAT literals/ops/ipart/fpart with the image's 9-digit display
-98. MKINSC lays out word 0 = class pointer, words 1.. nil; size 0 rejected
-99. DSPCH modes 1-8: SHOW/SCROL/CLEARS and FCLER/WCLER replies; FDTOK/FDCHR/FDWRD return the four-word vector
+98. MKINSC lays out word 0 = class pointer, words 1.. nil; size 0 rejected — *source-based model check, not image parity*
+99. DSPCH modes 1-8: SHOW/SCROL/CLEARS and FCLER/WCLER replies; FDTOK/FDCHR/FDWRD return the four-word vector — *source-based model check, not image parity*

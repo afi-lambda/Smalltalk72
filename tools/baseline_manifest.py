@@ -5,9 +5,10 @@ Records what the model *is* at the current HEAD, before any refactoring, so a
 later phase can prove that only file/line movement happened:
 
   checks      ordered check IDs (derived from the description strings, which are
-              the only stable handle the embedded suite has today), per-check
-              source line, result and evidence label, plus the classification
-              rule (model-level vs image-parity);
+              the only stable handle the suite has), per-check source line in
+              tools/st72_checks.py (Phase 1 moved it out of st72_handlers.main),
+              result and evidence label, plus the classification rule
+              (model-level vs image-parity) and the two source-based-only items;
   slots       CODE slot -> handler -> Python function, aliases (slots bound to
               the same function, the NUM1 operator jump table) and the
               unlinked ``SPLOT`` slot (CODE 43, code-table cell 0 in the image);
@@ -148,7 +149,7 @@ def inputs_section(emu_repo: str) -> dict[str, Any]:
                        "import platform,sys;print(sys.version.split()[0], "
                        "platform.platform())"])
     model_files = {}
-    for name in ("st72_handlers.py", "st72_font.py", "eval_parity.py",
+    for name in ("st72_handlers.py", "st72_checks.py", "st72_font.py", "eval_parity.py",
                  "display_parity.py", "st72_pygame.py", "extract_font.py",
                  "code_table.py"):
         path = os.path.join(HERE, name)
@@ -196,13 +197,16 @@ EVIDENCE_RULE = ("source_evidence = 'mentions-measurement' when the lines "
                  "measured|nova_emulator|in the image|image's (ignore case), "
                  "else 'none'; the check still runs against the model, not "
                  "against the emulator")
-# Phase 1 item 4: these two are explicitly source-based model checks.
+# Phase 1 item 4: these two are explicitly source-based model checks. Kept in sync with
+# tools/st72_checks.SOURCE_BASED_CHECKS (same indices; description text unchanged so the
+# IDs derived from it stay stable).
 SOURCE_BASED_ONLY = {98, 99}
 CLASSIFICATION_RULE = (
     "model-level: no check boots nova_emulator or reads docs/img; the suite "
-    "asserts in-process model state only (verified: tools/st72_handlers.py "
-    "never imports the emulator). Image parity lives in tools/eval_parity.py "
-    "(framebuffer words) and tools/display_parity.py, not in these checks."
+    "asserts in-process model state only (verified: tools/st72_checks.py and "
+    "tools/st72_handlers.py never import the emulator). Image parity lives in "
+    "tools/eval_parity.py (framebuffer words) and tools/display_parity.py, not in "
+    "these checks."
 )
 ID_RULE = ("id = printf('%03d', 1-based order) + '-' + slug(description): "
            "lowercase, runs of non-alphanumerics -> '-', truncated to 52 chars; "
@@ -216,15 +220,20 @@ def slug(text: str) -> str:
 
 
 def checks_from_source() -> list[dict[str, Any]]:
-    """Ordered check descriptions and source lines, from main() in the module."""
-    with open(os.path.join(HERE, "st72_handlers.py"), encoding="utf-8") as f:
+    """Ordered check descriptions and source lines, from run_all() in st72_checks.py.
+
+    Phase 1 moved the suite out of `st72_handlers.py:main()`; the descriptions, their
+    order and the check IDs derived from them are unchanged, only the file/line the
+    `checks.append(...)` calls sit at.
+    """
+    with open(os.path.join(HERE, "st72_checks.py"), encoding="utf-8") as f:
         src = f.read()
     lines = src.splitlines()
     tree = ast.parse(src)
     main = next((n for n in tree.body
-                 if isinstance(n, ast.FunctionDef) and n.name == "main"), None)
+                 if isinstance(n, ast.FunctionDef) and n.name == "run_all"), None)
     if main is None:
-        raise SystemExit("st72_handlers.py: main() not found")
+        raise SystemExit("st72_checks.py: run_all() not found")
     calls = [n for n in ast.walk(main)
              if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
              and n.func.attr == "append" and getattr(n.func.value, "id", "") == "checks"]

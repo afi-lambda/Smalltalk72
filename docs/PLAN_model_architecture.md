@@ -3,8 +3,9 @@
 Hand-written; source: `docs/review/advice_model_architecture.md` (openai/gpt-6.2-sol, high
 effort) and its corrections in `docs/review/NOTES_model_architecture.md`. Status: Phase 0
 **done** at `52a76d2` (baseline manifest, `tools/quality.py`, `docs/ARCHITECTURE.md` §13);
-Phases 1–6 not started. The plan was written against `7eb2d49` (tag `st72-model-v1.0` is
-`bdf4ec3`).
+Phase 1 **done on `docs/image-recovery` above `21977b1`** (uncommitted working tree: the 99
+checks are in `tools/st72_checks.py`, a pytest adapter exists under `tests/`); Phases 2–6
+not started. The plan was written against `7eb2d49` (tag `st72-model-v1.0` is `bdf4ec3`).
 
 Ground rules: the image / `nova_emulator` framebuffer is the parity target and does not
 change; every phase keeps all gates green (99/99 checks, 6/6 pygame, display parity PASS,
@@ -69,6 +70,39 @@ Goal: production module contains no verification code; one authoritative check s
 Acceptance: `st72_handlers.py --verify` 99/99 identical output; baseline manifest diff
 shows only file/line movement, no changed IDs, order, or results; `st72_handlers.py` has
 zero embedded checks; dispatch/font digests unchanged.
+
+**Done (working tree above `21977b1`).** `tools/st72_checks.py` (1,656 lines) holds
+`run_all()` with the 99 checks copied verbatim from `st72_handlers.py:main()` — same order,
+same setup, same shared-`Interp` sequencing, same failure messages, no per-check fixtures.
+`main()` is now an argparse + `st72_checks.run_all()` call (`sys.modules.setdefault` in the
+`__main__` guard keeps one module identity, so the checks see the same `Interp`/`ST72Error`
+objects the CLI loaded). `tests/test_st72_checks.py` runs `run_all()` once and reports one
+pytest case per check plus a count and a verdict case (101 passed); no GUI stub is needed
+and none is imported. Verified: `--verify` stdout is byte-identical to `21977b1` except the
+two `Template` memory addresses in two log lines; exit 0; 1.5 s. Manifest diff vs the Phase 0
+artifact: `checks.digest`, all 99 IDs, descriptions, results, evidence labels, `slots.digest`,
+font digests and all 35 framebuffer/display digests identical; `source_line` moved for all 99
+items (now `st72_checks.py`), `inputs.model_files` gained `st72_checks.py`, `repo.head`
+advanced to the Phase 0 commit. Regenerated with `--write`, then `--check` → "manifest
+matches".
+
+Notes on the two items that did **not** go as written:
+- P/R labels (item 4): the label is source-only text, so changing the check descriptions
+  would have changed every manifest ID derived from them. Kept the description strings
+  byte-identical (IDs stable) and put the label in `st72_checks.SOURCE_BASED_CHECKS`, in the
+  comments at checks 98/99, in the manifest items (`source_based_model_check`,
+  `parity_note`), in `docs/PYTHON_HANDLERS.md` and in `docs/ARCHITECTURE.md` §13.2 rule 8.
+  Wording deliberately avoids the manifest's evidence regex (`measured|nova_emulator|in the
+  image|image's`) so `source_evidence` stays `none` for both and the recorded counts do not
+  drift.
+- `_not_yet` (item 5) **left in place**. It is not dead code: `CODE 43 SPLOT` is the only
+  remaining stub of the 56 slots and `_not_yet` is what gives it its `NotImplementedError`
+  message and docstring, which the manifest records verbatim
+  (`CODE.SR/CODE2.SR \`SPLOT\` — not transliterated yet (?).`, identical before and after
+  this phase). Removing it would change recorded unlinked-SPLOT behaviour for no gain.
+- `tools/quality.py` baseline scope now covers `tools/st72_checks.py` as well: the 5 ruff
+  findings split 2 E731 (model `dsp` table) / 3 F841 and the 61 mypy errors 26/35 across the
+  two files, so totals and by-rule counts are unchanged and Phase 2 still owns them.
 
 ## Phase 2 — lint and typing (A-lite / E)
 

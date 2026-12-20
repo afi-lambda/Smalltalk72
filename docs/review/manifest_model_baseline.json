@@ -4,22 +4,24 @@
   "tool": "tools/baseline_manifest.py",
   "schema": 1,
   "phase": "Phase 0 of docs/PLAN_model_architecture.md",
-  "generated_utc": "2026-12-20T15:13:50Z",
-  "generator_sha256": "7a20f6235faa787cbde2102e98b0521766fd0f03d5bf65244653d8347f7dd26a",
+  "generated_utc": "2026-12-20T15:28:36Z",
+  "generator_sha256": "9ebe5df3fea9b46806188cf1ad062a0a214ff515cdd1d58f6e5c1e8a3092668c",
   "runtime_python": "3.13.5"
  },
  "repo": {
   "root": "/home/alain/smalltalk72-nova-sources",
-  "head": "52a76d2cf86a8dd22e36b314ccd9cc47e90a3fac",
+  "head": "21977b198943cf7958837c44b4f80fc0bb67a5d3",
   "branch": "docs/image-recovery",
-  "describe": "st72-model-v1.0-2-g52a76d2-dirty",
+  "describe": "st72-model-v1.0-3-g21977b1-dirty",
   "tags_at_head": [],
   "dirty_files": [
-   "M docs/ARCHITECTURE.md",
-   " M docs/PLAN_model_architecture.md",
-   "?? docs/review/manifest_model_baseline.json",
-   "?? tools/baseline_manifest.py",
-   "?? tools/quality.py"
+   "M docs/review/manifest_model_baseline.json",
+   " M tools/baseline_manifest.py",
+   " M tools/quality.py",
+   " M tools/st72_handlers.py",
+   "?? tests/",
+   "?? tools/__pycache__/",
+   "?? tools/st72_checks.py"
   ]
  },
  "inputs": {
@@ -64,9 +66,15 @@
   "model_files": {
    "st72_handlers.py": {
     "path": "tools/st72_handlers.py",
-    "sha256": "0cea57cc721791920854e50c6112f7f70ddc04da8c9501dee6d6e4bacef591d4",
-    "bytes": 218336,
-    "lines": 5241
+    "sha256": "4d54b22d0ca120a73605d02929eea73fe5e87eb13fb089268750d86e35608306",
+    "bytes": 150350,
+    "lines": 3735
+   },
+   "st72_checks.py": {
+    "path": "tools/st72_checks.py",
+    "sha256": "57260208690aff659af1fb4b4893b04e58cacd2a83c7618032c88d0031339a7c",
+    "bytes": 73283,
+    "lines": 1658
    },
    "st72_font.py": {
     "path": "tools/st72_font.py",
@@ -120,14 +128,14 @@
  "checks": {
   "command": "/usr/bin/python3 tools/st72_handlers.py --verify",
   "returncode": 0,
-  "duration_s": 1.48,
+  "duration_s": 1.66,
   "summary_line": "99/99 st72-handlers checks passed",
   "total": 99,
   "passed": 99,
   "failed": 0,
   "source_runtime_order_matches": true,
   "id_rule": "id = printf('%03d', 1-based order) + '-' + slug(description): lowercase, runs of non-alphanumerics -> '-', truncated to 52 chars; duplicates get '-2', '-3'. The description text is preserved by Phase 1, so IDs survive the move.",
-  "classification_rule": "model-level: no check boots nova_emulator or reads docs/img; the suite asserts in-process model state only (verified: tools/st72_handlers.py never imports the emulator). Image parity lives in tools/eval_parity.py (framebuffer words) and tools/display_parity.py, not in these checks.",
+  "classification_rule": "model-level: no check boots nova_emulator or reads docs/img; the suite asserts in-process model state only (verified: tools/st72_checks.py and tools/st72_handlers.py never import the emulator). Image parity lives in tools/eval_parity.py (framebuffer words) and tools/display_parity.py, not in these checks.",
   "classification_counts": {
    "model": 99,
    "parity": 0
@@ -146,7 +154,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3727
+    "source_line": 141
    },
    {
     "index": 2,
@@ -155,7 +163,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3732
+    "source_line": 146
    },
    {
     "index": 3,
@@ -164,7 +172,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3738
+    "source_line": 152
    },
    {
     "index": 4,
@@ -173,7 +181,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3744
+    "source_line": 158
    },
    {
     "index": 5,
@@ -182,7 +190,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3750
+    "source_line": 164
    },
    {
     "index": 6,
@@ -191,7 +199,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3756
+    "source_line": 170
    },
    {
     "index": 7,
@@ -200,7 +208,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3771
+    "source_line": 185
    },
    {
     "index": 8,
@@ -209,7 +217,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3781
+    "source_line": 195
    },
    {
     "index": 9,
@@ -218,7 +226,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3785
+    "source_line": 199
    },
    {
     "index": 10,
@@ -227,7 +235,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3795
+    "source_line": 209
    },
    {
     "index": 11,
@@ -236,7 +244,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3806
+    "source_line": 220
    },
    {
     "index": 12,
@@ -245,7 +253,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3817
+    "source_line": 231
    },
    {
     "index": 13,
@@ -254,7 +262,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3829
+    "source_line": 243
    },
    {
     "index": 14,
@@ -263,7 +271,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3845
+    "source_line": 259
    },
    {
     "index": 15,
@@ -272,7 +280,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3857
+    "source_line": 271
    },
    {
     "index": 16,
@@ -281,7 +289,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 3872
+    "source_line": 286
    },
    {
     "index": 17,
@@ -290,7 +298,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3885
+    "source_line": 299
    },
    {
     "index": 18,
@@ -299,7 +307,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3896
+    "source_line": 310
    },
    {
     "index": 19,
@@ -308,7 +316,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3907
+    "source_line": 321
    },
    {
     "index": 20,
@@ -317,7 +325,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3922
+    "source_line": 336
    },
    {
     "index": 21,
@@ -326,7 +334,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3930
+    "source_line": 344
    },
    {
     "index": 22,
@@ -335,7 +343,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3941
+    "source_line": 355
    },
    {
     "index": 23,
@@ -344,7 +352,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3952
+    "source_line": 366
    },
    {
     "index": 24,
@@ -353,7 +361,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 3982
+    "source_line": 396
    },
    {
     "index": 25,
@@ -362,7 +370,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4001
+    "source_line": 415
    },
    {
     "index": 26,
@@ -371,7 +379,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4019
+    "source_line": 433
    },
    {
     "index": 27,
@@ -380,7 +388,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4028
+    "source_line": 442
    },
    {
     "index": 28,
@@ -389,7 +397,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 4041
+    "source_line": 455
    },
    {
     "index": 29,
@@ -398,7 +406,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4053
+    "source_line": 467
    },
    {
     "index": 30,
@@ -407,7 +415,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 4070
+    "source_line": 484
    },
    {
     "index": 31,
@@ -416,7 +424,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4085
+    "source_line": 499
    },
    {
     "index": 32,
@@ -425,7 +433,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4095
+    "source_line": 509
    },
    {
     "index": 33,
@@ -434,7 +442,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4101
+    "source_line": 515
    },
    {
     "index": 34,
@@ -443,7 +451,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4108
+    "source_line": 522
    },
    {
     "index": 35,
@@ -452,7 +460,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4117
+    "source_line": 531
    },
    {
     "index": 36,
@@ -461,7 +469,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4126
+    "source_line": 540
    },
    {
     "index": 37,
@@ -470,7 +478,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4140
+    "source_line": 554
    },
    {
     "index": 38,
@@ -479,7 +487,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 4151
+    "source_line": 565
    },
    {
     "index": 39,
@@ -488,7 +496,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4163
+    "source_line": 577
    },
    {
     "index": 40,
@@ -497,7 +505,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4175
+    "source_line": 589
    },
    {
     "index": 41,
@@ -506,7 +514,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4188
+    "source_line": 602
    },
    {
     "index": 42,
@@ -515,7 +523,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4204
+    "source_line": 618
    },
    {
     "index": 43,
@@ -524,7 +532,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4230
+    "source_line": 644
    },
    {
     "index": 44,
@@ -533,7 +541,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4242
+    "source_line": 656
    },
    {
     "index": 45,
@@ -542,7 +550,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4256
+    "source_line": 670
    },
    {
     "index": 46,
@@ -551,7 +559,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4274
+    "source_line": 688
    },
    {
     "index": 47,
@@ -560,7 +568,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4299
+    "source_line": 713
    },
    {
     "index": 48,
@@ -569,7 +577,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4308
+    "source_line": 722
    },
    {
     "index": 49,
@@ -578,7 +586,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4321
+    "source_line": 735
    },
    {
     "index": 50,
@@ -587,7 +595,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4354
+    "source_line": 768
    },
    {
     "index": 51,
@@ -596,7 +604,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4374
+    "source_line": 788
    },
    {
     "index": 52,
@@ -605,7 +613,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4389
+    "source_line": 803
    },
    {
     "index": 53,
@@ -614,7 +622,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4400
+    "source_line": 814
    },
    {
     "index": 54,
@@ -623,7 +631,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4417
+    "source_line": 831
    },
    {
     "index": 55,
@@ -632,7 +640,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4449
+    "source_line": 863
    },
    {
     "index": 56,
@@ -641,7 +649,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4473
+    "source_line": 887
    },
    {
     "index": 57,
@@ -650,7 +658,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4485
+    "source_line": 899
    },
    {
     "index": 58,
@@ -659,7 +667,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4494
+    "source_line": 908
    },
    {
     "index": 59,
@@ -668,7 +676,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4503
+    "source_line": 917
    },
    {
     "index": 60,
@@ -677,7 +685,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4519
+    "source_line": 933
    },
    {
     "index": 61,
@@ -686,7 +694,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4547
+    "source_line": 961
    },
    {
     "index": 62,
@@ -695,7 +703,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4572
+    "source_line": 986
    },
    {
     "index": 63,
@@ -704,7 +712,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4580
+    "source_line": 994
    },
    {
     "index": 64,
@@ -713,7 +721,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4620
+    "source_line": 1034
    },
    {
     "index": 65,
@@ -722,7 +730,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4657
+    "source_line": 1071
    },
    {
     "index": 66,
@@ -731,7 +739,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4685
+    "source_line": 1099
    },
    {
     "index": 67,
@@ -740,7 +748,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4711
+    "source_line": 1125
    },
    {
     "index": 68,
@@ -749,7 +757,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4736
+    "source_line": 1150
    },
    {
     "index": 69,
@@ -758,7 +766,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4761
+    "source_line": 1175
    },
    {
     "index": 70,
@@ -767,7 +775,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4783
+    "source_line": 1197
    },
    {
     "index": 71,
@@ -776,7 +784,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4809
+    "source_line": 1223
    },
    {
     "index": 72,
@@ -785,7 +793,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4824
+    "source_line": 1238
    },
    {
     "index": 73,
@@ -794,7 +802,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4834
+    "source_line": 1248
    },
    {
     "index": 74,
@@ -803,7 +811,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4842
+    "source_line": 1256
    },
    {
     "index": 75,
@@ -812,7 +820,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4855
+    "source_line": 1269
    },
    {
     "index": 76,
@@ -821,7 +829,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4864
+    "source_line": 1278
    },
    {
     "index": 77,
@@ -830,7 +838,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4884
+    "source_line": 1298
    },
    {
     "index": 78,
@@ -839,7 +847,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4900
+    "source_line": 1314
    },
    {
     "index": 79,
@@ -848,7 +856,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4912
+    "source_line": 1326
    },
    {
     "index": 80,
@@ -857,7 +865,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4926
+    "source_line": 1340
    },
    {
     "index": 81,
@@ -866,7 +874,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4943
+    "source_line": 1357
    },
    {
     "index": 82,
@@ -875,7 +883,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4962
+    "source_line": 1376
    },
    {
     "index": 83,
@@ -884,7 +892,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4979
+    "source_line": 1393
    },
    {
     "index": 84,
@@ -893,7 +901,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 4991
+    "source_line": 1405
    },
    {
     "index": 85,
@@ -902,7 +910,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5003
+    "source_line": 1417
    },
    {
     "index": 86,
@@ -911,7 +919,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5026
+    "source_line": 1440
    },
    {
     "index": 87,
@@ -920,7 +928,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5038
+    "source_line": 1452
    },
    {
     "index": 88,
@@ -929,7 +937,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5051
+    "source_line": 1465
    },
    {
     "index": 89,
@@ -938,7 +946,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5063
+    "source_line": 1477
    },
    {
     "index": 90,
@@ -947,7 +955,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5073
+    "source_line": 1487
    },
    {
     "index": 91,
@@ -956,7 +964,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 5082
+    "source_line": 1496
    },
    {
     "index": 92,
@@ -965,7 +973,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 5096
+    "source_line": 1510
    },
    {
     "index": 93,
@@ -974,7 +982,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5105
+    "source_line": 1519
    },
    {
     "index": 94,
@@ -983,7 +991,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5122
+    "source_line": 1536
    },
    {
     "index": 95,
@@ -992,7 +1000,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 5138
+    "source_line": 1552
    },
    {
     "index": 96,
@@ -1001,7 +1009,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5151
+    "source_line": 1565
    },
    {
     "index": 97,
@@ -1010,7 +1018,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 5169
+    "source_line": 1583
    },
    {
     "index": 98,
@@ -1019,7 +1027,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5188,
+    "source_line": 1605,
     "source_based_model_check": true,
     "parity_note": "source-based model check, not image parity (docs/NEGATIVES.md: MKINSC/Instance allocator; DSPCH modes 1-8)"
    },
@@ -1030,7 +1038,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 5223,
+    "source_line": 1642,
     "source_based_model_check": true,
     "parity_note": "source-based model check, not image parity (docs/NEGATIVES.md: MKINSC/Instance allocator; DSPCH modes 1-8)"
    }
@@ -1804,7 +1812,7 @@
   "complete": true,
   "cases_total": 35,
   "cases_recorded": 35,
-  "duration_s": 87.3,
+  "duration_s": 98.1,
   "display_parity_point": {
    "source": "tools/display_parity.py (mirrored through the same helpers: st72_pygame.ModelDisplay vs eval_parity.emu_screen)",
    "keys": "3+4\\ (do-it = backslash)",
@@ -2162,12 +2170,12 @@
   ]
  },
  "timings_s": {
-  "inputs": 2.05,
+  "inputs": 2.07,
   "code_table": 0.0,
-  "checks": 1.86,
-  "slots": 0.29,
+  "checks": 1.9,
+  "slots": 0.01,
   "font": 0.0,
-  "framebuffer": 89.68,
-  "total": 93.93
+  "framebuffer": 100.44,
+  "total": 104.45
  }
 }

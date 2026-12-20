@@ -52,8 +52,9 @@ PY = sys.executable
 
 # ---------------------------------------------------------------- baselines
 
-# Pinned at HEAD 52a76d2 (Phase 0).  Counts, not line numbers: Phase 1 moves the
-# check code out of st72_handlers.py, which should make both of these zero.
+# Pinned at HEAD 52a76d2 (Phase 0), scope extended in Phase 1 when the 99 checks moved
+# out of st72_handlers.py into st72_checks.py.  Totals and by-rule counts are unchanged
+# by that move: the debt travelled with the code.  Phase 2 fixes it.
 
 
 class RuffBaseline(TypedDict):
@@ -82,20 +83,20 @@ BASELINE: Baseline = {
     "head": "52a76d2",
     "ruff": {
         "version": "0.15.14",
-        "scope": ["tools/st72_handlers.py"],
+        "scope": ["tools/st72_handlers.py", "tools/st72_checks.py"],
         "total": 5,
         "by_rule": {"E731": 2, "F841": 3},
-        "note": ("E731 lambda assignments in dsp, F841 unused checker locals "
-                 "(r_put, r77c, px_show)"),
+        "note": ("E731 lambda assignments in the model's dsp table (st72_handlers.py); "
+                 "F841 unused checker locals r_put, r77c, px_show (st72_checks.py)"),
     },
     "mypy": {
         "version": "1.15.0",
-        "scope": ["tools/st72_handlers.py"],
+        "scope": ["tools/st72_handlers.py", "tools/st72_checks.py"],
         "total": 61,
         "by_code": {"assignment": 56, "operator": 2, "no-redef": 1,
                     "return-value": 1, "index": 1},
-        "note": ("mostly None-initialised checker variables that are later "
-                 "assigned a list/str; almost all of it is embedded check code"),
+        "note": ("mostly None-initialised checker variables that are later assigned a "
+                 "list/str: 35 in st72_checks.py (check code), 26 in st72_handlers.py"),
     },
 }
 
