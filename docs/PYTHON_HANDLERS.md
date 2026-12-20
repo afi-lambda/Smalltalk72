@@ -266,10 +266,12 @@ live `3+4\` trace and `st72_font.py` at generation time):
 - `docs/img/num1-dispatch.svg` — `NUM1` with `TAB1`, `X8`, the 16-entry jump table and
   the results verified against the image.
 - `docs/img/handler-status.svg` — the 56 CODE slots, implemented vs stub.
-- `docs/img/screen-and-trace.svg` — key → model `press()`/`compose_screen()` → dirty-word blit →
+- `docs/img/screen-and-trace.svg` — key → model `press()`/`Display.compose()` → dirty-word blit →
   Termux:X11, and the screen layout with the `display_parity.py` proof.
 - `docs/img/keyboard-wait-doit.svg` — the keyboard queue, the image's `KBCKC`/`TTGETC`
   wait loop, the model's `keyboard_loop()`, and the do-it path for `3+4\`.
+- `docs/img/keyboard-echo.svg` — one ordinary key (`r != 10`): queue pop, `m.buf`/`m.cur`,
+  `DSPCH(echo=True)` → glyph, `Display.compose` → framebuffer, loop.
 
 ## Verify gate
 
@@ -279,12 +281,13 @@ The checks themselves live in `tools/st72_checks.py` (`run_all()`), extracted fr
 module in Phase 1 of `docs/PLAN_model_architecture.md`; Phase 3 then moved the model into
 `tools/st72/` (`constants.py`, `model.py`, `display.py`) and left `tools/st72_handlers.py`
 as the re-export facade and `--verify` CLI. `python3 -m pytest tests/ -q` runs the same
-code (one pytest case per check + a count and verdict case) and is not needed by
-`--verify`; Phase 4 added the display-ordering tests and Phase 5 the typed-record tests
-(`tests/test_model_records.py`). The pinned lint/type gates stay clean over
+code (one pytest case per check plus a count and verdict case) and is not needed by
+`--verify`: 117 passed at the Phase 6 tree (101 checks + 3 façade-identity + 3
+display-ordering + 10 typed-record tests). The pinned lint/type gates stay clean over
 `tools/st72/*.py`, `tools/st72_handlers.py` and `tools/st72_checks.py` (ruff 0, mypy 0;
 strict flags on the three core modules via `mypy.ini`), with no check text or outcome
-changed.
+changed. `python3 tools/quality.py --verify` runs all of it plus the pygame, parity,
+recovery, SVG, architecture and manifest gates: GREEN 11/11.
 
 Items 98 and 99 are **source-based model checks, not image-parity checks**: no framebuffer
 comparison can confirm them (`docs/NEGATIVES.md`: the allocator overflow table and exact
@@ -390,3 +393,8 @@ and `tools/display_parity.py` measure.
 97. FLOAT literals/ops/ipart/fpart with the image's 9-digit display
 98. MKINSC lays out word 0 = class pointer, words 1.. nil; size 0 rejected — *source-based model check, not image parity*
 99. DSPCH modes 1-8: SHOW/SCROL/CLEARS and FCLER/WCLER replies; FDTOK/FDCHR/FDWRD return the four-word vector — *source-based model check, not image parity*
+
+These 99 lines quote the check descriptions verbatim: the manifest IDs are slugs of those
+strings, so they are frozen. A few still say `m.screen` from the pre-Phase-4 wording
+(checks 53/54/59/62) and stay that way on purpose; the display now owns the framebuffer,
+and the checks read it through `Display` queries.

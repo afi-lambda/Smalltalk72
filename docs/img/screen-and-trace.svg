@@ -30,10 +30,10 @@
 <text x="482" y="125" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">press(ch) — tools/st72_pygame.py</text>
 <text x="482" y="143" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">code = 10 if ch in ('\', ' ') else ord(ch); put_kb(m, code); keyboard_loop(m)</text>
 <rect x="470" y="174" width="680" height="58" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
-<text x="482" y="195" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">ModelDisplay keeps the screen lines</text>
-<text x="482" y="213" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">lines = [('in', '3+4', bar=True), ('out', '7', False)] + current input line 'cur'</text>
+<text x="482" y="195" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">m.lines + m.cur — the model's line state</text>
+<text x="482" y="213" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">press() appends ('in', '3+4', True), ('out', '7', False); 'cur' is the input line</text>
 <rect x="470" y="244" width="680" height="74" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
-<text x="482" y="265" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">display.compose() — the model composes the bitmap</text>
+<text x="482" y="265" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">display.compose() — rebuilds the 512x684 bitmap</text>
 <text x="482" y="283" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">display framebuffer: banner rows from st72_font.BANNER; box border; m.lines + m.cur;</text>
 <text x="482" y="296.7" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">each line: prompt box glyph at x=16, glyphs via CONVERT (st72_font.FONT rows),</text>
 <text x="482" y="310.4" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">result line at x=16, do-it bar; press(m, ch) does put_kb + loop + compose</text>

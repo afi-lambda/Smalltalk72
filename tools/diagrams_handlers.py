@@ -24,13 +24,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-import diagrams as D                                    # noqa: E402
 from diagrams import (                                  # noqa: E402
     INK, MUTED, FAINT, WHITE, BLUE, BLUE_F, AMBER, AMBER_F, GREEN, GREEN_F,
-    GREY_F, GREY_S, FONT, MONO, rect, text, arrow, elbow, wrap, para, frame,
+    GREY_F, GREY_S, MONO, rect, text, arrow, elbow, wrap, frame,
 )
 import st72_handlers as H                               # noqa: E402
-import st72_font                                        # noqa: E402
 
 OUT = os.path.join(ROOT, "docs", "img")
 
@@ -135,12 +133,12 @@ def handlers_loop(trace: list[str], m: H.Interp) -> None:
     b.append(text(712, 369, "m : Interp — state the handlers share", 12.5, BLUE,
                   weight="bold", family=MONO))
     fields = ["a0 a1 a2 a3 — the four ACs",
-              "value — VALUE cell (SVAL / SVLI store it)",
-              "src, pos — message text + token pointer",
+              "value — VALUE cell; src, pos — message stream",
               "buf — typed line   out — display chars",
-              "trace — names of the handlers called",
-              "kbq, kbpr, kbpw — keyboard queue",
-              "glob, frames, inst, self_val, seqpos, last_result"]
+              "lines, cur — keyboard-editor line state",
+              "display — Display port   mouse — MouseInput port",
+              "trace, glob, frames, inst, self_val, seqpos, last_result",
+              "kbq, kbpr, kbpw — keyboard queue"]
     yy = 389
     for f in fields:
         b.append(text(712, yy, f, 10.5, INK, family=MONO))
@@ -287,7 +285,7 @@ def num1_dispatch() -> None:
 # ------------------------------------------------------------ 3 · handler status
 def handler_status() -> None:
     codes = load_codes()
-    W, Hh = 1180, 880
+    W = 1180
     b: list[str] = []
     n = len(codes)
     n_impl = sum(1 for c in codes if c["handler"] in H.IMPLEMENTED)
@@ -329,11 +327,11 @@ def handler_status() -> None:
                   MUTED, weight="bold"))
     b.append(text(44, yy + 25, "EVAL: mutable Msg stream, :bind/quote/#, % match, ? splice, ! FARET, Template @DO activations;",
                   10, MUTED, family=MONO))
-    b.append(text(44, yy + 40, "still model-level: RDSCAN reads m.src text; EVAL '.' sets nil; templates/instances are dicts.",
+    b.append(text(44, yy + 40, "still model-level: RDSCAN reads m.src text; EVAL '.' sets nil; allocator rounding / 3-bit refcount overflow not modelled.",
                   10, MUTED, family=MONO))
     y1 = y0 + 166
     boxes(b, 30, y1, 1120, 46, BLUE_F, BLUE, "gates",
-          [f"st72_handlers.py --verify 99/99 · st72_pygame.py --verify 6/6 · "
+          ["st72_handlers.py --verify 99/99 · st72_pygame.py --verify 6/6 · "
            "display_parity.py: 0 differing words · extract_font.py --verify 4/4"])
     open_svg(os.path.join(OUT, "handler-status.svg"), frame(
         "The 56 CODE slots: which handlers exist in the Python model",
@@ -388,11 +386,11 @@ def screen_and_trace(trace: list[str]) -> None:
           ["code = 10 if ch in ('\\', '\n') else ord(ch); put_kb(m, code); keyboard_loop(m)"],
           size=10.5)
     arrow(rx + rw // 2, 162, rx + rw // 2, 174)
-    boxes(b, rx, 174, rw, 58, BLUE_F, BLUE, "ModelDisplay keeps the screen lines",
-          ["lines = [('in', '3+4', bar=True), ('out', '7', False)] + current input line 'cur'"],
+    boxes(b, rx, 174, rw, 58, BLUE_F, BLUE, "m.lines + m.cur — the model's line state",
+          ["press() appends ('in', '3+4', True), ('out', '7', False); 'cur' is the input line"],
           size=10.5)
     arrow(rx + rw // 2, 232, rx + rw // 2, 244)
-    boxes(b, rx, 244, rw, 74, BLUE_F, BLUE, "display.compose() — the model composes the bitmap",
+    boxes(b, rx, 244, rw, 74, BLUE_F, BLUE, "display.compose() — rebuilds the 512x684 bitmap",
           ["display framebuffer: banner rows from st72_font.BANNER; box border; m.lines + m.cur;",
            "each line: prompt box glyph at x=16, glyphs via CONVERT (st72_font.FONT rows),",
            "result line at x=16, do-it bar; press(m, ch) does put_kb + loop + compose"], size=10.5)
@@ -565,7 +563,7 @@ def keyboard_doit(trace: list[str], m: H.Interp) -> None:
 # ------------------------------------------------------- 6 · ordinary key echo
 def keyboard_echo() -> None:
     """What the keyboard loop does when a character other than \\ (do-it) is typed:
-    KYBD -> DSPCH(echo=True) -> CONVERT -> m.buf/m.cur -> compose_screen -> loop."""
+    KYBD -> DSPCH(echo=True) -> CONVERT -> m.buf/m.cur -> Display.compose -> loop."""
     W, Hh = 1180, 840
     b: list[str] = []
 

@@ -1,12 +1,14 @@
 # docs/ — Smalltalk-72 Nova source documentation
 
-A read-only clone of `github.com/pablomarx/Smalltalk72` lives one level up. These docs
-explain it. Nothing here is upstream content; `docs/` and `tools/` are untracked local
-additions.
+The upstream `interpreter/` tree is a read-only clone of
+`github.com/pablomarx/Smalltalk72`; these docs explain it. Nothing here is upstream
+content: `docs/` and `tools/` are local additions, tracked on this branch.
 
 | File | Kind | Answers |
 |---|---|---|
-| `ARCHITECTURE.md` | hand-written | How the system is built: memory model, activation record, eval loop, CODE dispatch, modules, boot order, Nova→Python map, honest gaps |
+| `ARCHITECTURE.md` | hand-written | How the system is built: memory model, activation record, eval loop, CODE dispatch, modules, boot order, Nova→Python map, honest gaps; **§13 is the Python model contract** — module map, dependency/data-flow/provenance rules, gates and the how-to-add-a-parity-case recipe |
+| `PLAN_model_architecture.md` | hand-written | the seven-phase plan (baseline → checks → lint/typing → package split → display boundary → typed records → docs), with a done block per phase, the deferred items and the stop line; **all phases complete** |
+| `review/manifest_model_baseline.json` | generated | the pinned Python-model baseline: 99 check IDs/order/results, slot→handler map, code-table/font/banner digests, all 35 framebuffer comparison points, pinned inputs; regenerate with `python3 tools/baseline_manifest.py --write`, never hand-edit |
 | `SOURCES_INVENTORY.md` | generated | Per file: title, build group, LOC, includes, exports, cross-file references, findings |
 | `DEPENDENCIES.md` | generated | Mermaid graph, file A → file B when A uses a B-owned external |
 | `CODE_TABLE.md` | generated | CODE 0–55: handler routine, defining file, Python mirror |
@@ -19,7 +21,7 @@ additions.
 | `img/handlers-loop.svg` | generated | Python handler model: `put_kb` → `keyboard_loop` → `KYBD`/`DSPCH`/do-it, live `3+4\` trace, `dispatch(code, m)` table |
 | `img/num1-dispatch.svg` | generated | `NUM1`: TAB1 lookup, the 16-slot operator jump table (`OPS[OPIX]`), `INTNR`/`RSELFC`/`RFALSE`, verified results |
 | `img/handler-status.svg` | generated | all 56 CODE slots: 55 implemented (47 functions; `X1` covers the 9 unlinked slots) vs 1 stub (`SPLOT` not linked), owner file per slot |
-| `img/screen-and-trace.svg` | generated | key → model `press()`/`compose_screen()` → dirty-word blit → Termux:X11, with the 512×684 screen layout and the parity proof |
+| `img/screen-and-trace.svg` | generated | key → model `press()`/`Display.compose()` → dirty-word blit → Termux:X11, with the 512×684 screen layout and the parity proof |
 | `img/keyboard-wait-doit.svg` | generated | keyboard queue, `KBCKC`/`TTGETC` wait loop, model `keyboard_loop()`, and the do-it path of `3+4\` |
 | `img/keyboard-echo.svg` | generated | what `keyboard_loop` does for an ordinary character (`r != 10`): queue pop, `m.buf += chr(r)`, `DSPCH(echo=True)` → glyph at the display cursor, `m.cur`, `display.compose`, loop |
 | `MISSING.md` | hand-written | what is absent, what it blocks, what is recoverable |
@@ -47,15 +49,27 @@ additions.
 | `review/RECOVERY_CLOSURE.md` | generated | closure of the last 7 unresolved display externals: 5 values with evidence, 2 negative dispositions; `tools/recovery_closure.py --verify` 7/7 |
 | `review/REASSEMBLY_INDEXC.md` | generated | reassembly of `CLEAR.SR` INDEXC with the closed draft: 3/8 exact, 0 mismatch, 5 unsupported; `.MUL` (closure equate 0o174) verifies |
 
+The Python model has its own verification surface, outside the generated tables above:
+`tools/st72_checks.py` holds the 99 authoritative model checks, `tests/` is the pytest
+adapter plus the façade-identity, display-ordering and typed-record tests (117 passed at
+the Phase 6 tree), and `tools/quality.py --verify` runs ruff, mypy (strict on
+`tools/st72/constants.py`, `display.py` and `model.py` via `mypy.ini`), `compileall`, the
+fresh-process architecture probe, the 99/99 checks, pygame 6/6, display parity, eval
+parity 35/35, recovery closure 7/7, SVG parse and manifest drift — 11/11 GREEN. Model code
+lives in `tools/st72/` (`constants` / `model` / `display`) behind the
+`tools/st72_handlers.py` façade; the contract is `ARCHITECTURE.md` §13.
+
 Regenerate the generated ones (they must never be hand-edited):
 
 ```bash
 cd ~/smalltalk72-nova-sources
 python3 tools/sources_inventory.py --print-summary
 python3 tools/code_table.py          # add --python-repo DIR to change the cross-map target
-python3 tools/diagrams.py            # rewrites docs/img/*.svg
-python3 tools/diagrams_handlers.py   # rewrites the 5 handler-model SVGs
-python3 tools/eval_parity.py          # typed-line differential check against nova_emulator (2/2 parity lines)
+python3 tools/diagrams.py            # rewrites docs/img/*.svg (the 4 source/image diagrams)
+python3 tools/diagrams_handlers.py   # rewrites the 6 model SVGs (incl. keyboard-echo.svg)
+python3 tools/eval_parity.py          # typed-line differential check against nova_emulator (35/35: 29 lines + 6 sessions)
+python3 tools/baseline_manifest.py --write   # regenerates docs/review/manifest_model_baseline.json (~95 s; --check reports drift)
+python3 tools/quality.py --verify    # all 11 gates at once (~100 s; GREEN exits 0)
 python3 tools/analyse_image.py       # reads bkupmem.js, rewrites docs/IMAGE_MAP.md
 python3 tools/cfg.py                 # code/data map; run before derive_cell_names
 python3 tools/derive_cell_names.py   # aligns sources with disassembly -> docs/CELL_NAMES.md

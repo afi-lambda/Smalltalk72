@@ -1,16 +1,21 @@
 # Plan — quality and architecture of the Python Smalltalk-72 model
 
 Hand-written; source: `docs/review/advice_model_architecture.md` (openai/gpt-6.2-sol, high
-effort) and its corrections in `docs/review/NOTES_model_architecture.md`. Status: Phase 0
-**done** at `52a76d2` (baseline manifest, `tools/quality.py`, `docs/ARCHITECTURE.md` §13);
-Phase 1 **done and committed** at `caf0b70` (the 99 checks are in `tools/st72_checks.py`,
-the pytest adapter is under `tests/`); Phase 2 **done and committed** at `62486c9`
-(ruff 0, mypy clean, `quality.py --verify` GREEN); Phase 3 **done and committed** at `283204d` (production code in the `tools/st72/`
-package, `tools/st72_handlers.py` kept as an explicit compatibility facade + CLI, manifest
-and every gate unchanged); Phase 4 **applied in the working tree above `283204d`**
+effort) and its corrections in `docs/review/NOTES_model_architecture.md`. Status: **all
+phases complete.** Phase 0 **done** at `21977b1` (baseline manifest, `tools/quality.py`,
+`docs/ARCHITECTURE.md` §13; the manifest pinned the plan commit `52a76d2`); Phase 1
+**committed** at `caf0b70` (the 99 checks are in
+`tools/st72_checks.py`, the pytest adapter is under `tests/`); Phase 2 **committed** at
+`62486c9` (ruff 0, mypy clean, `quality.py --verify` GREEN); Phase 3 **committed** at
+`c663f5b` with manifest `283204d` (production code in the `tools/st72/` package,
+`tools/st72_handlers.py` kept as an explicit compatibility facade + CLI, manifest and
+every gate unchanged); Phase 4 **committed** at `1f5d09c` with manifest `8879dad`
 (synchronous display ownership, no screen fields on `Interp`, no pygame shim, ordering
-tests + architecture gate; manifest and every digest unchanged); Phases 5–6 not started.
-The plan was written against `7eb2d49` (tag `st72-model-v1.0` is `bdf4ec3`).
+tests + architecture gate); Phase 5 **committed** at `6c7b5f3` with manifest `190e224`
+(typed records, strict core typing); Phase 6 **applied in the working tree** above
+`190e224` (documentation: architecture contract, README/PYTHON_HANDLERS/EVAL_PARITY/
+NEGATIVES reconciliation, diagrams regenerated; no model behaviour change). The plan was
+written against `7eb2d49` (tag `st72-model-v1.0` is `bdf4ec3`).
 
 Ground rules: the image / `nova_emulator` framebuffer is the parity target and does not
 change; every phase keeps all gates green (99/99 checks, 6/6 pygame, display parity PASS,
@@ -76,7 +81,7 @@ Acceptance: `st72_handlers.py --verify` 99/99 identical output; baseline manifes
 shows only file/line movement, no changed IDs, order, or results; `st72_handlers.py` has
 zero embedded checks; dispatch/font digests unchanged.
 
-**Done (working tree above `21977b1`).** `tools/st72_checks.py` (1,656 lines) holds
+**Done and committed at `caf0b70`.** `tools/st72_checks.py` (1,656 lines) holds
 `run_all()` with the 99 checks copied verbatim from `st72_handlers.py:main()` — same order,
 same setup, same shared-`Interp` sequencing, same failure messages, no per-check fixtures.
 `main()` is now an argparse + `st72_checks.run_all()` call (`sys.modules.setdefault` in the
@@ -125,7 +130,7 @@ Notes on the two items that did **not** go as written:
 Acceptance: ruff 0; mypy clean on production modules; gates unchanged; no behaviour
 change.
 
-**Done (working tree above `caf0b70`).** The 5 ruff findings are gone: the two E731
+**Done and committed at `62486c9`.** The 5 ruff findings are gone: the two E731
 `dsp`-table lambdas became one `pred(ch)` def that tests `kind` inside (same token/word
 boundaries), and the three F841 locals were removed (`r_put`/`r77c` were pure discarded
 return values, `px_show`/`_pixel_on` a dead pixel read in check 99). The 61 mypy errors
@@ -186,7 +191,7 @@ Acceptance: every gate + Phase 0 manifest unchanged; script invocations in suppo
 forms work; baseline dispatch/font digests identical; import check proves no duplicate
 type identities.
 
-**Done (working tree above `62486c9`).** `tools/st72/` now holds the production code at
+**Done and committed at `c663f5b` (manifest `283204d`).** `tools/st72/` now holds the production code at
 the three boundaries the review allowed; the façade stayed in place:
 
 - `tools/st72/model.py` (3,384 lines) — `ST72Error`, `FalsVal`, `Atom`, `Template`,
@@ -285,7 +290,7 @@ Acceptance:
   framebuffer writes outside the renderer; `Interp` has no screen fields.
 - `tools/quality.py --verify` enforces these via import/attribute checks.
 
-**Done (working tree above `283204d`).** `tools/st72/display.py` now defines the
+**Done and committed at `1f5d09c` (manifest `8879dad`).** `tools/st72/display.py` now defines the
 synchronous `Display` object: it owns the framebuffer, the output cursor, the error frame
 and the DSPCH frame/window cells behind specific methods/queries (`draw_text`,
 `draw_glyph`/`convert`, `set_pixel`, `fill_rect`, `move_rect`, `turtle_line`, `clear`,
@@ -331,7 +336,7 @@ digests, all 35 framebuffer case digests and the display-parity digests are iden
 
 Acceptance: gates + parity + manifest unchanged; mypy strict clean on core modules.
 
-**Done (working tree above `8879dad`).** `tools/st72/display.py` now has `ErrFrame`
+**Done and committed at `6c7b5f3` (manifest `190e224`).** `tools/st72/display.py` now has `ErrFrame`
 (`err`, `content`, `lines`) behind the same `error_frame()` snapshot and
 open/add/close transitions, and `DspFrame` is a typed slots record (`buf`, `last`,
 `frame`/`window` rects, `mood`). `tools/st72/model.py` has `FileState` (`words`, `pos`,
@@ -365,6 +370,29 @@ digests, all 35 framebuffer case digests and the display-parity digests are iden
 - Update `docs/PYTHON_HANDLERS.md`, `docs/README.md`, diagrams generator (regenerate).
 - Keep `docs/NEGATIVES.md` as scope boundary; P/R labelled source-based not image-parity.
 
+**Done in the working tree above `190e224` (docs and the diagram generator only).**
+`docs/ARCHITECTURE.md` §13 is now the complete contract: a module map for `tools/st72/`,
+the façade, checks, tests and the model tools; import direction and the eight dependency
+rules; the key → echo → EVAL → display data flow with its observation timing; the
+provenance/documentation rules; the exact gate commands and current numbers; and the full
+how-to-add-a-parity-case recipe. `docs/README.md` indexes the §13 pointer, this plan, the
+generated manifest and the model's verification surface, and its regeneration list was
+brought up to date (6 model SVGs, eval parity 35/35, `baseline_manifest.py --write`,
+`quality.py --verify`). `docs/PYTHON_HANDLERS.md`, `docs/EVAL_PARITY.md` and
+`docs/NEGATIVES.md` lost their stale single-module, `m.screen`, `compose_screen`,
+95/95-check and 18/18-parity references; the frozen check description strings were not
+touched. `tools/diagrams_handlers.py` was corrected for Phase 4/5 ownership (`m.lines`/
+`m.cur`, the typed records, the allocator negative) and its six SVGs regenerated: a
+text-only diff (3 files, 10 changed lines, no coordinate change) that regenerates
+idempotently. No model, check, slot, parity input or ID changed, so the manifest was **not**
+regenerated.
+
+Gates at Phase 6: `compileall` pass; ruff 0 / mypy 0 on the pinned scope; 99/99 model
+checks; 117 pytest; pygame 6/6; display parity 0 differing words; eval parity 35/35;
+recovery closure 7/7; 10 SVGs parse; manifest gate matches; `quality.py --verify` GREEN
+11/11 in ~100 s. A full `baseline_manifest.py --check` reports only `repo.head changed`
+(the artifact pins its parent commit; every digest and check ID matches).
+
 ## Parked / rejected from the review
 
 - Event queue for display output: rejected in favour of synchronous display object.
@@ -378,12 +406,17 @@ digests, all 35 framebuffer case digests and the display-parity digests are iden
 
 ## Evidence / publication wording
 
-Use the reviewer's narrower sentence: *"The Python Smalltalk-72 model transliterates
-handlers from the recovered running image and matches the image's framebuffer word for
-word in all 35 tested typed-line cases and in the separate display-parity check. It
-passes 99 model checks and 7 recovery-closure checks; the DSPCH mode and MKINSC/Instance
-additions have source-based model checks, not image parity. The implementation is
-currently monolithic and mixes evaluator and display state."*
+Use the reviewer's narrower sentence for the parity/evidence claim: *"The Python
+Smalltalk-72 model transliterates handlers from the recovered running image and matches
+the image's framebuffer word for word in all 35 tested typed-line cases and in the
+separate display-parity check. It passes 99 model checks and 7 recovery-closure checks;
+the DSPCH mode and MKINSC/Instance additions have source-based model checks, not image
+parity."* The reviewer's closing clause, *"The implementation is currently monolithic and
+mixes evaluator and display state,"* described `bdf4ec3`; after Phases 3–5 it is no longer
+true and must not be published unchanged: the model lives in
+`tools/st72/{constants,model,display}.py` behind the façade, `Display` owns the
+framebuffer, and `Interp` holds no screen fields. Quote the sentence with that clause
+dropped (or replaced by the current structure); the parity and check counts are unchanged.
 
 ## Stop line
 
@@ -395,3 +428,34 @@ problem appears. Revisit if a second consumer drives sessions, changes repeatedl
 the same boundary, or parity failures are hard to localize because output ownership/timing
 is unclear. Monolithic-looking historical handler code alone is not a reason to keep
 refactoring: preserving source correspondence is part of the model's job.
+
+## State at completion
+
+All seven phases (0–6) are complete: code committed through `190e224`, Phase 6 docs-only
+above it. Exact gates at the Phase 6 tree:
+
+```bash
+python3 -m compileall -q tools                 # pass
+ruff check tools/st72/__init__.py tools/st72/constants.py tools/st72/model.py \
+      tools/st72/display.py tools/st72_handlers.py tools/st72_checks.py \
+      tools/st72_pygame.py tools/eval_parity.py tools/display_parity.py \
+      tools/baseline_manifest.py tools/quality.py     # 0 findings
+mypy --no-color <same scope>                   # 0 errors (strict on st72.constants/display/model)
+python3 tools/st72_handlers.py --verify         # 99/99
+python3 -m pytest tests/ -q                    # 117 passed
+python3 tools/st72_pygame.py --verify          # 6/6
+python3 tools/display_parity.py                # 0 differing words
+python3 tools/eval_parity.py                   # 35/35
+python3 tools/recovery_closure.py --verify     # 7/7
+python3 tools/quality.py --verify              # GREEN, 11/11 (~100 s)
+```
+
+`xml.etree` parses all 10 `docs/img/*.svg`; the manifest gate matches; a full
+`baseline_manifest.py --check` reports only `repo.head changed` (parent-of-the-commit
+effect — every digest and check ID matches).
+
+Deliberately deferred: enum conversions; an output event queue (rejected in favour of the
+synchronous `Display`); a mandatory aggregate coverage threshold; a second comprehensive
+screenshot suite; `tools/st72/ports.py`; independent fixtures for the 99-check sequential
+suite; a keyboard-editor rewrite; and every item in `docs/NEGATIVES.md`. The stop line and
+revisit triggers above remain the boundary for any further work.

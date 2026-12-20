@@ -10,8 +10,8 @@ the image.
 
 | item | evidence | model behaviour |
 |---|---|---|
-| `FCODE` command 20 `FPAGE` | `SMFCODE.SR`: `FPAGE: JSRII .PAGIO` — page I/O through the external page device routine | raises `ST72Error("FCODE: command 20 (FPAGE page I/O) not modelled")`; all other 19 commands are modelled on `m.files` |
-| `JUNTA` VMEM relocation / page-1 install | `ALTINIT.SR JUNTAC`: expand VMEM to fill the Alto / allocate + clear display; the relocation of kernel page 1 is not present in the surviving source set | clears `m.screen` only (code 31); relocation not modelled |
+| `FCODE` command 20 `FPAGE` | `SMFCODE.SR`: `FPAGE: JSRII .PAGIO` — page I/O through the external page device routine | raises `ST72Error("FCODE: command 20 (FPAGE page I/O) not modelled")`; all other 23 commands are modelled on `m.files` |
+| `JUNTA` VMEM relocation / page-1 install | `ALTINIT.SR JUNTAC`: expand VMEM to fill the Alto / allocate + clear display; the relocation of kernel page 1 is not present in the surviving source set | clears the display framebuffer only (code 31); relocation not modelled |
 | `VFLUSH` paging | `ALTINIT.SR FLUSHC`: `JMP @.EVAL` dummy, paging not present in this build | no-op (code 32), value untouched |
 | `XEQ` I/O words beyond the implemented set | `nova_emulator.py exec_io`: only JSRII, MUL, DIV, BLT, BLKS, CONVERT, EIR are implemented; anything else prints "Unimplemented IO instruction" | model implements the same set (plus the same skip/overflow rules) and raises `ST72Error("XEQ: I/O instruction 0o… not modelled")` otherwise |
 | `ONEWAY` / `TWOWAY` Ethernet | `BLAST.SR ONEC/TWOC`; the model has no Ethernet device | return post code 0 (codes 33/34) |
@@ -52,6 +52,6 @@ run time.
 
 ```bash
 python3 tools/recovery_closure.py --verify   # 7/7; FONT/DWIDE negatives cited
-python3 tools/st72_handlers.py --verify      # 95/95; FPAGE and XEQ I/O raise as above
-python3 tools/eval_parity.py --verify        # 18/18 parity cases
+python3 tools/st72_handlers.py --verify      # 99/99; FPAGE and XEQ I/O raise as above
+python3 tools/eval_parity.py --verify        # 35/35 parity cases
 ```

@@ -64,12 +64,12 @@
 <rect x="700" y="348" width="440" height="150" rx="6" fill="#ffffff" stroke="#2f6f9f" stroke-width="1.4"/>
 <text x="712" y="369" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#2f6f9f" text-anchor="start" font-weight="bold">m : Interp — state the handlers share</text>
 <text x="712" y="389" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">a0 a1 a2 a3 — the four ACs</text>
-<text x="712" y="404.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">value — VALUE cell (SVAL / SVLI store it)</text>
-<text x="712" y="420.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">src, pos — message text + token pointer</text>
-<text x="712" y="435.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">buf — typed line   out — display chars</text>
-<text x="712" y="451.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">trace — names of the handlers called</text>
-<text x="712" y="466.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">kbq, kbpr, kbpw — keyboard queue</text>
-<text x="712" y="482.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">glob, frames, inst, self_val, seqpos, last_result</text>
+<text x="712" y="404.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">value — VALUE cell; src, pos — message stream</text>
+<text x="712" y="420.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">buf — typed line   out — display chars</text>
+<text x="712" y="435.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">lines, cur — keyboard-editor line state</text>
+<text x="712" y="451.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">display — Display port   mouse — MouseInput port</text>
+<text x="712" y="466.5" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">trace, glob, frames, inst, self_val, seqpos, last_result</text>
+<text x="712" y="482.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">kbq, kbpr, kbpw — keyboard queue</text>
 <rect x="700" y="512" width="440" height="96" rx="6" fill="#f7efdd" stroke="#8f6210" stroke-width="1.4"/>
 <text x="712" y="533" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">what this loop is (and is not)</text>
 <text x="712" y="551" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11.0" fill="#1b1b1b" text-anchor="start" font-weight="normal">No Nova CPU runs here: keyboard_loop() calls the Python</text>

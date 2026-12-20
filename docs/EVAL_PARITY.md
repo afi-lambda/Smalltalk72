@@ -7,7 +7,8 @@ Hand-written; numbers from `python3 tools/eval_parity.py` (and
 (`put_kb` each character, then the do-it key 10), waits for the keyboard wait
 loop (0o26040) after every key, captures the 512x684 framebuffer at 0o124200,
 and compares it word for word with the Python model's screen for the same keys
-(`tools/st72_handlers.press`: `put_kb` + `keyboard_loop` + `compose_screen`).
+(`tools/st72_handlers.press`: `put_kb` + `keyboard_loop` + `display.compose(m.lines,
+m.cur)`).
 
 ## Parity lines (full screen, word for word): 29 lines + 6 sessions = 35/35
 
@@ -60,7 +61,7 @@ The scroll rule (measured): the text window is 12 slots of 14 rows starting at y
 slot 0 initially holds the banner (`st72_font.BANNER`, rows 512..527 including the top
 border); each entry adds an input line and a result line, and the current prompt is the
 last slot. When `[banner] + lines + input` exceeds 12 slots the oldest entry scrolls off
-the top (rows shift up by 14; the top border at 512..513 stays fixed). `compose_screen`
+the top (rows shift up by 14; the top border at 512..513 stays fixed). `Display.compose`
 reproduces this and `press` keeps the full line history (bounded at 200 entries).
 
 What closed the earlier divergences:
@@ -93,9 +94,10 @@ row (normal font, narrow glyph widths); then a frame is drawn: rectangle x=62..4
 y=top..top+143 (2-px border; top = input row - 2), interior cleared first, then
 border, error text at (64, input row), `vector:` at (64, input row+14), a 16x9
 cursor-arrow bitmap at x=118 rows +2..+10, the message content at x=134, and the
-prompt box at (64, input row+28) with typed text from x=80. `compose_screen` /
-`_draw_error_frame` reproduce this; `press` stores `m.err_frame = {"err",
-"content"}` and draws the input line's do-it bar before the frame clears it.
+prompt box at (64, input row+28) with typed text from x=80. `Display.compose` /
+`Display._draw_error_frame` reproduce this; `press` calls
+`display.open_error_frame(err, content)` and draws the input line's do-it bar before the
+frame clears it.
 
 ## Source-transcribed only (not reachable from typed keyboard input)
 
