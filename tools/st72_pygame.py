@@ -250,10 +250,13 @@ def verify() -> int:
     checks.append(("screen layout equals nova_emulator's (banner, prompt, glyphs, result)",
                    ok3))
 
-    # 4. a line the model cannot read is caught and shown as an error line
+    # 4. a line that raises in the model (divide by zero) is caught and shown as an
+    #    error line; a name alone is a harmless message (EVAL), not an error
     ok4 = True
     try:
-        d.press("x")
+        d.press("1")
+        d.press("/")
+        d.press("0")
         d.press("\\")
         ok4 = (d.lines[-1][0] == "out" and d.lines[-1][1].startswith("error:")
                and d.cur == "")
@@ -261,7 +264,7 @@ def verify() -> int:
         ok4 = False
         print(f"unexpected exception: {type(e).__name__}: {e}")
     print(f"error line: {d.lines[-1] if d.lines else None}")
-    checks.append(("a non-numeric line shows an error line instead of crashing", ok4))
+    checks.append(("a failing line shows an error line instead of crashing", ok4))
 
     # 5. F5 reset clears the model and the screen text
     d.reset()
