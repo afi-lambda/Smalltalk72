@@ -251,18 +251,19 @@ def verify() -> int:
                    ok3))
 
     # 4. a line that raises in the model (unbound name -> "symbol has no value.") is
-    #    caught and shown as an error line
+    #    caught and shown in the error frame instead of crashing
     ok4 = True
     try:
         d.press("x")
         d.press("\\")
-        ok4 = (d.lines[-1][0] == "out" and d.lines[-1][1].startswith("error:")
+        ok4 = (d.m.err_frame is not None
+               and d.m.err_frame["err"] == "symbol has no value."
                and d.cur == "")
     except Exception as e:
         ok4 = False
         print(f"unexpected exception: {type(e).__name__}: {e}")
-    print(f"error line: {d.lines[-1] if d.lines else None}")
-    checks.append(("a failing line shows an error line instead of crashing", ok4))
+    print(f"error frame: {d.m.err_frame}")
+    checks.append(("a failing line opens the error frame instead of crashing", ok4))
 
     # 5. F5 reset clears the model and the screen text
     d.reset()

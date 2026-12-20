@@ -159,7 +159,7 @@ class Interp:
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
                  "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
                  "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn", "files",
-                 "pc", "xeq_next", "msg", "mouse_tab", "atoms")
+                 "pc", "xeq_next", "msg", "mouse_tab", "atoms", "err_frame")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -202,6 +202,7 @@ class Interp:
         self.xeq_next = None                   # XEQ: next PC returned by the word
         self.msg: Any = None                   # EVAL: the Msg stream being consumed (None = m.src)
         self.atoms: dict[str, Atom] = {}       # MKATOM intern table (name -> Atom), NATMS entries
+        self.err_frame: dict | None = None     # error display frame (measured from the image)
 
 
 # --------------------------------------------------------------------- read helpers
@@ -1414,6 +1415,12 @@ WINDOW_Y0, WINDOW_SLOTS = 514, 12     # scrollable text window: 12 slots of 14 r
 TEXT_X, PROMPT_X, OUT_X = 32, 16, 16
 PROMPT_BOX = [0o7740, 0o17760, 0o14060, 0o14060, 0o14060, 0o14060, 0o14060,
               0o14060, 0o34070, 0o57764, 0o107742, 0o172536, 0o25250, 0o17760]
+# error frame (measured from nova_emulator for `x _ 5` and `x`): rectangle x=62..481,
+# y=top..top+143, 2-px border; error text at (64, input row), title "vector:" at
+# (64, input row + 14), 16x9 cursor arrow at x=118 rows +2..+10, message content at
+# x=134, prompt box at (64, input row + 28).
+FRAME_LEFT, FRAME_RIGHT, FRAME_H = 62, 481, 144
+ERR_CURSOR = [0xF030, 0xFC38, 0x7FFC, 0x3FFE, 0x3FFF, 0x3FFE, 0x7FFC, 0xFC38, 0xF030]
 
 
 def _set_pixel(m: Interp, x: int, y: int, on: bool = True) -> None:
@@ -1481,7 +1488,10 @@ def compose_screen(m: Interp) -> list[int]:
         _set_pixel(m, x, BOX_TOP + 1)
         _set_pixel(m, x, BOX_BOTTOM)
         _set_pixel(m, x, BOX_BOTTOM + 1)
-    items: list[Any] = [None] + list(m.lines) + [("in", m.cur, False)]
+    if m.err_frame is not None:
+        items: list[Any] = [None] + list(m.lines)        # new prompt is inside the frame
+    else:
+        items = [None] + list(m.lines) + [("in", m.cur, False)]
     visible = items[-WINDOW_SLOTS:]
     for slot, item in enumerate(visible):
         if item is None:                             # banner still at the top
@@ -1507,7 +1517,65 @@ def compose_screen(m: Interp) -> list[int]:
                         _set_pixel(m, x + dx, y + r)
         else:
             _draw_out_text(m, text, OUT_X, y)
+    if m.err_frame is not None and m.lines:
+        # the frame is anchored at the input line's row (the last line entry)
+        slot = len(visible) - 1
+        _draw_error_frame(m, WINDOW_Y0 + slot * LINE_H)
     return m.screen
+
+
+def _draw_error_frame(m: Interp, y_input: int) -> None:
+    """Draw the image's error frame (geometry measured from nova_emulator): clears a
+    144-row rectangle x=62..481 starting two rows above the input row, draws its 2-px
+    border, the error text at (64, y_input), then the vector line at y_input+14:
+    "vector:" at x=64, the 16x9 cursor arrow at x=118 (rows +2..+10), the message
+    content at x=134; and the prompt box at (64, y_input+28) with any typed text at
+    x=80."""
+    top = y_input - 2
+    bottom = top + FRAME_H - 1
+    for y in range(top, bottom + 1):
+        for x in range(FRAME_LEFT, FRAME_RIGHT + 1):
+            _set_pixel(m, x, y, False)
+    for x in range(FRAME_LEFT, FRAME_RIGHT + 1):
+        _set_pixel(m, x, top)
+        _set_pixel(m, x, top + 1)
+        _set_pixel(m, x, bottom - 1)
+        _set_pixel(m, x, bottom)
+    for y in range(top, bottom + 1):
+        _set_pixel(m, FRAME_LEFT, y)
+        _set_pixel(m, FRAME_LEFT + 1, y)
+        _set_pixel(m, FRAME_RIGHT - 1, y)
+        _set_pixel(m, FRAME_RIGHT, y)
+    ef = m.err_frame
+    assert ef is not None
+    x = 64
+    for ch in ef.get("err", ""):
+        x = _draw_glyph_at(m, ord(ch), x, y_input)
+    y_title = y_input + LINE_H
+    x = 64
+    for ch in "vector:":
+        x = _draw_glyph_at(m, ord(ch), x, y_title)
+    for r, bits in enumerate(ERR_CURSOR):
+        for k in range(16):
+            if (bits >> (15 - k)) & 1:
+                _set_pixel(m, 118 + k, y_title + 2 + r)
+    x = 134
+    for ch in ef.get("content", ""):
+        if ch == " ":
+            x += 4
+        else:
+            x = _draw_glyph_at(m, ord(ch), x, y_title)
+    y_prompt = y_input + 2 * LINE_H
+    for r, wd in enumerate(PROMPT_BOX):
+        if r >= LINE_H:
+            break
+        for bit in range(16):
+            if (wd >> (15 - bit)) & 1:
+                _set_pixel(m, 64 + bit, y_prompt + r)
+    if m.cur:
+        x = 80
+        for ch in m.cur:
+            x = _draw_glyph_at(m, ord(ch), x, y_prompt)
 
 
 def press(m: Interp, ch: str) -> Interp:
@@ -1525,9 +1593,12 @@ def press(m: Interp, ch: str) -> Interp:
         err = e
     new = "".join(m.out[before:])
     if code == 10:                                   # do-it: echo line, result line, new line
-        m.lines.append(("in", m.cur, True))
+        typed = m.cur
+        m.lines.append(("in", typed, True))
         if err is not None:
-            m.lines.append(("out", f"error: {err}", False))
+            # the image prints the error at x=64 on the input row and opens the
+            # "vector:" frame with the message content (no separate error line)
+            m.err_frame = {"err": str(err), "content": " ".join(_tokenize(typed))}
             m.buf = ""
             m.cur = ""
             m.value = None
@@ -1539,6 +1610,7 @@ def press(m: Interp, ch: str) -> Interp:
             m.out = []
             m.msg = None
         else:
+            m.err_frame = None
             m.lines.append(("out", new, False))
         m.cur = ""
         if len(m.lines) > 200:                       # keep the history bounded; the
@@ -4406,10 +4478,12 @@ def main() -> int:
         press(m80b, ch)
     print(f"press '4 = 5\\' -> {m80.lines[-1]}, 'x _ 5\\' -> {m80b.lines[-1]} "
           f"GLOB={m80b.glob}")
-    checks.append(("FALS displays false; doit runs EVAL (unbound x errors)",
+    checks.append(("FALS displays false; doit runs EVAL (unbound x opens the error "
+                   "frame with the message content)",
                    m80.lines[-1] == ("out", "false", False)
-                   and m80b.lines[-1][0] == "out"
-                   and "symbol has no value." in m80b.lines[-1][1]
+                   and m80b.err_frame == {"err": "symbol has no value.",
+                                          "content": "x _ 5"}
+                   and m80b.lines[-1] == ("in", "x _ 5", True)
                    and "x" not in m80b.glob))
 
     # 81. TURTL FRM frame clips drawn pixels
@@ -4602,6 +4676,24 @@ def main() -> int:
           f"slot0 prompt pixels at row 514 = {prompt_top}")
     checks.append(("scroll window: banner scrolls away, oldest visible line at y=514",
                    prompt_top > 0 and banner95 < 10))
+
+    # 95. error frame geometry (measured from nova_emulator for `x _ 5`): frame border
+    #     x=62..481 y=526..669, error text on the input row at x=64, "vector:" title
+    #     at y=542, 16x9 cursor arrow at x=118, message content at x=134, prompt at 556
+    m95 = Interp()
+    for ch in "x _ 5\\":
+        press(m95, ch)
+    def px95(x, y):
+        return (m95.screen[y * RASTER + x // 16] >> (15 - x % 16)) & 1
+    ok95 = (px95(62, 526) and px95(481, 669) and px95(62, 669) and px95(481, 526)
+            and px95(118, 544) and px95(128, 544) and px95(68, 556)
+            and not px95(40, 530))
+    print(f"error frame: border={px95(62, 526)},{px95(481, 669)}; arrow="
+          f"{px95(118, 544)}; prompt={px95(68, 556)}; err_frame={m95.err_frame}")
+    checks.append(("error frame draws the measured border, title line, cursor arrow "
+                   "and inner prompt",
+                   bool(ok95) and m95.err_frame is not None
+                   and m95.err_frame["err"] == "symbol has no value."))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

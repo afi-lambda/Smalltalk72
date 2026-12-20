@@ -27,7 +27,7 @@ sys.path.insert(0, HERE)
 
 # PARITY: typed lines whose full screen bitmap matches the emulator word for word.
 PARITY = ["3+4", "2*3", "7*7", "4 = 4", "4 = 5", "0 - 1", "0 - 12", "7 # 3",
-          ':"x _ 5', "4 < 5", "7 mod 3", "1 / 0", "9 mod 0"]
+          ':"x _ 5', "4 < 5", "7 mod 3", "1 / 0", "9 mod 0", "x _ 5", "x"]
 # PARITY_SESSIONS: several typed lines in one boot (line advance and the 12-slot
 # scroll window: banner is slot 0, rows 514..681 in 14-row slots).
 PARITY_SESSIONS = [
@@ -37,12 +37,7 @@ PARITY_SESSIONS = [
 ]
 # DIVERGENT: measured, understood differences (see docs/EVAL_PARITY.md).  These do
 # not fail --verify; the tool reports their current diff counts so drift is visible.
-DIVERGENT = {
-    "x _ 5": "image EVAL errors 'symbol has no value.' for the unbound name and draws "
-             "a nested 'vector:' frame; model EVAL also errors but its screen shows "
-             "an error line (no frame machinery)",
-    "x": "same unbound-name error/frame difference as 'x _ 5'",
-}
+DIVERGENT: dict[str, str] = {}   # all measured single-line divergences are now closed
 
 RASTER, H = 32, 684
 BIT = 0o124200

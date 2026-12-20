@@ -9,7 +9,7 @@ loop (0o26040) after every key, captures the 512x684 framebuffer at 0o124200,
 and compares it word for word with the Python model's screen for the same keys
 (`tools/st72_handlers.press`: `put_kb` + `keyboard_loop` + `compose_screen`).
 
-## Parity lines (full screen, word for word): 13 lines + 3 sessions = 16/16
+## Parity lines (full screen, word for word): 15 lines + 3 sessions = 18/18
 
 | line | differing words of 21,888 | note |
 |---|---:|---|
@@ -26,6 +26,8 @@ and compares it word for word with the Python model's screen for the same keys
 | `7 mod 3` | 0 | mod |
 | `1 / 0` | 0 | Nova DIV overflow path leaves AC1 (numerator) -> 1 |
 | `9 mod 0` | 0 | mod by zero -> 0 (residual stays 0) |
+| `x _ 5` | 0 | unbound name error: text at x=64 on the input row + `vector:` error frame |
+| `x` | 0 | same error frame for a one-token message |
 
 ## Parity sessions (several lines in one boot, word for word)
 
@@ -64,12 +66,17 @@ What closed the earlier divergences:
 - multi-line sessions: the scroll window rule above (12 slots of 14 rows from y=514,
   banner scrolls away) replaces the model's fixed 11-line trim.
 
-## Measured divergences (recorded, not hidden)
+## Error frame (measured, then modelled)
 
-| line | differing words | what the image does | what the model does |
-|---|---:|---|---|
-| `x _ 5` | 595 | prints "symbol has no value." at x=64 on the same row y=528 as the echoed input (normal font, narrow glyph widths), then opens a frame: left border x=62-63, top rows 526-527 from x=62 to the right border; inside: "vector:" at y=542 x=64, a filled cursor arrow at x~118..133, then "x ← 5", prompt box at y=556 x=64 | raises the same error in EVAL, but shows its own "error: symbol has no value." line at x=16 on a new line; no frame machinery |
-| `x` | 592 | same unbound-name error and nested vector frame | same as `x _ 5` |
+The image's error display (measured from `x _ 5` and `x`): no separate error line.
+The input line stays echoed at x=32; the error text is drawn at x=64 on the *same*
+row (normal font, narrow glyph widths); then a frame is drawn: rectangle x=62..481,
+y=top..top+143 (2-px border; top = input row - 2), interior cleared first, then
+border, error text at (64, input row), `vector:` at (64, input row+14), a 16x9
+cursor-arrow bitmap at x=118 rows +2..+10, the message content at x=134, and the
+prompt box at (64, input row+28) with typed text from x=80. `compose_screen` /
+`_draw_error_frame` reproduce this; `press` stores `m.err_frame = {"err",
+"content"}` and draws the input line's do-it bar before the frame clears it.
 
 ## Source-transcribed only (not reachable from typed keyboard input)
 
@@ -82,9 +89,8 @@ line in this emulator build.
 
 ## Open
 
-The two remaining divergences are the image's error/display-frame machinery:
-the error text is printed at x=64 on the input row (inside the frame the error
-opens), and the frame shows the message vector as a "vector:" titled box with a
-cursor arrow. Closing them needs the DSPCH.SR/DISPLAY frame and error-printing
-routines modelled (frame geometry measured above: border x=62-63, top rows
-526-527, title/arrow/content at y=542, prompt at y=556).
+All measured single-line divergences are closed (18/18 parity cases). One
+documented limitation: error-frame *persistence* across a following do-it is not
+modelled — the image keeps typing into the open frame / scrolls it, while the
+model clears `err_frame` on the next do-it. See `docs/NEGATIVES.md` for this and
+the device/IO negatives.
