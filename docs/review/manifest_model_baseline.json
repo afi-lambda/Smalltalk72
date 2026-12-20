@@ -4,29 +4,17 @@
   "tool": "tools/baseline_manifest.py",
   "schema": 1,
   "phase": "Phase 0 of docs/PLAN_model_architecture.md",
-  "generated_utc": "2026-12-20T17:10:49Z",
+  "generated_utc": "2026-12-20T17:18:20Z",
   "generator_sha256": "3279e8c6546cdf5fcdf6ddde484c66a1404e7616a8adf0fb8bbf1f2f596c6772",
   "runtime_python": "3.13.5"
  },
  "repo": {
   "root": "/home/alain/smalltalk72-nova-sources",
-  "head": "8879dadc9ba702974c542eebb658adc785389479",
+  "head": "6c7b5f3943a273d48b81d7641cf7869152402a89",
   "branch": "docs/image-recovery",
-  "describe": "st72-model-v1.0-9-g8879dad-dirty",
+  "describe": "st72-model-v1.0-10-g6c7b5f3",
   "tags_at_head": [],
-  "dirty_files": [
-   "M docs/ARCHITECTURE.md",
-   " M docs/PLAN_model_architecture.md",
-   " M docs/PYTHON_HANDLERS.md",
-   " M docs/review/manifest_model_baseline.json",
-   " M tools/st72/display.py",
-   " M tools/st72/model.py",
-   " M tools/st72_checks.py",
-   " M tools/st72_handlers.py",
-   " M tools/st72_pygame.py",
-   "?? mypy.ini",
-   "?? tests/test_model_records.py"
-  ]
+  "dirty_files": []
  },
  "inputs": {
   "python": {
@@ -156,7 +144,7 @@
  "checks": {
   "command": "/usr/bin/python3 tools/st72_handlers.py --verify",
   "returncode": 0,
-  "duration_s": 1.54,
+  "duration_s": 1.42,
   "summary_line": "99/99 st72-handlers checks passed",
   "total": 99,
   "passed": 99,
@@ -1840,7 +1828,7 @@
   "complete": true,
   "cases_total": 35,
   "cases_recorded": 35,
-  "duration_s": 82.8,
+  "duration_s": 80.6,
   "display_parity_point": {
    "source": "tools/display_parity.py (mirrored through the same helpers: st72_pygame.ModelDisplay vs eval_parity.emu_screen)",
    "keys": "3+4\\ (do-it = backslash)",
@@ -2198,12 +2186,12 @@
   ]
  },
  "timings_s": {
-  "inputs": 1.71,
+  "inputs": 1.87,
   "code_table": 0.0,
-  "checks": 1.71,
+  "checks": 1.59,
   "slots": 0.04,
   "font": 0.0,
-  "framebuffer": 84.81,
-  "total": 88.31
+  "framebuffer": 82.53,
+  "total": 86.07
  }
 }
