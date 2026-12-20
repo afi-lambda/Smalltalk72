@@ -225,7 +225,7 @@ def verify() -> int:
         d.press("\\")
         ef = d.m.display.error_frame()
         ok4 = (ef is not None
-               and ef["err"] == "symbol has no value."
+               and ef.err == "symbol has no value."
                and d.cur == "")
     except Exception as e:
         ok4 = False

@@ -47,12 +47,14 @@ from st72_handlers import (  # noqa: E402  - the model under test
     EMPT1,
     EQ1,
     EVAL,
+    ErrFrame,
     FCODE,
     FET1,
     FILIN,
     FOR1,
     FPCOD,
     Frame,
+    FileHandle,
     GET1,
     HANDLERS,
     IMPLEMENTED,
@@ -90,6 +92,7 @@ from st72_handlers import (  # noqa: E402  - the model under test
     TURTL,
     TWOWAY,
     Template,
+    TurtleState,
     USERL,
     VFLUSH,
     XEQ,
@@ -967,8 +970,7 @@ def run_all() -> bool:
                    and bad_m == [True, True] and "MOUSE" in mm1.trace))
 
     # 62. TURTL: go / turn / goto on the model display bitmap
-    st = {"PENDN": 1, "COLOR": 1, "WIDTH": 1, "DIREC": 0, "X": 10, "FX": 0,
-          "Y": 10, "FY": 0}
+    st = TurtleState(PENDN=1, COLOR=1, WIDTH=1, DIREC=0, X=10, Y=10)
     mt = Interp("go 20 turn 90 go 10 goto 5 40 .")
     mt.inst = st
     tr = TURTL(mt)
@@ -976,15 +978,14 @@ def run_all() -> bool:
         return mm.display.pixel(x, y)
     ok62 = (px(mt, 20, 10) and px(mt, 30, 10) and px(mt, 30, 15)
             and px(mt, 30, 20) and px(mt, 5, 40) and not px(mt, 20, 11)
-            and st["DIREC"] == 90 and st["X"] == 5 and st["Y"] == 40
+            and st.DIREC == 90 and st.X == 5 and st.Y == 40
             and tr is st)
-    st2 = {"PENDN": 0, "COLOR": 1, "WIDTH": 1, "DIREC": 0, "X": 10, "FX": 0,
-           "Y": 10, "FY": 0}
+    st2 = TurtleState(PENDN=0, COLOR=1, WIDTH=1, DIREC=0, X=10, Y=10)
     mt2 = Interp("go 20 .")
     mt2.inst = st2
     TURTL(mt2)
-    ok62 = ok62 and not any(mt2.display.framebuffer()) and st2["X"] == 30
-    print(f"TURTL: dir={st['DIREC']} pos=({st['X']},{st['Y']}); penup draws nothing={not any(mt2.display.framebuffer())}")
+    ok62 = ok62 and not any(mt2.display.framebuffer()) and st2.X == 30
+    print(f"TURTL: dir={st.DIREC} pos=({st.X},{st.Y}); penup draws nothing={not any(mt2.display.framebuffer())}")
     checks.append(("TURTL go/turn/goto draw into m.screen; pen up only moves",
                    ok62 and "TURTL" in mt.trace))
 
@@ -999,7 +1000,7 @@ def run_all() -> bool:
 
     # 64. FCODE 1-3, 15, 23, 24: enter/lookup/lkent/exists/rename/delete
     def mkfile(mm, name):
-        inst = {"__file__": True, "name": name}
+        inst = FileHandle(name)
         mm.inst = inst
         return inst
     mf = Interp()
@@ -1026,7 +1027,7 @@ def run_all() -> bool:
     mf.value = 23
     FCODE(mf)                                        # RENM: data -> renamed
     ren_ok = ("renamed" in mf.files and "data" not in mf.files
-              and isinstance(mf.inst, dict) and mf.inst.get("name") == "renamed")
+              and isinstance(mf.inst, FileHandle) and mf.inst.name == "renamed")
     mf.value = 15
     FCODE(mf)                                        # FDEL
     mf.value = 24
@@ -1046,10 +1047,10 @@ def run_all() -> bool:
     FCODE(mw)                                        # ENTR
     mw.src, mw.pos, mw.value = "0 2", 0, 5
     FCODE(mw)                                        # SETWB page 0 char 2 -> pos 2
-    p1 = mw.files["f1"]["pos"]
+    p1 = mw.files["f1"].pos
     mw.src, mw.pos, mw.value = "4660", 0, 7
     FCODE(mw)                                       # PUTW 4660 at 2 -> pos 3
-    words1 = list(mw.files["f1"]["words"])
+    words1 = list(mw.files["f1"].words)
     mw.src, mw.pos, mw.value = "0 2", 0, 4
     FCODE(mw)                                        # SETRB -> pos 2
     mw.value = 6
@@ -1062,13 +1063,13 @@ def run_all() -> bool:
     r_eof0 = FCODE(mw)                               # FEOF -> FALS
     mw.src, mw.pos, mw.value = "2", 0, 18
     FCODE(mw)                                        # RELSET +2
-    p2 = mw.files["f1"]["pos"]
+    p2 = mw.files["f1"].pos
     mw.value = 13
     FCODE(mw)                                        # SETEOF -> pos 3
     mw.src, mw.pos, mw.value = "0 1", 0, 14
     FCODE(mw)                                        # FSHORT page 0 char 1 -> 1 word
-    words2 = list(mw.files["f1"]["words"])
-    print(f"FCODE words: setwb pos={p1} put->{words1} pos={mw.files['f1']['pos']} get={r_get} "
+    words2 = list(mw.files["f1"].words)
+    print(f"FCODE words: setwb pos={p1} put->{words1} pos={mw.files['f1'].pos} get={r_get} "
           f"eof@3={r_eof1 is mw.inst} eof@0={r_eof0} relset pos={p2} short->{words2}")
     checks.append(("FCODE 4-7/10-14/18: SETWB/PUTW/GETW/FEOF/REWIND/RELSET/SETEOF/FSHORT",
                    p1 == 2 and words1 == [0, 0, 4660] and r_get == 4660
@@ -1083,7 +1084,7 @@ def run_all() -> bool:
     mq.mem[100], mq.mem[101] = 0x1234, 0x5678
     mq.src, mq.pos, mq.value = "100 2", 0, 22
     FCODE(mq)                                        # FWSEQ mem 100.. -> file
-    wq = list(mq.files["f2"]["words"])
+    wq = list(mq.files["f2"].words)
     mq.value = 11
     FCODE(mq)                                        # REWIND
     mq.src, mq.pos, mq.value = "200 2", 0, 21
@@ -1109,7 +1110,7 @@ def run_all() -> bool:
     ms.mem[100], ms.mem[200] = 0x1234, 0xABCD
     ms.value = 9
     FCODE(ms)                                        # FSAVM
-    snap_w = list(ms.files["snap"]["words"])
+    snap_w = list(ms.files["snap"].words)
     ms.mem.clear()
     ms.value = 8
     r_ld = FCODE(ms)                                 # FLODM -> FALS
@@ -1135,7 +1136,7 @@ def run_all() -> bool:
     mz.glob["s"] = "Hello"
     mz.src, mz.pos, mz.value = "s", 0, 17
     FCODE(mz)                                        # PUTS "Hello"
-    w68 = list(mz.files["txt"]["words"])
+    w68 = list(mz.files["txt"].words)
     mz.value = 11
     FCODE(mz)                                        # REWIND
     dest = [0, 0, 0, 0, 0]
@@ -1342,14 +1343,14 @@ def run_all() -> bool:
     checks.append(("FALS displays false; doit runs EVAL (unbound x opens the error "
                    "frame with the message content)",
                    m80.lines[-1] == ("out", "false", False)
-                   and m80b.display.error_frame() == {"err": "symbol has no value.",
-                                                      "content": "x _ 5", "lines": []}
+                   and m80b.display.error_frame() == ErrFrame("symbol has no value.",
+                                                              "x _ 5", [])
                    and m80b.lines[-1] == ("in", "x _ 5", True)
                    and "x" not in m80b.glob))
 
     # 81. TURTL FRM frame clips drawn pixels
-    st81 = {"PENDN": 1, "COLOR": 1, "WIDTH": 1, "DIREC": 0, "X": 10, "FX": 0,
-            "Y": 10, "FY": 0, "FRM": (10, 20, 0, 100)}
+    st81 = TurtleState(PENDN=1, COLOR=1, WIDTH=1, DIREC=0, X=10, Y=10,
+                       FRM=(10, 20, 0, 100))
     m81 = Interp("go 30 .")
     m81.inst = st81
     TURTL(m81)
@@ -1358,7 +1359,7 @@ def run_all() -> bool:
     print(f"TURTL FRM (10..20): drawn at 15={px81(15, 10)}, outside at 25={px81(25, 10)}")
     checks.append(("TURTL FRM frame clips the line at xmax",
                    px81(15, 10) and not px81(25, 10)
-                   and st81["X"] == 40))
+                   and st81.X == 40))
 
     # 82. atom interning (MKATOM) and ATOM1 "chars" returns the print name
     m82 = Interp(':"x _ 5')
@@ -1555,7 +1556,7 @@ def run_all() -> bool:
     checks.append(("error frame draws the measured border, title line, cursor arrow "
                    "and inner prompt",
                    bool(ok95) and ef95 is not None
-                   and ef95["err"] == "symbol has no value."))
+                   and ef95.err == "symbol has no value."))
 
     # 96. error frame continuation: the next do-it lines (and results) go inside the
     #     same frame, starting at y=input+28, and the main window is unchanged
@@ -1565,11 +1566,11 @@ def run_all() -> bool:
     for ch in "4+5\\":
         press(m96, ch)
     ef96 = m96.display.error_frame()
-    print(f"error frame continuation: lines={ef96['lines'] if ef96 else None}")
+    print(f"error frame continuation: lines={ef96.lines if ef96 else None}")
     checks.append(("error frame continues: next input/result append inside the frame",
                    ef96 is not None
-                   and ef96["lines"] == [("in", "4+5", True),
-                                         ("out", "9", False)]
+                   and ef96.lines == [("in", "4+5", True),
+                                      ("out", "9", False)]
                    and m96.lines == [("in", "x _ 5", True)]))
 
     # 97. FLOAT.SR decimal literals and display: up to 9 significant digits, always

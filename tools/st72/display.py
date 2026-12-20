@@ -19,6 +19,9 @@ model code calls the `Display` methods directly.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from typing import Any, cast
 
 import st72_font                              # image glyph bitmaps (generated)
 
@@ -44,6 +47,29 @@ from st72.constants import (
 )
 
 
+#: One composed line: (kind, text, do-it bar).  Model and display share this shape.
+OutLine = tuple[str, str, bool]
+#: A screen rectangle (x, y, width, height).
+Rect = tuple[int, int, int, int]
+
+
+@dataclass(slots=True)
+class ErrFrame:
+    """The open error frame record (DSPCH.SR `ERRF`/`XBAD` continuation).
+
+    The display owns this while the image's error frame stays open: the QERR text
+    (`err`), the message content line (`content`), and the lines appended while the
+    frame is open (`lines`, same (kind, text, bar) shape as the main window).  The
+    model reaches it only through `Display.error_frame()` (a snapshot) and the
+    open/add/close transitions, never as a mutable state handle.
+    """
+
+    err: str
+    content: str
+    lines: list[OutLine] = field(default_factory=list)
+
+
+@dataclass(slots=True)
 class DspFrame:
     """DSPCH.SR frame buffer state (the model's stand-in for BUF/BFLN/LAST and the
     frame/window parameter cells).  `buf` is the frame text buffer, `last` the byte
@@ -52,19 +78,17 @@ class DspFrame:
     as described in DSPCH.SR's header comment.
 
     The display owns one of these privately; the model reaches it only through the
-    `Display` frame queries, never as a mutable state object."""
+    `Display` frame queries, never as a mutable state object.
+    """
 
-    __slots__ = ("buf", "last", "frame", "window", "mood")
-
-    def __init__(self) -> None:
-        self.buf = ""
-        self.last = 0
-        self.frame: tuple[int, int, int, int] | None = None
-        self.window: tuple[int, int, int, int] | None = None
-        self.mood = 0
+    buf: str = ""
+    last: int = 0
+    frame: Rect | None = None
+    window: Rect | None = None
+    mood: int = 0
 
     @staticmethod
-    def _rect_inter(a, b):
+    def _rect_inter(a: Rect | None, b: Rect | None) -> Rect | None:
         if a is None or b is None:
             return None
         ax, ay, aw, ah = a
@@ -107,7 +131,7 @@ class Display:
         self._words: list[int] = [0] * (SCREEN_H * RASTER)
         self._cur_x = 16                  # glyph cursor: result line x=16, top row 543
         self._cur_y = 543
-        self._error: dict | None = None   # open error frame (measured from the image)
+        self._error: ErrFrame | None = None   # open error frame (measured from the image)
         self._dsp = DspFrame()            # DSPCH frame-buffer cells
 
     # ------------------------------------------------------------ observation
@@ -292,7 +316,7 @@ class Display:
                     self._words[yy * RASTER + xx // 16] &= ~(1 << (15 - xx % 16)) & 0xFFFF
 
     def _turtle_setpix(self, x: int, y: int, color: int,
-                       frame: tuple | list | None = None) -> None:
+                       frame: Sequence[int] | None = None) -> None:
         """TURTL.SR G1: the frame FRM (XMIN, XMAX, YMIN, YMAX) is intersected with the
         screen; the model takes the turtle state's "FRM" as (xmin, xmax, ymin, ymax)
         inclusive bounds (None = no frame)."""
@@ -312,7 +336,7 @@ class Display:
             self._words[i] ^= bit
 
     def turtle_line(self, x0: float, y0: float, x1: float, y1: float,
-                    color: int, width: int, frame: tuple | list | None = None) -> None:
+                    color: int, width: int, frame: Sequence[int] | None = None) -> None:
         """Rasterise a turtle vector into the bitmap (Bresenham; width 1..8 thickened by
         a square of half-size (w-1)//2 around each point), clipped to the FRM frame."""
         x0i, y0i, x1i, y1i = int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))
@@ -346,7 +370,7 @@ class Display:
                 self._set_pixel(x, y, False)
 
     # ------------------------------------------------------------ composition
-    def compose(self, lines: list[tuple[str, str, bool]], cur: str) -> list[int]:
+    def compose(self, lines: list[OutLine], cur: str) -> list[int]:
         """Compose the whole 512x684 bitmap from the model's lines:
 
           rows 512..513   top border (stays fixed when the text scrolls)
@@ -375,7 +399,7 @@ class Display:
             self._set_pixel(x, BOX_BOTTOM)
             self._set_pixel(x, BOX_BOTTOM + 1)
         if self._error is not None:
-            items: list = [None] + list(lines)        # new prompt is inside the frame
+            items: list[OutLine | None] = [None] + list(lines)   # new prompt is inside the frame
         else:
             items = [None] + list(lines) + [("in", cur, False)]
         visible = items[-WINDOW_SLOTS:]
@@ -434,7 +458,7 @@ class Display:
         ef = self._error
         assert ef is not None
         x = 64
-        for ch in ef.get("err", ""):
+        for ch in ef.err:
             x = self.draw_glyph(ord(ch), x, y_input)
         y_title = y_input + LINE_H
         x = 64
@@ -445,14 +469,14 @@ class Display:
                 if (bits >> (15 - k)) & 1:
                     self._set_pixel(118 + k, y_title + 2 + r)
         x = 134
-        for ch in ef.get("content", ""):
+        for ch in ef.content:
             if ch == " ":
                 x += 4
             else:
                 x = self.draw_glyph(ord(ch), x, y_title)
         y_prompt = y_input + 2 * LINE_H
         # frame body lines: start at y_input+28 (slot 0), 8 slots to the bottom border
-        f_lines = list(ef.get("lines", [])) + [("in", cur, False)]
+        f_lines = list(ef.lines) + [("in", cur, False)]
         for i, (kind, text, bar) in enumerate(f_lines[-8:]):
             y = y_prompt + i * LINE_H
             if kind == "in":
@@ -473,20 +497,18 @@ class Display:
                 self.draw_out_text(text, 64, y)
 
     # ------------------------------------------------------------ error frame state
-    def error_frame(self) -> dict | None:
+    def error_frame(self) -> ErrFrame | None:
         """A snapshot of the open error frame (err, content, lines), or None."""
         if self._error is None:
             return None
-        return {"err": self._error.get("err", ""),
-                "content": self._error.get("content", ""),
-                "lines": list(self._error.get("lines", []))}
+        return ErrFrame(self._error.err, self._error.content, list(self._error.lines))
 
     def open_error_frame(self, err: str, content: str) -> None:
-        self._error = {"err": err, "content": content, "lines": []}
+        self._error = ErrFrame(err, content)
 
     def add_error_line(self, kind: str, text: str, bar: bool) -> None:
         if self._error is not None:
-            self._error["lines"].append((kind, text, bar))
+            self._error.lines.append((kind, text, bar))
 
     def close_error_frame(self) -> None:
         self._error = None
@@ -526,7 +548,7 @@ class Display:
         return (0, 0, RASTER, SCREEN_H)
 
     @staticmethod
-    def rect_intersection(a, b):
+    def rect_intersection(a: Rect | None, b: Rect | None) -> Rect | None:
         return DspFrame._rect_inter(a, b)
 
     @staticmethod
@@ -542,50 +564,50 @@ class Display:
 
 
 # ---------------------------------------------------------------- compatibility wrappers
-def _set_pixel(m, x: int, y: int, on: bool = True) -> None:
+def _set_pixel(m: Any, x: int, y: int, on: bool = True) -> None:
     m.display.set_pixel(x, y, on)
 
 
-def _draw_glyph_at(m, code: int, x: int, ybase: int) -> int:
-    return m.display.draw_glyph(code, x, ybase)
+def _draw_glyph_at(m: Any, code: int, x: int, ybase: int) -> int:
+    return cast(int, m.display.draw_glyph(code, x, ybase))
 
 
-def _draw_out_text(m, text: str, x: int, ybase: int) -> int:
-    return m.display.draw_out_text(text, x, ybase)
+def _draw_out_text(m: Any, text: str, x: int, ybase: int) -> int:
+    return cast(int, m.display.draw_out_text(text, x, ybase))
 
 
-def _draw_text(m, text: str) -> None:
+def _draw_text(m: Any, text: str) -> None:
     m.display.draw_text(text)
 
 
-def compose_screen(m) -> list[int]:
+def compose_screen(m: Any) -> list[int]:
     """Compatibility wrapper: compose from the model's lines and input line."""
-    return m.display.compose(m.lines, m.cur)
+    return cast("list[int]", m.display.compose(m.lines, m.cur))
 
 
-def _draw_error_frame(m, y_input: int) -> None:
+def _draw_error_frame(m: Any, y_input: int) -> None:
     m.display._draw_error_frame(y_input, m.cur)
 
 
-def _rect_apply(m, x: int, w: int, y: int, h: int, value: int = 0,
+def _rect_apply(m: Any, x: int, w: int, y: int, h: int, value: int = 0,
                 complement: bool = False) -> bool:
-    return m.display.fill_rect(x, w, y, h, value, complement)
+    return cast(bool, m.display.fill_rect(x, w, y, h, value, complement))
 
 
-def _rect_move(m, sx: int, w: int, sy: int, dx: int, dy: int, h: int,
+def _rect_move(m: Any, sx: int, w: int, sy: int, dx: int, dy: int, h: int,
                mode: int, clear_source: bool) -> None:
     m.display.move_rect(sx, w, sy, dx, dy, h, mode, clear_source)
 
 
-def _turtle_setpix(m, x: int, y: int, color: int,
-                   frame: tuple | list | None = None) -> None:
+def _turtle_setpix(m: Any, x: int, y: int, color: int,
+                   frame: Sequence[int] | None = None) -> None:
     m.display._turtle_setpix(x, y, color, frame)
 
 
-def _turtle_line(m, x0: float, y0: float, x1: float, y1: float,
-                 color: int, width: int, frame: tuple | list | None = None) -> None:
+def _turtle_line(m: Any, x0: float, y0: float, x1: float, y1: float,
+                 color: int, width: int, frame: Sequence[int] | None = None) -> None:
     m.display.turtle_line(x0, y0, x1, y1, color, width, frame)
 
 
-def CONVERT(m, code: int, x: int, y: int) -> bool:
-    return m.display.convert(code, x, y)
+def CONVERT(m: Any, code: int, x: int, y: int) -> bool:
+    return cast(bool, m.display.convert(code, x, y))

@@ -40,8 +40,8 @@ docstring:
 | `GET1(m)` | CODE 28, `0o1715`, CODE.SR `GET1C` | `GET`: `SGET` ARG1 name from ARG0 table; missing/non-table → NIL (`None`) |
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
-| `FCODE(m)` | CODE 50, SMFCODE.SR `FCODEC` | the file-function escape (FTAB 1..24): model store `m.files` {name: `words`, `pos`, `ro`}, handle dict `m.inst`; modelled: 1 LKENT, 2 LOOK, 3/19 ENTR/ENTD, 4/5 SETRB/SETWB (page*256+char), 6 GETW, 7 PUTW, 10 FEOF, 11 REWIND, 12 FLUSH, 13 SETEOF, 14 FSHORT, 15 FDEL, 18 RELSET, 21/22 FRSEQ/FWSEQ (file ↔ `m.mem`), 23 RENM, 24 FEXIST, 8 FLODM / 9 FSAVM (`m.mem` snapshot as `[count, addr, val…]`, load returns `FALS`), 16 GETS / 17 PUTS (char words ↔ str/list); only 20 FPAGE (page I/O) raises "not modelled" |
-| `TURTL(m)` | CODE 21, TURTL.SR `TURTLC` | turtle graphics: instance dict in `m.inst` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`, optional `FRM` = `(xmin, xmax, ymin, ymax)` clipping frame); tokens `go <len>`, `goto <x> <y>`, `turn <deg>` drawn into the display framebuffer (Bresenham, width 1..8, clipped to `FRM`); `.`/end → value = instance; pen up only moves |
+| `FCODE(m)` | CODE 50, SMFCODE.SR `FCODEC` | the file-function escape (FTAB 1..24): model store `m.files` {name: `FileState(words, pos, ro)`}, INST handle `FileHandle(name)`; modelled: 1 LKENT, 2 LOOK, 3/19 ENTR/ENTD, 4/5 SETRB/SETWB (page*256+char), 6 GETW, 7 PUTW, 10 FEOF, 11 REWIND, 12 FLUSH, 13 SETEOF, 14 FSHORT, 15 FDEL, 18 RELSET, 21/22 FRSEQ/FWSEQ (file ↔ `m.mem`), 23 RENM, 24 FEXIST, 8 FLODM / 9 FSAVM (`m.mem` snapshot as `[count, addr, val…]`, load returns `FALS`), 16 GETS / 17 PUTS (char words ↔ str/list); only 20 FPAGE (page I/O) raises "not modelled" |
+| `TURTL(m)` | CODE 21, TURTL.SR `TURTLC` | turtle graphics: `TurtleState` in `m.inst` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`, optional `FRM` = `(xmin, xmax, ymin, ymax)` clipping frame); tokens `go <len>`, `goto <x> <y>`, `turn <deg>` drawn into the display framebuffer (Bresenham, width 1..8, clipped to `FRM`); `.`/end → value = instance; pen up only moves |
 | `MOUSE(m)` | CODE 35, ALTINIT.SR `MOUSEC` | arg 0..7 → `(~m.mouse.button()) & arg` (word 0o177030 active low, default 0o177777), 8 → `m.mouse.position()[0] - _mouse_x_adjust(m.mouse.tab())` (DCB tab word 0o1040 → 32, as `MOUSEC XTAB`), 9 → Y; negative/>9 → "Mouse arg not in range 0-9." |
 | `ONEWAY(m)` | CODE 33, BLAST.SR `ONEC` | transmit one Ethernet packet → model has no device: packet not sent, post code 0 |
 | `TWOWAY(m)` | CODE 34, BLAST.SR `TWOC` | send + start receiver → model: nothing sent/received, post code 0 |
@@ -280,9 +280,11 @@ module in Phase 1 of `docs/PLAN_model_architecture.md`; Phase 3 then moved the m
 `tools/st72/` (`constants.py`, `model.py`, `display.py`) and left `tools/st72_handlers.py`
 as the re-export facade and `--verify` CLI. `python3 -m pytest tests/ -q` runs the same
 code (one pytest case per check + a count and verdict case) and is not needed by
-`--verify`. The pinned lint/type gates stay clean over `tools/st72/*.py`,
-`tools/st72_handlers.py` and `tools/st72_checks.py` (ruff 0, mypy 0), with no check text or
-outcome changed.
+`--verify`; Phase 4 added the display-ordering tests and Phase 5 the typed-record tests
+(`tests/test_model_records.py`). The pinned lint/type gates stay clean over
+`tools/st72/*.py`, `tools/st72_handlers.py` and `tools/st72_checks.py` (ruff 0, mypy 0;
+strict flags on the three core modules via `mypy.ini`), with no check text or outcome
+changed.
 
 Items 98 and 99 are **source-based model checks, not image-parity checks**: no framebuffer
 comparison can confirm them (`docs/NEGATIVES.md`: the allocator overflow table and exact

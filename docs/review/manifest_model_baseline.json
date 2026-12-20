@@ -4,17 +4,29 @@
   "tool": "tools/baseline_manifest.py",
   "schema": 1,
   "phase": "Phase 0 of docs/PLAN_model_architecture.md",
-  "generated_utc": "2026-12-20T16:51:06Z",
+  "generated_utc": "2026-12-20T17:10:49Z",
   "generator_sha256": "3279e8c6546cdf5fcdf6ddde484c66a1404e7616a8adf0fb8bbf1f2f596c6772",
   "runtime_python": "3.13.5"
  },
  "repo": {
   "root": "/home/alain/smalltalk72-nova-sources",
-  "head": "1f5d09c76fad67c7c6858718f834a9c5a8da1837",
+  "head": "8879dadc9ba702974c542eebb658adc785389479",
   "branch": "docs/image-recovery",
-  "describe": "st72-model-v1.0-8-g1f5d09c",
+  "describe": "st72-model-v1.0-9-g8879dad-dirty",
   "tags_at_head": [],
-  "dirty_files": []
+  "dirty_files": [
+   "M docs/ARCHITECTURE.md",
+   " M docs/PLAN_model_architecture.md",
+   " M docs/PYTHON_HANDLERS.md",
+   " M docs/review/manifest_model_baseline.json",
+   " M tools/st72/display.py",
+   " M tools/st72/model.py",
+   " M tools/st72_checks.py",
+   " M tools/st72_handlers.py",
+   " M tools/st72_pygame.py",
+   "?? mypy.ini",
+   "?? tests/test_model_records.py"
+  ]
  },
  "inputs": {
   "python": {
@@ -58,15 +70,15 @@
   "model_files": {
    "st72_handlers.py": {
     "path": "tools/st72_handlers.py",
-    "sha256": "bc2be62da21e1c35967161e47c8262278a57ff7fca3b0d09afae8fb185168585",
-    "bytes": 4925,
-    "lines": 245
+    "sha256": "b913f30c8e1445ea3e4ca439780aed58a6ba2bf90b989a68a5e4fbf6eb1ccb60",
+    "bytes": 4987,
+    "lines": 249
    },
    "st72_checks.py": {
     "path": "tools/st72_checks.py",
-    "sha256": "748e0a2fdc29c7c9f9ac1ae3ae5d827404fe43ce5fe1ab992e3dfa88ac13f543",
-    "bytes": 73575,
-    "lines": 1662
+    "sha256": "1d027ab7188d04026e464320ee3f7e8abf9819fb8e0f6ba255e538f29ea10d62",
+    "bytes": 73446,
+    "lines": 1663
    },
    "st72_font.py": {
     "path": "tools/st72_font.py",
@@ -88,8 +100,8 @@
    },
    "st72_pygame.py": {
     "path": "tools/st72_pygame.py",
-    "sha256": "c7c7ac4c75d9d868de30bbe0a239730afdbfaa0620286492feb9ba3d4568b62a",
-    "bytes": 12826,
+    "sha256": "dee8e3254ad5293a1b0e0ccee6adda34463c09268db2c9b288857722d91c197f",
+    "bytes": 12823,
     "lines": 286
    },
    "extract_font.py": {
@@ -118,15 +130,15 @@
    },
    "st72/display.py": {
     "path": "tools/st72/display.py",
-    "sha256": "98e0143f0f60b6ce64aee9bc573ad51f2639b73490558f477098bfee2dbff586",
-    "bytes": 24583,
-    "lines": 591
+    "sha256": "1f1a073cef712b81cdbba3420caaf6f1d15555ed8191d4a7be8771f8b99c17f4",
+    "bytes": 25421,
+    "lines": 613
    },
    "st72/model.py": {
     "path": "tools/st72/model.py",
-    "sha256": "fa9283b30590ce6f36d1ada6b15a1d6d2b4c490d8b7939457729efea2dce6a7a",
-    "bytes": 133749,
-    "lines": 3348
+    "sha256": "caaf6f9de9a1585606d4cc9ea04b8faa4345c10f2c20de03968fb6168be706d0",
+    "bytes": 135584,
+    "lines": 3389
    }
   }
  },
@@ -144,7 +156,7 @@
  "checks": {
   "command": "/usr/bin/python3 tools/st72_handlers.py --verify",
   "returncode": 0,
-  "duration_s": 1.41,
+  "duration_s": 1.54,
   "summary_line": "99/99 st72-handlers checks passed",
   "total": 99,
   "passed": 99,
@@ -170,7 +182,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 141
+    "source_line": 144
    },
    {
     "index": 2,
@@ -179,7 +191,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 146
+    "source_line": 149
    },
    {
     "index": 3,
@@ -188,7 +200,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 152
+    "source_line": 155
    },
    {
     "index": 4,
@@ -197,7 +209,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 158
+    "source_line": 161
    },
    {
     "index": 5,
@@ -206,7 +218,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 164
+    "source_line": 167
    },
    {
     "index": 6,
@@ -215,7 +227,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 170
+    "source_line": 173
    },
    {
     "index": 7,
@@ -224,7 +236,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 185
+    "source_line": 188
    },
    {
     "index": 8,
@@ -233,7 +245,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 195
+    "source_line": 198
    },
    {
     "index": 9,
@@ -242,7 +254,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 199
+    "source_line": 202
    },
    {
     "index": 10,
@@ -251,7 +263,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 209
+    "source_line": 212
    },
    {
     "index": 11,
@@ -260,7 +272,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 220
+    "source_line": 223
    },
    {
     "index": 12,
@@ -269,7 +281,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 231
+    "source_line": 234
    },
    {
     "index": 13,
@@ -278,7 +290,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 243
+    "source_line": 246
    },
    {
     "index": 14,
@@ -287,7 +299,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 259
+    "source_line": 262
    },
    {
     "index": 15,
@@ -296,7 +308,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 271
+    "source_line": 274
    },
    {
     "index": 16,
@@ -305,7 +317,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 286
+    "source_line": 289
    },
    {
     "index": 17,
@@ -314,7 +326,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 299
+    "source_line": 302
    },
    {
     "index": 18,
@@ -323,7 +335,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 310
+    "source_line": 313
    },
    {
     "index": 19,
@@ -332,7 +344,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 321
+    "source_line": 324
    },
    {
     "index": 20,
@@ -341,7 +353,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 336
+    "source_line": 339
    },
    {
     "index": 21,
@@ -350,7 +362,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 344
+    "source_line": 347
    },
    {
     "index": 22,
@@ -359,7 +371,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 355
+    "source_line": 358
    },
    {
     "index": 23,
@@ -368,7 +380,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 366
+    "source_line": 369
    },
    {
     "index": 24,
@@ -377,7 +389,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 396
+    "source_line": 399
    },
    {
     "index": 25,
@@ -386,7 +398,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 415
+    "source_line": 418
    },
    {
     "index": 26,
@@ -395,7 +407,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 433
+    "source_line": 436
    },
    {
     "index": 27,
@@ -404,7 +416,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 442
+    "source_line": 445
    },
    {
     "index": 28,
@@ -413,7 +425,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 455
+    "source_line": 458
    },
    {
     "index": 29,
@@ -422,7 +434,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 467
+    "source_line": 470
    },
    {
     "index": 30,
@@ -431,7 +443,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 484
+    "source_line": 487
    },
    {
     "index": 31,
@@ -440,7 +452,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 499
+    "source_line": 502
    },
    {
     "index": 32,
@@ -449,7 +461,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 509
+    "source_line": 512
    },
    {
     "index": 33,
@@ -458,7 +470,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 515
+    "source_line": 518
    },
    {
     "index": 34,
@@ -467,7 +479,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 522
+    "source_line": 525
    },
    {
     "index": 35,
@@ -476,7 +488,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 531
+    "source_line": 534
    },
    {
     "index": 36,
@@ -485,7 +497,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 540
+    "source_line": 543
    },
    {
     "index": 37,
@@ -494,7 +506,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 554
+    "source_line": 557
    },
    {
     "index": 38,
@@ -503,7 +515,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 565
+    "source_line": 568
    },
    {
     "index": 39,
@@ -512,7 +524,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 577
+    "source_line": 580
    },
    {
     "index": 40,
@@ -521,7 +533,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 589
+    "source_line": 592
    },
    {
     "index": 41,
@@ -530,7 +542,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 602
+    "source_line": 605
    },
    {
     "index": 42,
@@ -539,7 +551,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 618
+    "source_line": 621
    },
    {
     "index": 43,
@@ -548,7 +560,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 644
+    "source_line": 647
    },
    {
     "index": 44,
@@ -557,7 +569,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 656
+    "source_line": 659
    },
    {
     "index": 45,
@@ -566,7 +578,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 670
+    "source_line": 673
    },
    {
     "index": 46,
@@ -575,7 +587,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 688
+    "source_line": 691
    },
    {
     "index": 47,
@@ -584,7 +596,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 713
+    "source_line": 716
    },
    {
     "index": 48,
@@ -593,7 +605,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 722
+    "source_line": 725
    },
    {
     "index": 49,
@@ -602,7 +614,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 735
+    "source_line": 738
    },
    {
     "index": 50,
@@ -611,7 +623,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 768
+    "source_line": 771
    },
    {
     "index": 51,
@@ -620,7 +632,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 788
+    "source_line": 791
    },
    {
     "index": 52,
@@ -629,7 +641,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 804
+    "source_line": 807
    },
    {
     "index": 53,
@@ -638,7 +650,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 815
+    "source_line": 818
    },
    {
     "index": 54,
@@ -647,7 +659,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 833
+    "source_line": 836
    },
    {
     "index": 55,
@@ -656,7 +668,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 865
+    "source_line": 868
    },
    {
     "index": 56,
@@ -665,7 +677,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 889
+    "source_line": 892
    },
    {
     "index": 57,
@@ -674,7 +686,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 901
+    "source_line": 904
    },
    {
     "index": 58,
@@ -683,7 +695,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 910
+    "source_line": 913
    },
    {
     "index": 59,
@@ -692,7 +704,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 919
+    "source_line": 922
    },
    {
     "index": 60,
@@ -701,7 +713,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 935
+    "source_line": 938
    },
    {
     "index": 61,
@@ -710,7 +722,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 963
+    "source_line": 966
    },
    {
     "index": 62,
@@ -719,7 +731,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 988
+    "source_line": 989
    },
    {
     "index": 63,
@@ -728,7 +740,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 996
+    "source_line": 997
    },
    {
     "index": 64,
@@ -737,7 +749,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1036
+    "source_line": 1037
    },
    {
     "index": 65,
@@ -746,7 +758,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1073
+    "source_line": 1074
    },
    {
     "index": 66,
@@ -755,7 +767,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1101
+    "source_line": 1102
    },
    {
     "index": 67,
@@ -764,7 +776,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1127
+    "source_line": 1128
    },
    {
     "index": 68,
@@ -773,7 +785,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1152
+    "source_line": 1153
    },
    {
     "index": 69,
@@ -782,7 +794,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1177
+    "source_line": 1178
    },
    {
     "index": 70,
@@ -791,7 +803,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1199
+    "source_line": 1200
    },
    {
     "index": 71,
@@ -800,7 +812,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1225
+    "source_line": 1226
    },
    {
     "index": 72,
@@ -809,7 +821,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1240
+    "source_line": 1241
    },
    {
     "index": 73,
@@ -818,7 +830,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1250
+    "source_line": 1251
    },
    {
     "index": 74,
@@ -827,7 +839,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1258
+    "source_line": 1259
    },
    {
     "index": 75,
@@ -836,7 +848,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1271
+    "source_line": 1272
    },
    {
     "index": 76,
@@ -845,7 +857,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1280
+    "source_line": 1281
    },
    {
     "index": 77,
@@ -854,7 +866,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1300
+    "source_line": 1301
    },
    {
     "index": 78,
@@ -863,7 +875,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1316
+    "source_line": 1317
    },
    {
     "index": 79,
@@ -872,7 +884,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1328
+    "source_line": 1329
    },
    {
     "index": 80,
@@ -881,7 +893,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1342
+    "source_line": 1343
    },
    {
     "index": 81,
@@ -890,7 +902,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1359
+    "source_line": 1360
    },
    {
     "index": 82,
@@ -899,7 +911,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1378
+    "source_line": 1379
    },
    {
     "index": 83,
@@ -908,7 +920,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1395
+    "source_line": 1396
    },
    {
     "index": 84,
@@ -917,7 +929,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1407
+    "source_line": 1408
    },
    {
     "index": 85,
@@ -926,7 +938,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1419
+    "source_line": 1420
    },
    {
     "index": 86,
@@ -935,7 +947,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1442
+    "source_line": 1443
    },
    {
     "index": 87,
@@ -944,7 +956,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1454
+    "source_line": 1455
    },
    {
     "index": 88,
@@ -953,7 +965,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1467
+    "source_line": 1468
    },
    {
     "index": 89,
@@ -962,7 +974,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1479
+    "source_line": 1480
    },
    {
     "index": 90,
@@ -971,7 +983,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1489
+    "source_line": 1490
    },
    {
     "index": 91,
@@ -980,7 +992,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 1498
+    "source_line": 1499
    },
    {
     "index": 92,
@@ -989,7 +1001,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 1512
+    "source_line": 1513
    },
    {
     "index": 93,
@@ -998,7 +1010,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1521
+    "source_line": 1522
    },
    {
     "index": 94,
@@ -1007,7 +1019,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1538
+    "source_line": 1539
    },
    {
     "index": 95,
@@ -1016,7 +1028,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 1555
+    "source_line": 1556
    },
    {
     "index": 96,
@@ -1025,7 +1037,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1569
+    "source_line": 1570
    },
    {
     "index": 97,
@@ -1034,7 +1046,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 1587
+    "source_line": 1588
    },
    {
     "index": 98,
@@ -1043,7 +1055,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1609,
+    "source_line": 1610,
     "source_based_model_check": true,
     "parity_note": "source-based model check, not image parity (docs/NEGATIVES.md: MKINSC/Instance allocator; DSPCH modes 1-8)"
    },
@@ -1054,7 +1066,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1645,
+    "source_line": 1646,
     "source_based_model_check": true,
     "parity_note": "source-based model check, not image parity (docs/NEGATIVES.md: MKINSC/Instance allocator; DSPCH modes 1-8)"
    }
@@ -1828,7 +1840,7 @@
   "complete": true,
   "cases_total": 35,
   "cases_recorded": 35,
-  "duration_s": 78.6,
+  "duration_s": 82.8,
   "display_parity_point": {
    "source": "tools/display_parity.py (mirrored through the same helpers: st72_pygame.ModelDisplay vs eval_parity.emu_screen)",
    "keys": "3+4\\ (do-it = backslash)",
@@ -2186,12 +2198,12 @@
   ]
  },
  "timings_s": {
-  "inputs": 1.61,
+  "inputs": 1.71,
   "code_table": 0.0,
-  "checks": 1.59,
-  "slots": 0.01,
+  "checks": 1.71,
+  "slots": 0.04,
   "font": 0.0,
-  "framebuffer": 80.59,
-  "total": 83.83
+  "framebuffer": 84.81,
+  "total": 88.31
  }
 }

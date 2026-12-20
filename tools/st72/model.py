@@ -30,7 +30,8 @@ import json
 import math
 import os
 import re
-from typing import Any, Callable
+from dataclasses import dataclass, field
+from typing import Any, Callable, cast
 
 from st72.display import Display
 
@@ -58,7 +59,7 @@ class FalsVal(int):
 
     __slots__ = ()
 
-    def __new__(cls):
+    def __new__(cls) -> FalsVal:
         return int.__new__(cls, -1)
 
     def __repr__(self) -> str:
@@ -93,7 +94,7 @@ class Template:
 
     __slots__ = ("name", "size", "instance", "do")
 
-    def __init__(self, name: str, size: int = 0, do: list | None = None) -> None:
+    def __init__(self, name: str, size: int = 0, do: list[Any] | None = None) -> None:
         self.name = name
         self.size = size
         self.instance: Instance | None = None   # MKINSC result once ISNEW allocates it
@@ -133,6 +134,50 @@ class Instance:
     def __repr__(self) -> str:
         name = getattr(self.words[0], "name", self.words[0])
         return f"Instance({name!r}, words={self.words!r})"
+
+
+@dataclass(slots=True)
+class FileState:
+    """One SMFCODE.SR FTAB file: its 16-bit words, the word position, and the
+    read-only flag.  This is the model's stand-in for the file's VMEM image and
+    FTAB cells; positions are word indices (SETRB/SETWB page,char = page*256+char).
+    """
+
+    words: list[int] = field(default_factory=list)
+    pos: int = 0
+    ro: bool = False
+
+
+@dataclass(slots=True)
+class FileHandle:
+    """The INST value of an open file (the image's file object): the file's name.
+
+    The model used to carry `{"__file__": True, "name": ...}` here; the type is now
+    the marker, so a non-file INST is rejected by `isinstance`.  FCODE returns and
+    compares this same object (`SPRIN` stores INST as VALUE), so identity is kept.
+    """
+
+    name: str | None = None
+
+
+@dataclass(slots=True)
+class TurtleState:
+    """TURTL.SR turtle instance fields (STATE, PENDN, COLOR, WIDTH, DIREC, X/FX,
+    Y/FY, FRM).  PENDN = 0 is pen up; COLOR 0 white / 1 black / 2 xor; WIDTH is
+    clamped by the display to 0..8; DIREC is 0..359 with up = 270; FX/FY hold the
+    fractional position.  FRM, when present, is the (xmin, xmax, ymin, ymax)
+    clipping frame -- the image's clipping frame is otherwise not applied.
+    """
+
+    PENDN: int = 0
+    COLOR: int = 0
+    WIDTH: int = 1
+    DIREC: int = 0
+    X: int = 0
+    FX: float = 0.0
+    Y: int = 0
+    FY: float = 0.0
+    FRM: tuple[int, int, int, int] | None = None
 
 
 class MouseInput:
@@ -187,7 +232,7 @@ class Msg:
 
     __slots__ = ("toks", "pos", "text", "starts")
 
-    def __init__(self, toks=(), text: str | None = None,
+    def __init__(self, toks: Any = (), text: str | None = None,
                  starts: list[int] | None = None) -> None:
         self.toks = list(toks)
         self.pos = 0
@@ -200,7 +245,7 @@ class Msg:
                 return i
         return None
 
-    def splice(self, toks) -> None:
+    def splice(self, toks: Any) -> None:
         """CONDS: STOR the list into MESSX.PC — the list's tokens are inserted at the
         current position (the position stays on the first list token; what followed
         the '?' in the stream stays after the list)."""
@@ -215,7 +260,7 @@ class Frame:
 
     __slots__ = ("mode", "args")
 
-    def __init__(self, mode: str = "eval", args=()) -> None:
+    def __init__(self, mode: str = "eval", args: Any = ()) -> None:
         self.mode = mode
         self.args: list[Any] = list(args)
 
@@ -227,7 +272,7 @@ class _Again(Exception):
 class _Done(Exception):
     """DONE1C: leave the repeat with a value."""
 
-    def __init__(self, value):
+    def __init__(self, value: Any) -> None:
         super().__init__(value)
         self.value = value
 
@@ -258,7 +303,7 @@ class Interp:
         self.buf = ""                         # the typed line
         self.waiting = False
         self.frames: list[Frame] = [Frame("eval")]   # AREC stack; [0] = top level
-        self.glob: dict = {}                  # GLOB: name -> value
+        self.glob: dict[str, Any] = {}       # GLOB: name -> value
         self.self_val: Any = None             # SELF (receiver: atom, string, number, list)
         self.inst: Any = None                 # INST (atom, class name, string, vector, int)
         self.seqpos = 0                       # sequence stream pointer (SEQ)*
@@ -274,7 +319,7 @@ class Interp:
         self.cur = ""                          # text of the input line being typed
         self.dhite = 684                       # .DHITE (cell 0o122): display height in rows
         self.mouse = MouseInput()              # Alto mouse input port (MOUSE handler)
-        self.files: dict[str, dict] = {}       # FCODE model file store: name -> file
+        self.files: dict[str, FileState] = {}  # FCODE model file store: name -> file
         self.pc = 0                            # XEQ: address of the instruction word
         self.xeq_next: int | None = None       # XEQ: next PC returned by the word
         self.msg: Any = None                   # EVAL: the Msg stream being consumed (None = m.src)
@@ -309,7 +354,7 @@ def _next_token(m: Interp) -> str:
             return ""
         t = msg.toks[msg.pos]
         msg.pos += 1
-        return t
+        return cast(str, t)
     while m.pos < len(m.src) and m.src[m.pos].isspace():
         m.pos += 1
     if m.pos >= len(m.src):
@@ -353,14 +398,14 @@ def SVLI(m: Interp) -> None:
     m.value = m.a0
 
 
-def ERET(m: Interp):
+def ERET(m: Interp) -> Any:
     """JMP @.ERET (cell 0o157 -> 0o7747): pop and return to the evaluator."""
     m.trace.append("ERET")
     return m.value
 
 
 # ----------------------------------------------------------- keyboard (ALTINIT.SR)
-def put_kb(m: Interp, ch) -> None:
+def put_kb(m: Interp, ch: Any) -> None:
     """Emulator put_kb (nova_emulator.py:375): write the character at KBPW and bump KBPW.
     KBQ holds 0o100 bytes, so PW wraps modulo 0o100 (KBMODP = 0o100)."""
     m.kbq[m.kbpw] = ord(ch) if isinstance(ch, str) else ch
@@ -403,7 +448,7 @@ def _argv_addr(m: Interp) -> int:
     raise ST72Error(f"MEM1: ARG0 is not an address: {a!r}")
 
 
-def MEM1(m: Interp):
+def MEM1(m: Interp) -> Any:
     """CODE 26, entry 0o1666 — CODE.SR `MEM1C` (MEM - CORE VALUE).
 
        MEM1C: LDA 0,.QLARO ; JSR @.PEEK ; JMP MEM1A   ; next token "_" → store form
@@ -441,7 +486,7 @@ def MEM1(m: Interp):
     return ERET(m)
 
 
-def FALS(m: Interp):
+def FALS(m: Interp) -> Any:
     """JMP @.FALS (cell 0o170 -> 0o1443 RFALSE): the false value."""
     m.trace.append("FALS")
     m.value = FalsVal()                        # the model's false marker (== -1)
@@ -454,7 +499,7 @@ def INRET(m: Interp) -> int:
     return m.value
 
 
-def RFALSE(m: Interp):
+def RFALSE(m: Interp) -> Any:
     """CODE.SR `RFALSE` (0o1443) — ACTIVE RETURN OF FALSE (the .FALS cell 0o170 → 0o1443):
 
        LDA 0,.QUEST ; JSR @.PEEK ; JMP REM1   ; peek "?": if present skip the ?-clause
@@ -469,7 +514,7 @@ def RFALSE(m: Interp):
 
 
 # --------------------------------------------------------------------- handlers
-def NUM1(m: Interp):
+def NUM1(m: Interp) -> Any:
     """CODE 4, entry 0o1154 — CODE.SR `NUM1C`: the NUMBER class.
 
     Nova (CODE.SR 71-180): read the number token, peek the token after it, look that
@@ -485,7 +530,7 @@ def NUM1(m: Interp):
     return _num_apply(m, int(tok))      # the number token -> integer object
 
 
-def _num_apply(m: Interp, num: int):
+def _num_apply(m: Interp, num: int) -> Any:
     """NUM1 after the number is in AC0: apply the operator table to the rest of the
     message (no operator -> RSELFC, the number is the value).  Also used by EVAL's
     BIND/TORI when a bound value is a number with an operator following it."""
@@ -510,19 +555,19 @@ def _num_apply(m: Interp, num: int):
     return OPS[m.a2](m)                 # LDA 1,VAL1 ; JSR .+1 ; ADD 2,3 ; JMP 2,3
 
 
-def CHOKE(m: Interp):
+def CHOKE(m: Interp) -> Any:
     """CODE.SR `CHOKE` (0o1220) — `JMP @.ERR`: slot 0 of the operator jump table."""
     raise ST72Error("CHOKE: jump to .ERR")
 
 
-def NUM20(m: Interp):
+def NUM20(m: Interp) -> Any:
     """CODE.SR `NUM20` (0o1341) — ADDITION: `ADD 1,0 ; JMP INTNR`."""
     m.trace.append("NUM20")
     m.a0 = (m.a0 + m.a1) & 0xFFFF
     return INTNR(m)
 
 
-def NUM21(m: Interp):
+def NUM21(m: Interp) -> Any:
     """CODE.SR `NUM21` (0o1343) — MULTIPLICATION:
        MOV 0,2 ; ZER 0,0 (SUBC 0,0) ; JSR @.MUL ; MOV 1,0 ; JMP INTNR
        MUL leaves the low product in AC1, so MOV 1,0 returns it."""
@@ -534,14 +579,14 @@ def NUM21(m: Interp):
     return INTNR(m)
 
 
-def NUM22(m: Interp):
+def NUM22(m: Interp) -> Any:
     """CODE.SR `NUM22` (0o1350) — SUBTRACTION: `SUB 1,0 ; JMP INTNR`."""
     m.trace.append("NUM22")
     m.a0 = (m.a0 - m.a1) & 0xFFFF
     return INTNR(m)
 
 
-def NUM23(m: Interp):
+def NUM23(m: Interp) -> Any:
     """CODE.SR `NUM23` (0o1352) — DIVISION: sign in SIGN, magnitude division `JSR @.DIV`,
        then `LDA 1,SIGN ; SN 1,1 ; NEG 0,0 ; JMP INTNR` (quotient with sign of result)."""
     m.trace.append("NUM23")
@@ -559,7 +604,7 @@ def NUM23(m: Interp):
     return INTNR(m)
 
 
-def NUM25(m: Interp):
+def NUM25(m: Interp) -> Any:
     """CODE.SR `NUM25` (0o1421) — EQUAL: `SEQ 0,1 ; JMP @.FALS ; JMP RSELFC`
        (image: SUBN 0,1,SZR ; JMP @170 ; JMP 0o1335).  Equal -> return self (left
        value); not equal -> FALS."""
@@ -569,7 +614,7 @@ def NUM25(m: Interp):
     return FALS(m)
 
 
-def NUM25A(m: Interp):
+def NUM25A(m: Interp) -> Any:
     """CODE.SR `NUM25A` (0o1416) — NOT EQUAL: `SNE 0,1 ; JMP @.FALS ; JMP RSELFC`
        (image: SUBN 0,1,SNR ; JMP @170 ; JMP 0o1335).  Not equal -> self; equal -> FALS."""
     m.trace.append("NUM25A")
@@ -578,7 +623,7 @@ def NUM25A(m: Interp):
     return FALS(m)
 
 
-def NUM24(m: Interp):
+def NUM24(m: Interp) -> Any:
     """CODE.SR `NUM24` (0o1426) — LESS THAN: `MOV 0,2 ; MOV 1,0 ; MOV 2,1 ; JMP NUM26`
        — swap the two operands and run the greater-than test on them.  The image's
        true return (RSELFC) gives the instance (= left operand, e.g. `3 < 4` -> 3), so
@@ -589,7 +634,7 @@ def NUM24(m: Interp):
     return RFALSE(m)
 
 
-def NUM24A(m: Interp):
+def NUM24A(m: Interp) -> Any:
     """CODE.SR `NUM24A` (0o1424) — LESS/EQUAL: `SNE 0,1 ; JMP RSELFC` — if the operands
        differ fall through to NUM24 (less-than); if equal return self."""
     m.trace.append("NUM24A")
@@ -598,7 +643,7 @@ def NUM24A(m: Interp):
     return NUM24(m)
 
 
-def NUM26A(m: Interp):
+def NUM26A(m: Interp) -> Any:
     """CODE.SR `NUM26A` (0o1432) — GREATER/EQUAL: `SNE 0,1 ; JMP RSELFC` — if the operands
        differ fall through to NUM26 (greater-than); if equal return self."""
     m.trace.append("NUM26A")
@@ -607,7 +652,7 @@ def NUM26A(m: Interp):
     return NUM26(m)
 
 
-def NUM26(m: Interp):
+def NUM26(m: Interp) -> Any:
     """CODE.SR `NUM26` (0o1434) — GREATER THAN:
        `SUBZR 2,2 ; AND 1,2 ; ADDL 0,2 ; ADC# 1,0,SNC ; JMP RFALSE ; JMP RSELFC`
        — the signed-compare sequence (works for -30000 < 30000).  True -> self; else
@@ -618,7 +663,7 @@ def NUM26(m: Interp):
     return RFALSE(m)
 
 
-def NUM27(m: Interp):
+def NUM27(m: Interp) -> Any:
     """CODE.SR `NUM27` (0o1372) — MOD: `MOV 1,2 ; MOV 0,1 ; JSR MODC ; JMP INTNR`.
        MODC (0o1376): remember the sign of AC1 (dividend); take magnitudes; DIV;
        residual 0 or dividend positive -> residual; dividend negative -> modulus minus
@@ -632,7 +677,7 @@ def NUM27(m: Interp):
     return INTNR(m)
 
 
-def NUM30(m: Interp):
+def NUM30(m: Interp) -> Any:
     """CODE.SR `NUM30` (0o1454) — &/ SHIFT:
        `ONE 2,2 ; ... LOOP: SN 1,1 ; MOVZL 0,0,SKP ; MOVZR 0,0,SKP ; SUB 2,1,SKP ;
         INC 1,1,SNR ; TST: SZE 1,1 ; JMP LOOP` — AC1 >= 0: shift AC0 left AC1 times;
@@ -649,21 +694,21 @@ def NUM30(m: Interp):
     return INTNR(m)
 
 
-def NUM31(m: Interp):
+def NUM31(m: Interp) -> Any:
     """CODE.SR `NUM31` (0o1466) — &+ OR: `COM 1,1 ; AND 1,0 ; ADC 1,0 ; JMP INTNR`."""
     m.trace.append("NUM31")
     m.a0 = (m.a0 | m.a1) & 0xFFFF
     return INTNR(m)
 
 
-def NUM32(m: Interp):
+def NUM32(m: Interp) -> Any:
     """CODE.SR `NUM32` (0o1472) — &* AND: `AND 1,0 ; JMP INTNR`."""
     m.trace.append("NUM32")
     m.a0 = (m.a0 & m.a1) & 0xFFFF
     return INTNR(m)
 
 
-def NUM33(m: Interp):
+def NUM33(m: Interp) -> Any:
     """CODE.SR `NUM33` (0o1474) — &- XOR: `COM 0,2 ; COM 1,3 ; AND 2,1 ; AND 3,0 ;
        ADD 1,0 ; JMP INTNR` — (~A & B) + (A & ~B) = A xor B."""
     m.trace.append("NUM33")
@@ -671,7 +716,7 @@ def NUM33(m: Interp):
     return INTNR(m)
 
 
-def INTNR(m: Interp):
+def INTNR(m: Interp) -> Any:
     """CODE.SR `INTNR` (0o1325) — `JSR @.INTN ; JSR @.SVLI ; JMP @.ERET`."""
     m.trace.append("INTNR")
     m.a0 = INTN(m.a0)
@@ -679,14 +724,14 @@ def INTNR(m: Interp):
     return ERET(m)
 
 
-def RSELFC(m: Interp):
+def RSELFC(m: Interp) -> Any:
     """CODE.SR `RSELFC` (0o1335) — `LDAF INST ; JSR @.SVAL ; JMP @.ERET`: return self."""
     m.trace.append("RSELFC")
     m.value = m.a0
     return ERET(m)
 
 
-def RSELF(m: Interp):
+def RSELF(m: Interp) -> Any:
     """CODE.SR `RSELF` (-> RSELFC 0o1335) — `LDAF INST ; JSR @.SVAL ; JMP @.ERET`."""
     m.trace.append("RSELF")
     m.a0 = m.inst
@@ -710,7 +755,7 @@ def POPRP(m: Interp) -> None:
         raise ST72Error("I couldn't find an enclosing repeat")
 
 
-def RPT1(m: Interp):
+def RPT1(m: Interp) -> Any:
     """CODE 1, entry 0o1101 — CODE.SR `RPT1C`: REPEAT.
 
        RPT1C: LDAF ARG0 ; JSRII .EVTK (EVTKS: evaluate ARG0) ; RPTX: JMP RPT1C
@@ -737,7 +782,7 @@ def RPT1(m: Interp):
         return ERET(m)
 
 
-def AGAIN(m: Interp):
+def AGAIN(m: Interp) -> Any:
     """CODE 6 — CODE.SR `AGAINC`: AGAIN — `JSR POPRP ; JMP 0,3`: unwind to the repeat/for
     mark and go back to its loop."""
     m.trace.append("AGAIN")
@@ -745,7 +790,7 @@ def AGAIN(m: Interp):
     raise _Again()
 
 
-def DONE1(m: Interp):
+def DONE1(m: Interp) -> Any:
     """CODE 25, entry 0o1107 — CODE.SR `DONE1C`: DONE — `LDAF ARG0 ; JSR @.SVAL ;
     JSR POPRP ; JMP @.ERET`: store ARG0 as the value, unwind to the enclosing repeat and
     return it."""
@@ -759,7 +804,7 @@ def DONE1(m: Interp):
     raise _Done(v)
 
 
-def NULL(m: Interp):
+def NULL(m: Interp) -> Any:
     """CODE 37, entry 0o2246 — CODE.SR `NULLC`: NULL — test whether a local variable is
     undefined: `LDAF ARG0 ; SNL 0,0 ; JMP @.FALS ; JMP @.ERET` (nil -> FALSE, else ARG0)."""
     m.trace.append("NULL")
@@ -775,7 +820,7 @@ def NULL(m: Interp):
 X4 = ["?", "or", "and", ">", "=", "<"]         # CODE.SR EMPT1C operator table
 
 
-def EMPT1(m: Interp):
+def EMPT1(m: Interp) -> Any:
     """CODE 11, entry 0o1610 — CODE.SR `EMPT1C`: EMPTY CLASS OPS.
 
        EMPT1C: if INST is nil set INST to EMPTY (REFI); LMPC: peek the next token;
@@ -805,7 +850,7 @@ def EMPT1(m: Interp):
 
 
 # ----------------------------------------------------------- evaluator helpers (EVAL.SR)
-def FECH(m: Interp):
+def FECH(m: Interp) -> Any:
     """JSR @.FECH (EVAL.SR `FETCH`): evaluate the next message token and return its value.
 
        FETCH: MOV 3,0 ; STAF MODE ; JSR @.AMPC ; STA 0,TOKEN ; JMP EVTK1 -> EFIND
@@ -830,7 +875,7 @@ def FECH(m: Interp):
     raise ST72Error(f"symbol has no value: {tok!r}")
 
 
-def ARET(m: Interp):
+def ARET(m: Interp) -> Any:
     """JMP @.ARET (EVAL.SR `ARET`, 0o7704): after a value is in VALUE, peek the next token —
     '.' or nil -> ERET (passive); otherwise MODE <- apply (C3) and back to EVAL."""
     tok = _peek_token(m)
@@ -841,7 +886,7 @@ def ARET(m: Interp):
 
 
 # ------------------------------------------------------- handlers: atoms, fetch, strings
-def ATOM1(m: Interp):
+def ATOM1(m: Interp) -> Any:
     """CODE 29, entry 0o1506 — CODE.SR `ATOM1C`: ATOM PROCESS.
 
        ATOM1C: if INST is nil -> NEWAT (FECH the string, MKATOM, return it).
@@ -896,7 +941,7 @@ def ATOM1(m: Interp):
     raise ST72Error(f"ATOM1: unexpected message token {tok!r}")
 
 
-def MAT1(m: Interp):
+def MAT1(m: Interp) -> Any:
     """CODE 17, entry 0o2014 — CODE.SR `MAT1C`: MATCH.
 
        MAT1C: JSR @.AMPC (token name -> TGLOB); set self to the global environment
@@ -913,7 +958,7 @@ def MAT1(m: Interp):
     return FALS(m)
 
 
-def FET1(m: Interp):
+def FET1(m: Interp) -> Any:
     """CODE 18, entry 0o1732 — CODE.SR `FET1C`: NESTED FETCHES.
 
        FET1C: JSR @.AMPC (token name -> TOKEN); save MESS/GLOB into MESSX/GLOBX (SSLF);
@@ -934,7 +979,7 @@ def FET1(m: Interp):
     raise ST72Error(f"symbol has no value: {name!r}")
 
 
-def QUOT1(m: Interp):
+def QUOT1(m: Interp) -> Any:
     """CODE 9, entry 0o1503 — CODE.SR `QUOT1C`: the quote operator.
 
        QUOT1C: JSR @.AMPC (pick up the next token) ; ARET: JSR @.SVAL ; JMP @.ARET.
@@ -949,7 +994,7 @@ def QUOT1(m: Interp):
     return ARET(m)
 
 
-def PUT1(m: Interp):
+def PUT1(m: Interp) -> Any:
     """CODE 12, entry 0o1574 — CODE.SR `PUT1C`: PUT.
 
        PUT1C: ONE 1,1 ; JSR @.LARG ; STA 0,VAL1        ; name  = ARG1
@@ -972,7 +1017,7 @@ def PUT1(m: Interp):
     return ERET(m)
 
 
-def GET1(m: Interp):
+def GET1(m: Interp) -> Any:
     """CODE 28, entry 0o1715 — CODE.SR `GET1C`: GET.
 
        GET1C: LDAF ARG0 ; JSR @.ISIT ; MASTER ; JMP RNIL     ; ARG0 must be a table
@@ -992,7 +1037,7 @@ def GET1(m: Interp):
     return ERET(m)
 
 
-def QFET(m: Interp):
+def QFET(m: Interp) -> Any:
     """CODE 36, entry 0o2342 — CODE.SR `QFETC`: QUOTED FETCH.
 
        QFETC: JSR LGMPC1 (read GLOB.MESS.PC.1: the next token, with the pointer cell);
@@ -1012,7 +1057,7 @@ def QFET(m: Interp):
     return ARET(m)
 
 
-def PEEKR(m: Interp):
+def PEEKR(m: Interp) -> Any:
     """CODE 39, entry 0o2355 — CODE.SR `PEEKC`: PEEK AT NEXT TOKEN.
 
        PEEKC: JSR LGMPC1 (read GLOB.MESS.PC.1) ; JMP ZZZ (SVAL ; JMP @.ARET).
@@ -1025,7 +1070,7 @@ def PEEKR(m: Interp):
     return ARET(m)
 
 
-def APLY1(m: Interp):
+def APLY1(m: Interp) -> Any:
     """CODE 10, entry 0o2765 — CODE2.SR `APLY1C`: APPLY — ARG WILL RUN WITH GLOBAL'S
     MESSAGE.
 
@@ -1055,7 +1100,7 @@ def APLY1(m: Interp):
     return ARET(m)
 
 
-def LEECH(m: Interp):
+def LEECH(m: Interp) -> Any:
     """CODE 27, entry 0o3010 — CODE2.SR `LEECHC`: LEECH — GENERAL OBJECT MUNGER, the
     subscript operator `[` (and `] _ value` store).
 
@@ -1372,7 +1417,7 @@ def _nova_exec(m: Interp, word: int) -> None:
     raise ST72Error(f"XEQ: I/O instruction 0o{word:o} not modelled")
 
 
-def XEQ(m: Interp):
+def XEQ(m: Interp) -> Any:
     """CODE 30, entry 0o3233 — CODE2.SR `XEQC`: execute a Nova instruction.
 
        XEQC: JSR @.FECH ; JSR @.IVAL ; STA 0,TOEX    ; the instruction word
@@ -1407,7 +1452,7 @@ def XEQ(m: Interp):
     return ARET(m)
 
 
-def TO1(m: Interp):
+def TO1(m: Interp) -> Any:
     """CODE 19, entry 0o2033 — CODE.SR `TO1C`: TO — define a class table (template).
 
        TO1C: JSR @.AMPC ; STA 0,TONAM ; STAF ARG0     ; the class name
@@ -1433,7 +1478,7 @@ def TO1(m: Interp):
     if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name or ""):
         raise ST72Error(f"TO1: class name expected, got {name!r}")
     order = ["act", "ins", "cls"]
-    sections: dict[str, list] = {"act": [], "ins": [], "cls": []}
+    sections: dict[str, list[Any]] = {"act": [], "ins": [], "cls": []}
     cursec = 0
     while True:
         tok = _peek_token(m)
@@ -1447,7 +1492,7 @@ def TO1(m: Interp):
             sections[order[cursec]].append(tok)
             continue
         break
-    table: dict = {}
+    table: dict[Any, Any] = {}
     for i, a in enumerate(sections["act"]):
         table[a] = f"ARG{i}"                       # activation: ARG0 + offset
     for i, a in enumerate(sections["ins"]):
@@ -1463,7 +1508,7 @@ def TO1(m: Interp):
     return ARET(m)
 
 
-def EQ1(m: Interp):
+def EQ1(m: Interp) -> Any:
     """CODE 15, entry 0o2233 — CODE.SR `EQ1C`: EQ — POINTER COMPARE.
 
        EQ1C: JSR @.FECH ; JSR @.REFI ; STAF ARG0      ; first operand → ARG0
@@ -1538,21 +1583,21 @@ def press(m: Interp, ch: str) -> Interp:
     return m
 
 
-def _read_list(m: Interp) -> list:
+def _read_list(m: Interp) -> list[Any]:
     """The typed line from the keyboard queue up to the do-it code 10 (or an empty
     queue), split into tokens; nested "(" ")" become nested Python lists, digit tokens
     become ints.  Shared by READ1 and USERL (both call CRUTCH.SR READC in the image)."""
-    chars = []
+    chars: list[str] = []
     while True:
         c = KBCKC(m)
         if c is None or c == 10:
             break
         chars.append(chr(c))
     toks = re.findall(r"\(|\)|[^\s()]+", "".join(chars))
-    stack: list[list] = [[]]
+    stack: list[list[Any]] = [[]]
     for t in toks:
         if t == "(":
-            new: list = []
+            new: list[Any] = []
             stack[-1].append(new)
             stack.append(new)
         elif t == ")":
@@ -1571,7 +1616,7 @@ def _arg_int(v: Any) -> int:
     raise ST72Error(f"display op: not an integer argument: {v!r}")
 
 
-def FCODE(m: Interp):
+def FCODE(m: Interp) -> Any:
     """CODE 50 — SMFCODE.SR `FCODEC`: CODE escape from Smalltalk, the file functions.
 
        FCODEC: LDA 0,VALUE ; JSR @.IVAL ; STA 0,FAC0     ; command number
@@ -1586,8 +1631,8 @@ def FCODE(m: Interp):
        Helpers: GINT1/GINT2 FECH one/two integers; GARG FECH an object;
        SPRIN/ERRET store INST as the value and return passively (ERET);
        RVAL/ARRET intern AC0 and return actively (ARET).
-    Model: the file store is m.files {name: {"words": [16-bit words], "pos": int,
-    "ro": bool}}; m.inst is the current file handle dict {"__file__": True, "name"}.
+    Model: the file store is m.files {name: FileState(words, pos, ro)}; m.inst is the
+    current file handle FileHandle(name).
     Positions are word indices (SETRB/SETWB page,char = page*256 + char).  Modelled:
     1-7, 10-15, 18, 19, 21-24, plus 8 FLODM (load m.mem from a snapshot the file
     holds as [count, addr, val, ...]; returns FALS like INOUT's load), 9 FSAVM
@@ -1602,13 +1647,13 @@ def FCODE(m: Interp):
     if not isinstance(cmd, int):
         raise ST72Error(f"FCODE: VALUE is not an integer command: {cmd!r}")
     inst = m.inst
-    if not isinstance(inst, dict):
+    if not isinstance(inst, FileHandle):
         raise ST72Error("FCODE: a file instance (dict) is required in INST")
-    name = inst.get("name")
+    name = inst.name
     files = m.files
     f = files.get(name) if isinstance(name, str) else None
 
-    def need_file() -> dict:
+    def need_file() -> FileState:
         if f is None:
             raise ST72Error(f"FCODE: no open file {name!r}")
         return f
@@ -1616,12 +1661,12 @@ def FCODE(m: Interp):
     def arg_int() -> int:
         return _arg_int(FECH(m))
 
-    def sp_ret():                                # SPRIN: value = INST, passive return
+    def sp_ret() -> Any:                         # SPRIN: value = INST, passive return
         m.a0 = inst
         SVAL(m)
         return ERET(m)
 
-    def rv_ret(val: int):                        # RVAL: INTN/SVLI, ARET
+    def rv_ret(val: int) -> Any:                 # RVAL: INTN/SVLI, ARET
         m.a0 = val & 0xFFFF
         m.value = INTN(m.a0)
         SVLI(m)
@@ -1634,65 +1679,65 @@ def FCODE(m: Interp):
         if not (isinstance(name, str) and name):
             return FALS(m)
         if f is None:
-            files[name] = {"words": [], "pos": 0, "ro": False}
+            files[name] = FileState()
         else:
-            f["pos"] = 0
+            f.pos = 0
         return sp_ret()
     if cmd == 2:                                 # LOOK: lookup only
         if not valid_name() or f is None:
             return FALS(m)
-        f["pos"] = 0
+        f.pos = 0
         return sp_ret()
     if cmd in (3, 19):                           # ENTR / ENTD: enter a new file
         if not (isinstance(name, str) and name) or f is not None:
             return FALS(m)
-        files[name] = {"words": [], "pos": 0, "ro": False}
+        files[name] = FileState()
         return sp_ret()
     if cmd in (4, 5):                            # SETRB / SETWB: page, char
         page, ch = arg_int(), arg_int()
         f = need_file()
-        if cmd == 5 and f["ro"]:
+        if cmd == 5 and f.ro:
             raise ST72Error("FCODE: file is read-only")
-        f["pos"] = page * 256 + ch
+        f.pos = page * 256 + ch
         return sp_ret()
     if cmd == 6:                                 # GETW: read one word
         f = need_file()
-        if f["pos"] >= len(f["words"]):
+        if f.pos >= len(f.words):
             raise ST72Error("FCODE: GETW past end of file")
-        w = f["words"][f["pos"]]
-        f["pos"] += 1
+        w = f.words[f.pos]
+        f.pos += 1
         return rv_ret(w)
     if cmd == 7:                                 # PUTW: write one word
         val = arg_int() & 0xFFFF
         f = need_file()
-        if f["ro"]:
+        if f.ro:
             raise ST72Error("FCODE: file is read-only")
-        while len(f["words"]) <= f["pos"]:
-            f["words"].append(0)
-        f["words"][f["pos"]] = val
-        f["pos"] += 1
+        while len(f.words) <= f.pos:
+            f.words.append(0)
+        f.words[f.pos] = val
+        f.pos += 1
         return sp_ret()
     if cmd == 8:                                 # FLODM: load memory from the file
         f = need_file()
-        w = f["words"]
-        if not w:
+        words = f.words
+        if not words:
             raise ST72Error("FCODE: FLODM: empty file")
-        n = w[0]
-        if len(w) < 1 + 2 * n:
+        n = words[0]
+        if len(words) < 1 + 2 * n:
             raise ST72Error("FCODE: FLODM: truncated snapshot")
-        snap = {w[1 + 2 * i] & 0xFFFF: w[2 + 2 * i] & 0xFFFF for i in range(n)}
+        snap = {words[1 + 2 * i] & 0xFFFF: words[2 + 2 * i] & 0xFFFF for i in range(n)}
         m.mem.clear()
         m.mem.update(snap)
-        f["pos"] = 1 + 2 * n
+        f.pos = 1 + 2 * n
         return FALS(m)                           # INOUT: load returns false
     if cmd == 9:                                 # FSAVM: save memory into the file
         f = need_file()
-        if f["ro"]:
+        if f.ro:
             raise ST72Error("FCODE: file is read-only")
         ents = sorted(m.mem.items())
-        f["words"] = [len(ents)] + [x for k, v in ents
-                                    for x in (k & 0xFFFF, v & 0xFFFF)]
-        f["pos"] = len(f["words"])
+        f.words = [len(ents)] + [x for k, v in ents
+                                 for x in (k & 0xFFFF, v & 0xFFFF)]
+        f.pos = len(f.words)
         return ERET(m)
     if cmd == 16:                               # GETS: file chars -> string object
         dest = FECH(m)                           # GARG: the destination string
@@ -1703,10 +1748,10 @@ def FCODE(m: Interp):
         else:
             raise ST72Error(f"FCODE: GETS destination must be str or list: {dest!r}")
         f = need_file()
-        if f["pos"] + n > len(f["words"]):
+        if f.pos + n > len(f.words):
             raise ST72Error("FCODE: GETS past end of file")
-        chars = [w & 0xFF for w in f["words"][f["pos"]:f["pos"] + n]]
-        f["pos"] += n
+        chars = [w & 0xFF for w in f.words[f.pos:f.pos + n]]
+        f.pos += n
         if isinstance(dest, list):
             dest[:] = chars
             res: Any = dest
@@ -1724,39 +1769,39 @@ def FCODE(m: Interp):
         else:
             raise ST72Error(f"FCODE: PUTS source must be str or list: {src!r}")
         f = need_file()
-        if f["ro"]:
+        if f.ro:
             raise ST72Error("FCODE: file is read-only")
         for c in chars:
-            while len(f["words"]) <= f["pos"]:
-                f["words"].append(0)
-            f["words"][f["pos"]] = c
-            f["pos"] += 1
+            while len(f.words) <= f.pos:
+                f.words.append(0)
+            f.words[f.pos] = c
+            f.pos += 1
         return ERET(m)                           # ERRET: passive return
     if cmd == 20:
         raise ST72Error("FCODE: command 20 (FPAGE page I/O) not modelled")
     if cmd == 10:                                # FEOF: at end → INST, else FALS
         f = need_file()
-        if f["pos"] >= len(f["words"]):
+        if f.pos >= len(f.words):
             return sp_ret()
         return FALS(m)
     if cmd == 11:                                # REWIND
-        need_file()["pos"] = 0
+        need_file().pos = 0
         return sp_ret()
     if cmd == 12:                                # FLUSH (no buffering in the model)
         need_file()
         return sp_ret()
     if cmd == 13:                                # SETEOF: position to end
         f = need_file()
-        f["pos"] = len(f["words"])
+        f.pos = len(f.words)
         return sp_ret()
     if cmd == 14:                                # FSHORT: shorten to page, char
         page, ch = arg_int(), arg_int()
         f = need_file()
         n = page * 256 + ch
-        if f["ro"] or n > len(f["words"]):
+        if f.ro or n > len(f.words):
             return FALS(m)
-        del f["words"][n:]
-        f["pos"] = min(f["pos"], n)
+        del f.words[n:]
+        f.pos = min(f.pos, n)
         return sp_ret()
     if cmd == 15:                                # FDEL: delete the file
         if f is None:
@@ -1767,34 +1812,34 @@ def FCODE(m: Interp):
     if cmd == 18:                                # RELSET: relative position
         n = arg_int()
         f = need_file()
-        f["pos"] = max(0, f["pos"] + n)
+        f.pos = max(0, f.pos + n)
         return sp_ret()
     if cmd == 21:                                # FRSEQ: file words -> memory
         addr, count = arg_int(), arg_int()
         f = need_file()
         for i in range(max(0, count)):
-            w = f["words"][f["pos"]] if f["pos"] < len(f["words"]) else 0
-            f["pos"] += 1
+            w = f.words[f.pos] if f.pos < len(f.words) else 0
+            f.pos += 1
             m.mem[addr + i] = w & 0xFFFF
         return sp_ret()
     if cmd == 22:                                # FWSEQ: memory words -> file
         addr, count = arg_int(), arg_int()
         f = need_file()
-        if f["ro"]:
+        if f.ro:
             raise ST72Error("FCODE: file is read-only")
         for i in range(max(0, count)):
-            while len(f["words"]) <= f["pos"]:
-                f["words"].append(0)
-            f["words"][f["pos"]] = m.mem.get(addr + i, 0) & 0xFFFF
-            f["pos"] += 1
+            while len(f.words) <= f.pos:
+                f.words.append(0)
+            f.words[f.pos] = m.mem.get(addr + i, 0) & 0xFFFF
+            f.pos += 1
         return sp_ret()
     if cmd == 23:                                # RENM: rename
         new = FECH(m)                            # GARG: the new name object
         if not isinstance(new, str) or not new or f is None or new in files:
             raise ST72Error("FCODE: rename failed")
-        assert isinstance(name, str)             # f is not None => INST["name"] is a str
+        assert isinstance(name, str)             # f is not None => INST name is a str
         files[new] = files.pop(name)
-        inst["name"] = new
+        inst.name = new
         return ERET(m)
     if cmd == 24:                                # FEXIST: file exists?
         if valid_name() and f is not None:
@@ -1803,7 +1848,7 @@ def FCODE(m: Interp):
     raise ST72Error(f"FCODE: unknown command {cmd}")
 
 
-def TURTL(m: Interp):
+def TURTL(m: Interp) -> Any:
     """CODE 21 — TURTL.SR `TURTLC`: turtle graphics.
 
        TURTLC: LDAF INST ; SNN 0,0 ; JMP @.EVAL     ; INST nil -> let Smalltalk ISNEW
@@ -1815,7 +1860,7 @@ def TURTL(m: Interp):
                else   -> JMP @.EVAL
        Instance fields (TURTL.SR): STATE, PENDN (=0 pen up), COLOR (0 white, 1 black,
        2 xor), WIDTH (clamped 0..8), DIREC (0..359, up=270), X/FX, Y/FY, FRM.
-    Model: the turtle instance is a dict in m.inst with those field names (PENDN,
+    Model: the turtle instance is a TurtleState in m.inst with those field names (PENDN,
     COLOR, WIDTH, DIREC, X, FX, Y, FY); lines are rasterised into the display
     framebuffer with
     dx = cos(dir)*len, dy = sin(dir)*len (y grows downward, so up = 270);
@@ -1824,12 +1869,9 @@ def TURTL(m: Interp):
     m.trace.append("TURTL")
     if m.inst is None:
         return ERET(m)                           # JMP @.EVAL (ISNEW in Smalltalk)
-    if not isinstance(m.inst, dict):
+    if not isinstance(m.inst, TurtleState):
         raise ST72Error(f"TURTL: INST is not a turtle state dict: {m.inst!r}")
     st = m.inst
-    for k, v in (("PENDN", 0), ("COLOR", 0), ("WIDTH", 1), ("DIREC", 0),
-                 ("X", 0), ("FX", 0), ("Y", 0), ("FY", 0)):
-        st.setdefault(k, v)
     while True:
         tok = _peek_token(m)
         if tok in ("", "."):
@@ -1839,34 +1881,33 @@ def TURTL(m: Interp):
         if tok == "go":
             _next_token(m)
             dist = int(FECH(m))
-            rad = math.radians(st["DIREC"])
-            x0 = st["X"] + st["FX"]
-            y0 = st["Y"] + st["FY"]
+            rad = math.radians(st.DIREC)
+            x0 = st.X + st.FX
+            y0 = st.Y + st.FY
             ddx, ddy = math.cos(rad) * dist, math.sin(rad) * dist
-            if st["PENDN"] != 0:
-                m.display.turtle_line(x0, y0, x0 + ddx, y0 + ddy, st["COLOR"], st["WIDTH"],
-                                      st.get("FRM"))
+            if st.PENDN != 0:
+                m.display.turtle_line(x0, y0, x0 + ddx, y0 + ddy, st.COLOR, st.WIDTH,
+                                      st.FRM)
             tot = x0 + ddx
-            st["X"] = math.floor(tot)
-            st["FX"] = tot - st["X"]
+            st.X = math.floor(tot)
+            st.FX = tot - st.X
             tot = y0 + ddy
-            st["Y"] = math.floor(tot)
-            st["FY"] = tot - st["Y"]
+            st.Y = math.floor(tot)
+            st.FY = tot - st.Y
             continue
         if tok == "goto":
             _next_token(m)
             nx, ny = int(FECH(m)), int(FECH(m))  # GTINX (X), GTINY (Y)
-            x0 = st["X"] + st["FX"]
-            y0 = st["Y"] + st["FY"]
-            if st["PENDN"] != 0:
-                m.display.turtle_line(x0, y0, nx, ny, st["COLOR"], st["WIDTH"],
-                                      st.get("FRM"))
-            st["X"], st["FX"], st["Y"], st["FY"] = nx, 0, ny, 0   # GFINX/GFINY
+            x0 = st.X + st.FX
+            y0 = st.Y + st.FY
+            if st.PENDN != 0:
+                m.display.turtle_line(x0, y0, nx, ny, st.COLOR, st.WIDTH, st.FRM)
+            st.X, st.FX, st.Y, st.FY = nx, 0, ny, 0   # GFINX/GFINY
             continue
         if tok == "turn":
             _next_token(m)
             deg = int(FECH(m))
-            st["DIREC"] = (st["DIREC"] + deg) % 360
+            st.DIREC = (st.DIREC + deg) % 360
             continue
         return ERET(m)                           # JMP @.EVAL (out to Smalltalk)
 
@@ -1883,7 +1924,7 @@ def _mouse_x_adjust(tab: int) -> int:
     return (v << 4) & 0xFFFF
 
 
-def MOUSE(m: Interp):
+def MOUSE(m: Interp) -> Any:
     """CODE 35 — ALTINIT.SR `MOUSEC`: the mouse call.
 
        MOUSEC: ZER 1,1 ; JSR @.LARG ; JSR @.IVAL       ; arg = ARG0
@@ -1915,7 +1956,7 @@ def MOUSE(m: Interp):
     return ERET(m)
 
 
-def ONEWAY(m: Interp):
+def ONEWAY(m: Interp) -> Any:
     """CODE 33 — BLAST.SR `ONEC` (file header TWOWAY.SR): transmit one Ethernet packet.
 
        ONEC: jsr blast (zero the post/interrupt/load locations; SIO command 3 ether
@@ -1930,7 +1971,7 @@ def ONEWAY(m: Interp):
     return ARET(m)
 
 
-def TWOWAY(m: Interp):
+def TWOWAY(m: Interp) -> Any:
     """CODE 34 — BLAST.SR `TWOC`: send a packet, then start the receiver.
 
        TWOC: jsr blast (send; post code in AC0) ; mov 0,2 (save post code) ;
@@ -1944,7 +1985,7 @@ def TWOWAY(m: Interp):
     return ARET(m)
 
 
-def X1(m: Interp):
+def X1(m: Interp) -> Any:
     """CODE 0/23/41/44..49 — COMM.SR `X1C`: INVALID CODE ESCAPE.
 
        X1C: JSR @.QERR ; .TXT "INVALID CODE ESCAPE."
@@ -1954,7 +1995,7 @@ def X1(m: Interp):
     raise ST72Error("INVALID CODE ESCAPE.")
 
 
-def VFLUSH(m: Interp):
+def VFLUSH(m: Interp) -> Any:
     """CODE 32 — ALTINIT.SR `FLUSHC`: display flush.
 
        FLUSHC: JMP @.EVAL    ;DUMMIED, SINCE NO PAGING
@@ -1964,7 +2005,7 @@ def VFLUSH(m: Interp):
     return ERET(m)
 
 
-def JUNTA(m: Interp):
+def JUNTA(m: Interp) -> Any:
     """CODE 31 — ALTINIT.SR `JUNTAC`: expand VMEM to fill the Alto.
 
        JUNTAC: DIR ; JSRII .NEWP1 (install page 1)
@@ -1981,7 +2022,7 @@ def JUNTA(m: Interp):
     return ERET(m)
 
 
-def XPAND(m: Interp):
+def XPAND(m: Interp) -> Any:
     """CODE 38 — ALTINIT.SR `XPANDC`: change the display height.
 
        XPANDC: LDAF ARG0 ; JSR @.IVAL        ; AC0 = argument
@@ -2000,7 +2041,7 @@ def XPAND(m: Interp):
     return ERET(m)
 
 
-def SSCOD(m: Interp):
+def SSCOD(m: Interp) -> Any:
     """CODE 40 — SSCAN.SR `SSCODC`: the substrector package (@CODE entry).
 
        Operation codes (SSCAN.SR header):
@@ -2032,26 +2073,26 @@ def SSCOD(m: Interp):
     s2 = a[5]
     lb2, ub2 = _arg_int(a[6]), _arg_int(a[7])
 
-    def clamp(s, lb, ub):
+    def clamp(s: Any, lb: int, ub: int) -> tuple[int, int]:
         return max(lb, 1), min(ub, len(s))
 
-    def get(s, i):
+    def get(s: Any, i: int) -> int:
         v = s[i - 1]
         return ord(v) if isinstance(v, str) else int(v)
 
-    def put(s, i, val):
+    def put(s: Any, i: int, val: int) -> Any:
         if isinstance(s, str):
             return s[:i - 1] + chr(val & 0xFF) + s[i:]
         s[i - 1] = val
         return s
 
-    def int_result(res):
+    def int_result(res: int) -> Any:
         m.a0 = res
         m.value = INTN(res)
         SVLI(m)
         return ERET(m)
 
-    def str_result(res):
+    def str_result(res: Any) -> Any:
         m.a0 = res
         SVAL(m)
         return ERET(m)
@@ -2091,7 +2132,7 @@ def SSCOD(m: Interp):
     raise ST72Error(f"SSCOD: unknown operation {op}")
 
 
-def STCLR(m: Interp):
+def STCLR(m: Interp) -> Any:
     """CODE 52 — CLEAR.SR `STCLRC`: block store clear — clear/fill a display rectangle.
 
        STCLRC: LDA 0,FIVE ; STA 0,MSCNT ; BOTH: JSRII .GTMS (GTMES gets the 5 arguments
@@ -2111,7 +2152,7 @@ def STCLR(m: Interp):
     return ERET(m)
 
 
-def STCMP(m: Interp):
+def STCMP(m: Interp) -> Any:
     """CODE 53 — CLEAR.SR `STCMPC`: complement a display rectangle.
 
        STCMPC: NIL 0,0 ; STA 0,COMSW ; LDA 0,FOUR ; STA 0,MSCNT ; JMP BOTH
@@ -2127,7 +2168,7 @@ def STCMP(m: Interp):
     return ERET(m)
 
 
-def STBLT(m: Interp):
+def STBLT(m: Interp) -> Any:
     """CODE 54 — BLKMV.SR `STBLTC`: move a display block.
 
        BLKMV.SR header: 7 arguments — SRCEX, WDTH, SRCEY, HEIGHT, DESTX, DESTY, MODE;
@@ -2144,7 +2185,7 @@ def STBLT(m: Interp):
     return ERET(m)
 
 
-def STBCL(m: Interp):
+def STBCL(m: Interp) -> Any:
     """CODE 55 — BLKMV.SR `STBCLC`: move a display block and clear the source.
 
        BLKMV.SR: move-and-clear simply clears the portion of the source area not
@@ -2160,7 +2201,7 @@ def STBCL(m: Interp):
     return ERET(m)
 
 
-def FILIN(m: Interp):
+def FILIN(m: Interp) -> Any:
     """CODE 16, entry 0o35460 — CRUTCH.SR `FILINC`: FILIN — open a file for reading.
 
        FILINC: ZER 1,1 ; JSR @.LARG ; STA 0,FI2      ; ARG0 = the atom (file) name
@@ -2194,7 +2235,7 @@ def FILIN(m: Interp):
     return ARET(m)
 
 
-def USERL(m: Interp):
+def USERL(m: Interp) -> Any:
     """CODE 7, entry 0o36053 — CRUTCH.SR `USERLC`: USER LOOP (PRINT EVAL READ).
 
        USERLC: LDA 0,VALUE ; JSR POCTC ; JSR CRLFC      ; print the value + CR LF
@@ -2221,7 +2262,7 @@ def USERL(m: Interp):
     return ARET(m)
 
 
-def STOP(m: Interp):
+def STOP(m: Interp) -> Any:
     """CODE 8, entry 0o35426 — CRUTCH.SR `STOPC`: STOP.
 
        STOPC: JSRII .CR2V (COR2VM: save the core state) ; LDA 2,BSTACK ; JMP @BRETURN
@@ -2232,7 +2273,7 @@ def STOP(m: Interp):
     return m.value
 
 
-def READ1(m: Interp):
+def READ1(m: Interp) -> Any:
     """CODE 2, entry 0o36067 — CRUTCH.SR `READ1C`: READ — read a parenthesized list
     from the TTY.
 
@@ -2251,7 +2292,7 @@ def READ1(m: Interp):
     return ARET(m)
 
 
-def _eval_body(m: Interp, body: list) -> Any:
+def _eval_body(m: Interp, body: list[Any]) -> Any:
     """Evaluate a list body (CODE2.SR LEVAL / CRUTCH.SR USERLC `STAF PC ; JMP @.EVAL`):
     the elements are tokens executed through EVAL; `.` or NIL resets the value to nil;
     a nested sublist is evaluated recursively as its own body.  Simple tokens between
@@ -2284,7 +2325,7 @@ def _eval_body(m: Interp, body: list) -> Any:
     return result
 
 
-def _list_eval(m: Interp, body: list) -> Any:
+def _list_eval(m: Interp, body: list[Any]) -> Any:
     """CODE2.SR `LEVAL` (STV3 list eval): save MESS in ARG0, set MESS <- SELF, value
     nil, then evaluate the vector's body words one at a time; `.` (QPER) sets the value
     to nil and continues; nil ends the list; restore MESS and ARET the result.
@@ -2300,7 +2341,7 @@ def _list_eval(m: Interp, body: list) -> Any:
     return ARET(m)
 
 
-def STRVE(m: Interp):
+def STRVE(m: Interp) -> Any:
     """CODE 3, entry 0o2463 — CODE2.SR `STRVEC`: the string and vector class handler.
 
        STRVEC: INST nil -> STV4: FECH the length (IVAL; SP: negative -> ERR2 "Subscript
@@ -2386,7 +2427,7 @@ def _peek_after(m: Interp) -> str:
     return t
 
 
-def _activate(m: Interp, body: list) -> None:
+def _activate(m: Interp, body: list[Any]) -> None:
     """EVAL.SR ACTIV: run a template's @DO vector.  The eight activation fields
     (CLASS/PC/MODE/MESS/GLOB/RETN/INST/ARG0) map to the model's saved msg/inst; the
     body tokens run through EVAL in a fresh Msg (the caller's stream is restored)."""
@@ -2493,7 +2534,7 @@ def _mach(m: Interp) -> str:
             return "resume"
 
 
-def EVAL(m: Interp):
+def EVAL(m: Interp) -> Any:
     """EVAL.SR `EVAL`/`EL1`/`EMODE`/`EFIND`/`TORI`/`AMODE` — the evaluator loop.
 
     Consumes the message stream (a Msg built from m.src; handlers read it through
@@ -2669,7 +2710,7 @@ for _a, _b, _c in CTYP_RANGES:
 FP_OPS = ["+", "-", "*", "/", "<", "=", "<=", ">", "#", ">="]   # FPCLAS X1 table
 
 
-def _to_float(v) -> float:
+def _to_float(v: Any) -> float:
     if isinstance(v, (int, float)) and not isinstance(v, bool):
         return float(v)
     raise ST72Error(f"not a number: {v!r}")
@@ -2693,7 +2734,7 @@ def MKINSC(m: Interp, size: int, cls: Any) -> Instance:
     return inst
 
 
-def ISNEW(m: Interp):
+def ISNEW(m: Interp) -> Any:
     """CODE 5, entry 0o2265 — CODE.SR `ISNEWC`: ISNEW? — test the instance and allocate a
     new one if it is nil.
 
@@ -2714,7 +2755,7 @@ def ISNEW(m: Interp):
     return ERET(m)
 
 
-def APRET(m: Interp):
+def APRET(m: Interp) -> Any:
     """CODE 13, entry 0o2252 — CODE.SR `APRETC`: APPLY-RETURN.
 
        APRETC: JSR @.FECH (fetch the value) ; GLOB1 <- GLOB ;
@@ -2729,7 +2770,7 @@ def APRET(m: Interp):
     return ARET(m)
 
 
-def FPCOD(m: Interp):
+def FPCOD(m: Interp) -> Any:
     """CODE 42, entry 0o13150 — FPCLAS.SR `FPCODC`: FLOATING-POINT CLASS.
 
        FPCODC: LDA 0,VALUE ; JSR @.IVAL ; JSR .+1 ; ADD 0,3 ; JMP 2,3 — dispatch on the
@@ -2783,7 +2824,7 @@ def FPCOD(m: Interp):
     raise ST72Error(f"FPCOD: bad dispatch value {k!r}")
 
 
-def SEQNC(m: Interp):
+def SEQNC(m: Interp) -> Any:
     """CODE 22, entry 0o3621 — READ.SR `SEQCOD`: SEQUENCE CODE.
 
        SEQCOD: peek the next token: `_ ?` -> SEQLA (assignment form); `contents` -> SEQCNT
@@ -2849,7 +2890,7 @@ def SEQNC(m: Interp):
     return ERET(m)                               # JMP @.EVAL
 
 
-def FOR1(m: Interp):
+def FOR1(m: Interp) -> Any:
     """CODE 24, entry 0o3124 — CODE2.SR `FOR1C`: FOR — fast looping with induction variable.
 
        FOR1C: FVAL <- start - step (LARG 1 start, LARG 4 step); put it in the induction
@@ -2878,7 +2919,7 @@ def FOR1(m: Interp):
             raise ST72Error("FOR1: body is not callable")
 
 
-def RDSCAN(m: Interp):
+def RDSCAN(m: Interp) -> Any:
     """CODE 14, entry 0o3271 — READ.SR `RDSCC`: read a token from the source stream.
 
        RDSCC: FECH the `:mask` argument (IVAL -> MASK); save PC; CTYP (0o36456) -> CTBS;
@@ -2941,7 +2982,7 @@ def RDSCAN(m: Interp):
     return ARET(m)
 
 
-def KYBD(m: Interp):
+def KYBD(m: Interp) -> Any:
     """CODE 20, entry 0o2743 — CODE2.SR `KYBDC`: the keyboard message.
 
        peek for the `%_` message (wait for input); VALUE=0 waits (JSR @.TGET = TTGETC),
@@ -2962,7 +3003,7 @@ def KYBD(m: Interp):
     return INRET(m)
 
 
-def DSPCH(m: Interp, echo: bool = False):
+def DSPCH(m: Interp, echo: bool = False) -> Any:
     """CODE 51, entry 0o15532 — DSPCH.SR: the display message.
 
        0o15532 LDA 0,101 (VALUE) ; JSR @.IVAL ; LDA 2,@.+4 (table 0o7106) ; ADDZ 0,2 ;
@@ -3015,7 +3056,7 @@ def _dsp_lines(m: Interp) -> list[str]:
     return text.split("\n") if text else []
 
 
-def CLEARS(m: Interp):
+def CLEARS(m: Interp) -> Any:
     """DSPCH.SR `CLEARC` (mode 1): ZER LAST; SINS; ONE -> last line; LINS; FY; SINS;
     CY; JSRII .FCLR (clear the frame).  Model: reset buffer/last and clear the
     frame rectangle; reply 0."""
@@ -3028,7 +3069,7 @@ def CLEARS(m: Interp):
     return 0
 
 
-def SCROL(m: Interp):
+def SCROL(m: Interp) -> Any:
     """DSPCH.SR `SCROLL` (mode 2): strip the top line off the frame buffer and move
     the remainder up one line (the header comment's SCROL description).  Model:
     drop the first line of buf; reply 0."""
@@ -3044,7 +3085,7 @@ def SCROL(m: Interp):
     return 0
 
 
-def SHOW(m: Interp):
+def SHOW(m: Interp) -> Any:
     """DSPCH.SR `SHOWC` (mode 3): scan convert the frame buffer from the beginning
     to LAST through JSRII .PSTG (model: draw each line with the image glyphs into
     the frame rectangle); reply 0."""
@@ -3061,7 +3102,7 @@ def SHOW(m: Interp):
     return 0
 
 
-def FCLER(m: Interp):
+def FCLER(m: Interp) -> Any:
     """DSPCH.SR `FCLER` (mode 4): clear the frame where the frame and window
     intersect.  Replies per DSPCH.SR header: 0 intersection window/frame and
     clearing done; 1 no intersection window/display; 2 no intersection window/
@@ -3082,7 +3123,7 @@ def FCLER(m: Interp):
     return 0
 
 
-def WCLER(m: Interp):
+def WCLER(m: Interp) -> Any:
     """DSPCH.SR `WCLER` (mode 5): clear the window where it intersects the display.
     Replies: 0 cleared; 1 no intersection window/display.  Model: clear the
     window rectangle clipped to the screen."""
@@ -3098,7 +3139,7 @@ def WCLER(m: Interp):
     return 0
 
 
-def _dsp_find(m: Interp, kind: str, x: int, y: int):
+def _dsp_find(m: Interp, kind: str, x: int, y: int) -> list[int]:
     """Common body of DSPCH.SR FIND TOKEN/WORD/CHAR (FDTOK/FDCHR/FDWRD): use the
     frame/window geometry to locate the line at Y and the character/word/token at
     X, returning the four-word VEC of the DSPCH.SR header comment:
@@ -3161,7 +3202,7 @@ def _dsp_find(m: Interp, kind: str, x: int, y: int):
     return [tokcnt, left, width, top]
 
 
-def FDTOK(m: Interp):
+def FDTOK(m: Interp) -> Any:
     """DSPCH.SR `FDTOKC` (mode 6): set the token switch, call ALL (GTMES -> SHOWC);
     returns VEC[tokcnt, leftx, width, topy].  Model: `_dsp_find(..., 'token', x, y)`
     with args from the mouse input port (the display keeps the frame cells)."""
@@ -3170,7 +3211,7 @@ def FDTOK(m: Interp):
     return _dsp_find(m, "token", x, y)
 
 
-def FDCHR(m: Interp):
+def FDCHR(m: Interp) -> Any:
     """DSPCH.SR `FDCHRC` (mode 7): set the find-char switch, call ALL; returns
     VEC[subscript, leftx, width, topy]."""
     m.trace.append("FDCHR")
@@ -3178,7 +3219,7 @@ def FDCHR(m: Interp):
     return _dsp_find(m, "char", x, y)
 
 
-def FDWRD(m: Interp):
+def FDWRD(m: Interp) -> Any:
     """DSPCH.SR `FDWRDC` (mode 8): set the word switch, call ALL; returns
     VEC[subscript of first char, leftx, width, topy]."""
     m.trace.append("FDWRD")
@@ -3190,7 +3231,7 @@ DSPCH_MODES = {0: "DODSP", 1: "CLEARS", 2: "SCROL", 3: "SHOW", 4: "FCLER",
                5: "WCLER", 6: "FDTOK", 7: "FDCHR", 8: "FDWRD", 9: "UNIMP"}
 
 
-def dspch_dispatch(m: Interp, mode: int, x: int = 0, y: int = 0):
+def dspch_dispatch(m: Interp, mode: int, x: int = 0, y: int = 0) -> Any:
     """DSPCH.SR `DSPCHC`: IVAL VALUE; JSR @.IVAL; LDA 2,@.JPTB; ADDZ 0,2;
     LDA 2,0,2; JMP @0,2 — the 0..9 jump table:
       JMPTBA: DODSP, CLEARS, STSCL, SHOW, FCLER, WCLER, FDTOK, FDCHR, FDWRD, UNIMP.
@@ -3225,7 +3266,7 @@ def dspch_dispatch(m: Interp, mode: int, x: int = 0, y: int = 0):
     return -1
 
 
-def doit(m: Interp, line: str):
+def doit(m: Interp, line: str) -> Any:
     """The do-it character (ASCII 10 — what the emulator UI sends for a backslash):
     evaluate the typed line through EVAL (numbers go NUM1 -> operator table -> INTNR, as
     before; names and messages now work too) and display the result with DSPCH."""
@@ -3297,9 +3338,9 @@ OPS = [
 
 
 # ------------------------------------------------------- registry of the 56 slots
-def _load_table() -> list[dict]:
+def _load_table() -> list[dict[str, Any]]:
     with open(os.path.join(ROOT, "docs", "code_table.json")) as f:
-        return json.load(f)
+        return cast("list[dict[str, Any]]", json.load(f))
 
 
 # handler name -> transliterated function (the other slots are stubs)
@@ -3341,7 +3382,7 @@ def dispatch(code: int, m: Interp) -> Any:
     return fn(m)
 
 
-def eval_number(text: str):
+def eval_number(text: str) -> tuple[Any, Interp]:
     """NUM1 path for a numeric expression: returns (value, Interp)."""
     m = Interp(text)
     val = NUM1(m)

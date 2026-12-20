@@ -331,6 +331,32 @@ digests, all 35 framebuffer case digests and the display-parity digests are iden
 
 Acceptance: gates + parity + manifest unchanged; mypy strict clean on core modules.
 
+**Done (working tree above `8879dad`).** `tools/st72/display.py` now has `ErrFrame`
+(`err`, `content`, `lines`) behind the same `error_frame()` snapshot and
+open/add/close transitions, and `DspFrame` is a typed slots record (`buf`, `last`,
+`frame`/`window` rects, `mood`). `tools/st72/model.py` has `FileState` (`words`, `pos`,
+`ro`), the INST handle `FileHandle(name)` in `m.files: dict[str, FileState]`, and
+`TurtleState` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`, optional `FRM`) in
+`m.inst`; FCODE/TURTL use attributes and TURTL's dict `setdefault` defaults are the
+record's field defaults. `MouseInput` was already a typed slots read port (reads do not
+mutate), so it gained tests rather than a rewrite. Historical constants, handler tables,
+register names and error-message text are unchanged.
+
+Typing: `mypy.ini` enables the strict flag set on `st72.constants`, `st72.display` and
+`st72.model` (spelled out rather than `strict = True`, whose per-module form leaks checks
+into importing modules). All production functions/registries are annotated; the
+historical handler return type is the model's `VALUE` cell (`Any`) by design. The façade,
+`st72_checks.py` and the tools remain at mypy's default mode, typed at their boundaries.
+
+Tests/docs: `tests/test_model_records.py` adds 10 focused tests (mouse read/non-consume,
+error-frame snapshot/continuation, FileState/FileHandle through FCODE, TurtleState through
+TURTL, DspFrame cells). `ARCHITECTURE.md` §13 and `PYTHON_HANDLERS.md` were updated for
+the typed records. Verified: `--verify` 99/99; pytest 117; pygame 6/6; display parity 0
+differing; eval parity 35/35; recovery 7/7; ruff 0; mypy 0 (strict on the core);
+`quality.py --verify` GREEN 11/11. The manifest was regenerated with `--write`; check
+IDs/descriptions/order/results/`checks.digest`, slots digest, code-table/font/banner
+digests, all 35 framebuffer case digests and the display-parity digests are identical.
+
 ## Phase 6 — finish docs (F)
 
 - `docs/ARCHITECTURE.md`: module map, dependency direction (UI -> session -> display/model,
