@@ -27,7 +27,14 @@ sys.path.insert(0, HERE)
 
 # PARITY: typed lines whose full screen bitmap matches the emulator word for word.
 PARITY = ["3+4", "2*3", "7*7", "4 = 4", "4 = 5", "0 - 1", "0 - 12", "7 # 3",
-          ':"x _ 5']
+          ':"x _ 5', "4 < 5", "7 mod 3", "1 / 0", "9 mod 0"]
+# PARITY_SESSIONS: several typed lines in one boot (line advance and the 12-slot
+# scroll window: banner is slot 0, rows 514..681 in 14-row slots).
+PARITY_SESSIONS = [
+    ["3+4", "2*3"],
+    ["3+4", "2*3", "7*7", "4 = 4", "0 - 1", "5+5"],          # 6 entries: scroll 2 lines
+    ["3+4", "2*3", "7*7", "4 = 4", "0 - 1", "5+5", "1+2", "6*7"],  # 8 entries: scroll 6
+]
 # DIVERGENT: measured, understood differences (see docs/EVAL_PARITY.md).  These do
 # not fail --verify; the tool reports their current diff counts so drift is visible.
 DIVERGENT = {
@@ -41,21 +48,24 @@ RASTER, H = 32, 684
 BIT = 0o124200
 
 
-def model_screen(line: str) -> list[int]:
+def model_screen(line: str | list[str]) -> list[int]:
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     import st72_handlers as Hh
+    lines = [line] if isinstance(line, str) else list(line)
     m = Hh.Interp()
-    for ch in line + "\\":
-        Hh.press(m, ch)
+    for ln in lines:
+        for ch in ln + "\\":
+            Hh.press(m, ch)
     return list(m.screen)
 
 
-def emu_screen(line: str, repo: str) -> list[int]:
+def emu_screen(line: str | list[str], repo: str) -> list[int]:
     sys.modules.setdefault("pygame", types.ModuleType("pygame"))
     if repo not in sys.path:
         sys.path.insert(0, repo)
     import nova_emulator as ne  # type: ignore[import-not-found]
     emu = ne.NovaEmulator(os.path.join(repo, "bkupmem.js"))
+    lines = [line] if isinstance(line, str) else list(line)
 
     def run_wait(limit: int = 3000000) -> bool:
         for _ in range(limit):
@@ -66,13 +76,14 @@ def emu_screen(line: str, repo: str) -> list[int]:
 
     if not run_wait():
         raise RuntimeError("emulator did not reach the keyboard wait loop")
-    for ch in line:
-        emu.put_kb(ord(ch))
+    for ln in lines:
+        for ch in ln:
+            emu.put_kb(ord(ch))
+            if not run_wait():
+                raise RuntimeError(f"emulator did not return to wait after {ch!r}")
+        emu.put_kb(10)
         if not run_wait():
-            raise RuntimeError(f"emulator did not return to wait after {ch!r}")
-    emu.put_kb(10)
-    if not run_wait():
-        raise RuntimeError("emulator did not return to wait after do-it")
+            raise RuntimeError("emulator did not return to wait after do-it")
     return [emu.mem[(BIT + i) & 0x7FFFF] for i in range(H * RASTER)]
 
 
@@ -83,12 +94,13 @@ def main() -> int:
     ap.add_argument("--lines", nargs="*", default=None)
     args = ap.parse_args()
 
-    def compare(line: str) -> int:
+    def compare(line) -> int:
         theirs = emu_screen(line, args.repo)
         ours = model_screen(line)
         diff = [(i // RASTER, i % RASTER) for i in range(H * RASTER)
                 if ours[i] != theirs[i]]
-        print(f"  {line!r}: {len(diff)} differing words"
+        label = repr(line) if isinstance(line, str) else f"session {line!r}"
+        print(f"  {label}: {len(diff)} differing words"
               + (f" (first row {diff[0][0]} word {diff[0][1]}: "
                  f"model 0o{ours[diff[0][0]*RASTER+diff[0][1]]:o} "
                  f"emu 0o{theirs[diff[0][0]*RASTER+diff[0][1]]:o})" if diff else ""))
@@ -103,11 +115,18 @@ def main() -> int:
         ok = compare(line) == 0
         print(f"  [{'PASS' if ok else 'FAIL'}] {line!r}")
         bad += 0 if ok else 1
+    print("PARITY sessions (several lines in one boot, must match word for word):")
+    for sess in PARITY_SESSIONS:
+        ok = compare(sess) == 0
+        print(f"  [{'PASS' if ok else 'FAIL'}] session {sess!r}")
+        bad += 0 if ok else 1
     print("DIVERGENT lines (measured differences, documented in docs/EVAL_PARITY.md):")
     for line, why in DIVERGENT.items():
         n = compare(line)
         print(f"  [{'known' if n else 'now matches'}] {line!r}: {n} words — {why}")
-    print(f"eval-parity: {len(PARITY) - bad}/{len(PARITY)} parity lines match word for word")
+    total = len(PARITY) + len(PARITY_SESSIONS)
+    print(f"eval-parity: {total - bad}/{total} parity cases match word for word "
+          f"({len(PARITY)} lines + {len(PARITY_SESSIONS)} sessions)")
     return 0 if bad == 0 else 1
 
 

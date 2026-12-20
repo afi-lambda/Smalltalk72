@@ -470,7 +470,11 @@ def NUM23(m: Interp):
     m.trace.append("NUM23")
     a, b = _s16(m.a0), _s16(m.a1)
     if b == 0:
-        raise ST72Error("NUM23: divide by zero")
+        # Nova DIV overflow path (AC0 >= AC2, e.g. divisor 0) skips without changing
+        # AC1, which holds the numerator magnitude: the image shows 1 / 0 -> 1,
+        # 2 / 0 -> 2 (measured in nova_emulator).
+        m.a0 = a & 0xFFFF
+        return INTNR(m)
     q = abs(a) // abs(b)
     if (a < 0) != (b < 0):
         q = -q
@@ -545,7 +549,8 @@ def NUM27(m: Interp):
     m.trace.append("NUM27")
     a, b = _s16(m.a0), _s16(m.a1)
     if b == 0:
-        raise ST72Error("NUM27: mod by zero")
+        m.a0 = 0                                   # image shows 9 mod 0 -> 0 (DIV skips,
+        return INTNR(m)                            # residual stays 0)
     m.a0 = (a % abs(b)) & 0xFFFF
     return INTNR(m)
 
@@ -1405,6 +1410,7 @@ def EQ1(m: Interp):
 BOX_LEFT, BOX_RIGHT = 14, 496
 BOX_TOP, BOX_BOTTOM = 512, 682
 LINE_Y0, LINE_H, N_LINES = 528, 14, 11
+WINDOW_Y0, WINDOW_SLOTS = 514, 12     # scrollable text window: 12 slots of 14 rows (banner is slot 0)
 TEXT_X, PROMPT_X, OUT_X = 32, 16, 16
 PROMPT_BOX = [0o7740, 0o17760, 0o14060, 0o14060, 0o14060, 0o14060, 0o14060,
               0o14060, 0o34070, 0o57764, 0o107742, 0o172536, 0o25250, 0o17760]
@@ -1451,27 +1457,40 @@ def _draw_out_text(m: Interp, text: str, x: int, ybase: int) -> int:
 def compose_screen(m: Interp) -> list[int]:
     """Compose the whole 512x684 bitmap in m.screen from the model's lines:
 
-      rows 512..527   banner rows from st72_font.BANNER (includes the box top border)
+      rows 512..513   top border (stays fixed when the text scrolls)
       rows 512..683   box border: left cols 14-15, right cols 496-497, bottom 682-683
-      from row 528    one 14-row line per m.lines entry plus the input line being typed:
+      rows 514..681   the scrollable text window: 12 slots of 14 rows, WINDOW_SLOTS.
+                      Slot 0 starts as the banner (st72_font.BANNER at rows 512..527,
+                      which includes the top border); the rest are the model's lines
+                      plus the current input line.  When the logical list [banner] +
+                      lines + input is longer than 12 slots, the oldest entries scroll
+                      off the top (measured in nova_emulator: after six 2-line entries
+                      the window shows out1, in2, out2, ..., out6, prompt, with out1 at
+                      y=514).
                       input lines draw the prompt box glyph at x=16, chars from x=32
                       (image glyphs via CONVERT) and the do-it bar after the last char;
-                      output lines start at x=16."""
+                      output lines start at x=16 (negative numbers use _draw_out_text)."""
     m.screen = [0] * (SCREEN_H * RASTER)
-    for i, row in enumerate(st72_font.BANNER):
-        base = (BOX_TOP + i) * RASTER
-        m.screen[base:base + RASTER] = row
     for y in range(BOX_TOP, BOX_BOTTOM + 2):
         _set_pixel(m, BOX_LEFT, y)
         _set_pixel(m, BOX_LEFT + 1, y)
         _set_pixel(m, BOX_RIGHT, y)
         _set_pixel(m, BOX_RIGHT + 1, y)
     for x in range(BOX_LEFT, BOX_RIGHT + 2):
+        _set_pixel(m, x, BOX_TOP)
+        _set_pixel(m, x, BOX_TOP + 1)
         _set_pixel(m, x, BOX_BOTTOM)
         _set_pixel(m, x, BOX_BOTTOM + 1)
-    lines = list(m.lines) + [("in", m.cur, False)]
-    for i, (kind, text, bar) in enumerate(lines):
-        y = LINE_Y0 + i * LINE_H
+    items: list[Any] = [None] + list(m.lines) + [("in", m.cur, False)]
+    visible = items[-WINDOW_SLOTS:]
+    for slot, item in enumerate(visible):
+        if item is None:                             # banner still at the top
+            for i, row in enumerate(st72_font.BANNER):
+                base = (BOX_TOP + i) * RASTER
+                m.screen[base:base + RASTER] = row
+            continue
+        kind, text, bar = item
+        y = WINDOW_Y0 + slot * LINE_H
         if kind == "in":
             for r, w in enumerate(PROMPT_BOX):
                 if r >= LINE_H:
@@ -1522,8 +1541,8 @@ def press(m: Interp, ch: str) -> Interp:
         else:
             m.lines.append(("out", new, False))
         m.cur = ""
-        while len(m.lines) > N_LINES - 1:
-            m.lines.pop(0)
+        if len(m.lines) > 200:                       # keep the history bounded; the
+            del m.lines[:-200]                       # window shows the last 12 slots
     else:
         m.cur += new or ch
     compose_screen(m)
@@ -3518,20 +3537,23 @@ def main() -> int:
                    ok29))
 
     # 30. NUM27 mod: 7 mod 3 = 1, 9 mod 4 = 1; negative dividend 0-7 (65529) mod 3 = 2
-    #     (MODC: modulus - residual); mod by zero raises
+    #     (MODC: modulus - residual); mod by zero gives 0 and divide by zero gives the
+    #     numerator (Nova DIV overflow skip leaves AC1; measured in nova_emulator:
+    #     9 mod 0 -> 0, 1 / 0 -> 1, 2 / 0 -> 2)
     mmod = Interp("7 mod 3")
     mod1 = NUM1(mmod)
     mod2 = NUM1(Interp("9 mod 4"))
     mod3 = NUM1(Interp("65529 mod 3"))
-    mod0_raises = False
-    try:
-        NUM1(Interp("7 mod 0"))
-    except ST72Error:
-        mod0_raises = True
+    mod0 = NUM1(Interp("7 mod 0"))
+    div0a = NUM1(Interp("1 / 0"))
+    div0b = NUM1(Interp("2 / 0"))
     print(f"mod: 7 mod 3 -> {mod1}; 9 mod 4 -> {mod2}; 65529(-7) mod 3 -> {mod3}; "
-          f"mod 0 raises {mod0_raises}; trace {' -> '.join(mmod.trace)}")
-    checks.append(("mod: 7 mod 3 = 1, 9 mod 4 = 1, -7 mod 3 = 2, mod 0 errors",
-                   mod1 == 1 and mod2 == 1 and mod3 == 2 and mod0_raises
+          f"7 mod 0 -> {mod0}; 1 / 0 -> {div0a}; 2 / 0 -> {div0b}; "
+          f"trace {' -> '.join(mmod.trace)}")
+    checks.append(("mod: 7 mod 3 = 1, 9 mod 4 = 1, -7 mod 3 = 2, mod 0 -> 0; "
+                   "division by 0 -> numerator (image DIV overflow)",
+                   mod1 == 1 and mod2 == 1 and mod3 == 2 and mod0 == 0
+                   and div0a == 1 and div0b == 2
                    and "NUM27" in mmod.trace))
 
     # 31. logical ops &/ shift, &+ or, &* and, &- xor (CODE.SR NUM30..NUM33)
@@ -4555,6 +4577,31 @@ def main() -> int:
     checks.append(("negative output draws the image's 7-px bar and puts digits at x+10",
                    all(bar92) and not any(gap92) and px92(27, 552)
                    and not px92(16, 544)))
+
+    # 93. MOUSE DCB tab word, negative branch: SP 1,1 does not skip MOVR when the tab
+    #     word is negative (bit 15 set), so MOVR shifts it right one bit first
+    adj93a = _mouse_x_adjust(0o1040)
+    adj93b = _mouse_x_adjust(0x8100)               # negative (bit 15): MOVR >> 1
+    print(f"MOUSE tab adjust: 0o1040 -> {adj93a}; 0x8100 (MOVR branch) -> {adj93b}")
+    checks.append(("MOUSE DCB tab adjust handles the negative-tab MOVR branch",
+                   adj93a == 32 and adj93b == (lambda t: (((t & 0o17400) & 0xFF) << 8 | ((t & 0o17400) >> 8)) << 4 & 0xFFFF)((0x8100 >> 1) & 0x7FFF)))
+
+    # 94. scroll window: 12 slots starting at y=514 with the banner as slot 0; after
+    #     overflow the banner scrolls away and the oldest visible line sits at y=514
+    m94 = Interp()
+    m94.lines = [(("in", "3+4", True) if i % 2 == 0 else ("out", "7", False))
+                 for i in range(11)]                # 11 lines + input = 12 slots = 13 items
+    m94.cur = ""
+    compose_screen(m94)
+    def px94(x, y):
+        return (m94.screen[y * RASTER + x // 16] >> (15 - x % 16)) & 1
+    # banner text row 515 is gone (replaced by slot 0 = in line "3+4" prompt box/text)
+    banner95 = sum(1 for x in range(40, 160) if px94(x, 515))   # banner text area only
+    prompt_top = sum(1 for x in range(16, 32) if px94(x, 514))   # prompt box at y=514
+    print(f"scroll window: banner pixels at row 515 = {banner95}; "
+          f"slot0 prompt pixels at row 514 = {prompt_top}")
+    checks.append(("scroll window: banner scrolls away, oldest visible line at y=514",
+                   prompt_top > 0 and banner95 < 10))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

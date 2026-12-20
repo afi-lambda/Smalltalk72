@@ -250,13 +250,11 @@ def verify() -> int:
     checks.append(("screen layout equals nova_emulator's (banner, prompt, glyphs, result)",
                    ok3))
 
-    # 4. a line that raises in the model (divide by zero) is caught and shown as an
-    #    error line; a name alone is a harmless message (EVAL), not an error
+    # 4. a line that raises in the model (unbound name -> "symbol has no value.") is
+    #    caught and shown as an error line
     ok4 = True
     try:
-        d.press("1")
-        d.press("/")
-        d.press("0")
+        d.press("x")
         d.press("\\")
         ok4 = (d.lines[-1][0] == "out" and d.lines[-1][1].startswith("error:")
                and d.cur == "")
