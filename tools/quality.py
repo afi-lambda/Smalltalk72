@@ -60,6 +60,7 @@ SCOPE = [
     "tools/st72/constants.py",
     "tools/st72/model.py",
     "tools/st72/display.py",
+    "tools/st72/session.py",
     "tools/st72_handlers.py",
     "tools/st72_checks.py",
     # Phase 4 touched these tools too; they are kept at the zero floor.

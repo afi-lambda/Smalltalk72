@@ -18,9 +18,10 @@ if TOOLS not in sys.path:
 import st72.constants  # noqa: E402
 import st72.display  # noqa: E402
 import st72.model  # noqa: E402
+import st72.session  # noqa: E402
 import st72_handlers  # noqa: E402
 
-PACKAGE = (st72.constants, st72.display, st72.model)
+PACKAGE = (st72.constants, st72.display, st72.model, st72.session)
 #: Per-module path variables and typing flags; the façade has its own HERE, no ROOT,
 #: and does not re-export `TYPE_CHECKING`.
 NOT_REEXPORTED = {"HERE", "ROOT", "TYPE_CHECKING"}

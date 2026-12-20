@@ -5,8 +5,9 @@ The production code moved into the `st72` package in Phase 3 of
 `docs/PLAN_model_architecture.md`:
 
     tools/st72/constants.py   image/layout constants shared by model and renderer
-    tools/st72/model.py       Interp, data types, tokenizer/EVAL, dispatch, handlers
     tools/st72/display.py     framebuffer, glyph/pixel writes, presentation geometry
+    tools/st72/model.py       Interp, data types, tokenizer/EVAL, dispatch, handlers
+    tools/st72/session.py     console transaction (`press`)
 
 This module re-exports every name the old single-file module defined, from those
 modules, so existing callers (`st72_checks`, `st72_pygame`, `eval_parity`,
@@ -222,9 +223,10 @@ from st72.model import (  # noqa: E402,F401  - re-export (Phase 3 facade)
     dspch_dispatch,
     eval_number,
     keyboard_loop,
-    press,
     put_kb,
 )
+
+from st72.session import press  # noqa: E402,F401  - re-export (Phase 1 session home)
 
 
 def main() -> int:

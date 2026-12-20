@@ -3,7 +3,7 @@
 
 For each typed line, boot the real image in nova_emulator, type the characters at
 the keyboard queue and the do-it key, capture its 512x684 framebuffer; run the same
-keys through the Python model (st72.model.press: put_kb + keyboard_loop
+keys through the Python model (st72.session.press: put_kb + keyboard_loop
 + display composition) and compare the two bitmaps word for word.
 
 The model side is headless and imports no pygame: `model_screen` reads the display's

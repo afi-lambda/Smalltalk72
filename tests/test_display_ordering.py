@@ -37,9 +37,9 @@ from st72.model import (                     # noqa: E402
     FileState,
     XPAND,
     doit,
-    press,
     put_kb,
 )
+from st72.session import press              # noqa: E402
 
 
 class RecordingDisplay(Display):
@@ -355,4 +355,13 @@ def test_direct_doit_skips_the_console_transaction() -> None:
     assert m.last_result == 42                   # only press resets it
     assert m.value == 0
     assert m.display.error_frame() is None
-    assert "st72.session" not in sys.modules      # no console module is involved
+    # direct doit never loads the console module (fresh process: this test module
+    # itself imports press from st72.session above)
+    import subprocess
+    repo = os.path.dirname(TOOLS)
+    probe = ("import sys; sys.path.insert(0, 'tools'); "
+             "import st72.model as M; m = M.Interp(); M.doit(m, '6*7'); "
+             "print('st72.session' in sys.modules)")
+    out = subprocess.run([sys.executable, "-c", probe], cwd=repo, check=True,
+                         capture_output=True, text=True).stdout.strip()
+    assert out == "False"

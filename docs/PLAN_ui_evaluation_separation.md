@@ -1,8 +1,10 @@
 # Plan — UI/session separation: extract the `press` console transaction
 
-Hand-written; **Phase 0 done** (2026-12-20): the transaction is audited below and pinned
-by 8 characterization tests; `press` is still in `tools/st72/model.py` and no behaviour
-changed. Phase 1 (the move) not started. Source:
+Hand-written; **Phase 0 done** and **Phase 1 done** (2026-12-20): the transaction is
+audited below and pinned by 8 characterization tests; `press` now lives unchanged in
+`tools/st72/session.py` as an ordinary function, `tools/st72/model.py` no longer binds
+it, and no behaviour changed. Phase 2 (import-edge enforcement and ownership table) not
+started. Source:
 `docs/review/advice_ui_evaluation_separation.md` (openai/gpt-6.2-sol, high
 effort) and corrections/evidence in
 `docs/review/NOTES_ui_evaluation_separation.md`; brief:
@@ -196,7 +198,27 @@ Gate: `st72_handlers.py --verify` 99/99, `pytest tests/` 125 passed, `quality.py
 --verify` GREEN (full run; `--fast` skips only eval_parity).
 
 
-## Phase 1 — move `press`
+## Phase 1 — move `press` — **done**
+
+Moved 2026-12-20 without behaviour change: `tools/st72/session.py` defines `press`
+verbatim apart from its imports (`Frame`, `Interp`, `ST72Error`, `_tokenize`,
+`keyboard_loop`, `put_kb` from `st72.model`; it does not import `doit`, a front end or
+the façade). `model.py` no longer defines `press`; the façade re-exports
+`press` from `st72.session` (`st72_handlers.press is st72.session.press`,
+`st72_handlers.doit is st72.model.doit`, `st72_handlers.Interp is
+st72.model.Interp`). Direct importers updated (`tests/test_display_ordering.py`
+imports `press` from `st72.session`; `test_st72_package.py` includes `st72.session` in
+the façade-identity package tuple; `tools/eval_parity.py` docstring points at
+`st72.session.press`). The direct-`doit` characterization test checks the no-console
+import in a fresh subprocess because the test module itself now imports `press`.
+`tools/quality.py` scope includes `tools/st72/session.py` (zero ruff/mypy findings);
+`baseline_manifest.py` already globs `st72/*.py`, and the manifest was regenerated.
+`docs/ARCHITECTURE.md` §13 module map/dependency direction and the explicit `press`
+location in `docs/PYTHON_HANDLERS.md` were updated; `docs/README.md` plan row now says
+Phase 0 and Phase 1 done. Gates: compileall OK, ruff/mypy 0, 99/99 handlers, pytest
+125 passed, pygame 6/6, quality full GREEN 11/11 (35/35 eval parity), full
+manifest `--check` clean (only source hashes/size/lines and the new `st72/session.py`
+input entry changed; check IDs/order/results and all digests identical).
 
 1. Create `tools/st72/session.py` with the moved `press` body unchanged apart from
    imports. Import from `model.py` only what `press` actually calls (`put_kb`,

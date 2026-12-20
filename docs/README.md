@@ -11,7 +11,7 @@ contract) and `MISSING.md` (what the archive lacks).
 |---|---|
 | `ARCHITECTURE.md` | memory, activation record, evaluator, CODE dispatch, support libraries, Nova→Python map, gaps; §13 = Python model module map, rules, data flow, gates, parity-case recipe |
 | `PLAN_model_architecture.md` | the completed seven-phase architecture plan, decisions, deferred items, stop line |
-| `PLAN_ui_evaluation_separation.md` | next-step plan (not started): extract `press` as the console transaction; what stays in the model; stop line |
+| `PLAN_ui_evaluation_separation.md` | Phase 0 and Phase 1 done (`press` moved to `tools/st72/session.py`, no behaviour change); Phase 2 pending: import-edge enforcement and ownership table; stop line |
 | `PYTHON_HANDLERS.md` | how the CODE handlers are transliterated in `tools/st72/model.py` and how to verify them |
 | `EVAL_PARITY.md` | 35/35 typed-line/session parity cases against `nova_emulator`, word for word; error frame geometry |
 | `NEGATIVES.md` | what the model deliberately does not implement or simplifies, with evidence |

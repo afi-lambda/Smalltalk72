@@ -39,11 +39,12 @@ slot ownership.
 - `put_kb(m, ch)` writes into the 0o100-byte queue (PR `0o26133`, PW `0o26134`,
   both start `0o60`); `KBCKC` pops or returns `None`; `TTGETC` models the
   `0o26040` wait loop as an empty queue; `KYBD` waits (VALUE=0) or tests (VALUE=1).
-- `press(m, ch)` = `put_kb` + `keyboard_loop`, line bookkeeping on do-it
-  (`m.lines`, `m.cur`), then `m.display.compose(m.lines, m.cur)`; `ST72Error`
-  opens the error frame (`display.open_error_frame`). `doit` evaluates a line
-  and displays the result; `keyboard_loop` echoes each non-do-it key through
-  `DSPCH(echo=True)` and returns idle (`m.waiting`) when the queue is empty.
+- `press(m, ch)` (in `tools/st72/session.py`) = `put_kb` + `keyboard_loop`, line
+  bookkeeping on do-it (`m.lines`, `m.cur`), then
+  `m.display.compose(m.lines, m.cur)`; `ST72Error` opens the error frame
+  (`display.open_error_frame`). `doit` evaluates a line and displays the result;
+  `keyboard_loop` echoes each non-do-it key through `DSPCH(echo=True)` and returns
+  idle (`m.waiting`) when the queue is empty.
 - `Display.compose` draws the measured 512×684 layout: box border, text window of
   12 slots of 14 rows from y=514 (slot 0 = banner rows 512..527; oldest scrolls
   off, top border fixed), prompt box at x=16 / text from x=32 / results from x=16,

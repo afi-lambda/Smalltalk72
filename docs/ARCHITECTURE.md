@@ -345,7 +345,8 @@ evidence in `EVAL_PARITY.md`; implementation boundaries in `NEGATIVES.md`.
 |---|---|
 | `tools/st72/constants.py` | shared image/screen-layout constants; leaf (no local imports) |
 | `tools/st72/display.py` | synchronous `Display`: framebuffer, cursor, error frame, DSPCH frame cells, glyph/pixel writes, rectangle/turtle ops, layout/composition; imports `constants` and generated `st72_font` |
-| `tools/st72/model.py` | `Interp`, typed records (`MouseInput`, `FileState`, `FileHandle`, `TurtleState`), tokenizer/EVAL, dispatch, all 47 transliterated handlers, `press`/`doit`/`keyboard_loop`; imports `st72.display` |
+| `tools/st72/model.py` | `Interp`, typed records (`MouseInput`, `FileState`, `FileHandle`, `TurtleState`), tokenizer/EVAL, dispatch, all 47 transliterated handlers, `doit`/`keyboard_loop`; imports `st72.display` |
+| `tools/st72/session.py` | `press` console transaction (host key mapping, `put_kb`/`keyboard_loop`, transcript/error-frame continuation, `compose`); imports `st72.model` |
 | `tools/st72/__init__.py` | package marker (docstring only) |
 | `tools/st72_handlers.py` | compatibility façade + `--verify` CLI; re-exports package objects, defines no type (`Interp is st72.model.Interp`) |
 | `tools/st72_checks.py` | the 99 model checks (`run_all()`), one authoritative set for `--verify` and pytest |
@@ -365,7 +366,8 @@ narrow contracts. Generated model artifacts: `docs/review/manifest_model_baselin
 tools/st72/constants.py   leaf
 tools/st72/display.py     -> constants, st72_font
 tools/st72/model.py       -> display.Display, stdlib
-tools/st72_handlers.py    -> constants, display, model (st72_checks only in main())
+tools/st72/session.py     -> model (put_kb, keyboard_loop, _tokenize, Frame, ST72Error)
+tools/st72_handlers.py    -> constants, display, model, session (st72_checks only in main())
 tools/st72_checks.py      -> façade, st72_font, Display queries
 tests/                    -> package modules + façade (headless, no pygame)
 tools/st72_pygame.py      -> pygame, façade (event source + blitter only)
@@ -377,9 +379,12 @@ tools/quality.py          -> subprocesses + manifest (no model import)
 
 1. **Core never imports a concrete renderer, GUI or emulator.** `model.py` may
    import `Display` and stdlib only; never `pygame`, `st72_pygame`, `nova_emulator`.
-2. **Direction is UI → session → model/display.** The constructor `Interp(display=...)`
-   plus `press`/`keyboard_loop`/`doit` is the session seam; input enters through the
-   keyboard queue, and the model never calls a front end.
+2. **Direction is UI → session → model → display → constants.** `press` (in
+   `session.py`) is the typed-line console transaction; `doit` and `keyboard_loop`
+   stay in `model.py`; the constructor `Interp(display=...)` plus
+   `press`/`keyboard_loop`/`doit` is the session seam. Input enters through the
+   keyboard queue, the model never imports `session`, and the model never calls a
+   front end.
 3. **`Display` owns the framebuffer.** Glyph/pixel writes, clear/move/scroll,
    composition and geometry live behind narrow synchronous methods; the model keeps
    handler decisions (`DSPCH` mode meaning, ordering, register/buffer effects) and
@@ -400,7 +405,8 @@ tools/quality.py          -> subprocesses + manifest (no model import)
    (MKINSC/Instance) and 99 (DSPCH modes 1–8) are source-based model checks, not image
    parity; image parity is only `eval_parity.py` and `display_parity.py`.
 8. **Typing floor.** `mypy.ini` enables strict flags for `st72.constants`,
-   `st72.display`, `st72.model`; façade, checks and tools are typed at boundaries.
+   `st72.display`, `st72.model`; `st72.session`, façade, checks and tools are typed
+   at boundaries.
 
 `tools/quality.py` enforces rules 1, 3, 5 and the facade identity in a fresh process
 (AST/import/attribute/`Interp` slot probes) plus lint/type checks.

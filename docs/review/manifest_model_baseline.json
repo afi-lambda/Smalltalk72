@@ -4,17 +4,31 @@
   "tool": "tools/baseline_manifest.py",
   "schema": 1,
   "phase": "Phase 0 of docs/PLAN_model_architecture.md",
-  "generated_utc": "2026-12-20T17:18:20Z",
+  "generated_utc": "2026-12-20T19:59:16Z",
   "generator_sha256": "3279e8c6546cdf5fcdf6ddde484c66a1404e7616a8adf0fb8bbf1f2f596c6772",
   "runtime_python": "3.13.5"
  },
  "repo": {
   "root": "/home/alain/smalltalk72-nova-sources",
-  "head": "6c7b5f3943a273d48b81d7641cf7869152402a89",
+  "head": "0e91efff99d74435155711579d8fec78397e7406",
   "branch": "docs/image-recovery",
-  "describe": "st72-model-v1.0-10-g6c7b5f3",
+  "describe": "st72-model-v1.0-16-g0e91eff-dirty",
   "tags_at_head": [],
-  "dirty_files": []
+  "dirty_files": [
+   "M docs/ARCHITECTURE.md",
+   " M docs/PLAN_ui_evaluation_separation.md",
+   " M docs/PYTHON_HANDLERS.md",
+   " M docs/README.md",
+   " M docs/review/manifest_model_baseline.json",
+   " M tests/test_display_ordering.py",
+   " M tests/test_st72_package.py",
+   " M tools/eval_parity.py",
+   " M tools/quality.py",
+   " M tools/st72/__init__.py",
+   " M tools/st72/model.py",
+   " M tools/st72_handlers.py",
+   "?? tools/st72/session.py"
+  ]
  },
  "inputs": {
   "python": {
@@ -58,9 +72,9 @@
   "model_files": {
    "st72_handlers.py": {
     "path": "tools/st72_handlers.py",
-    "sha256": "b913f30c8e1445ea3e4ca439780aed58a6ba2bf90b989a68a5e4fbf6eb1ccb60",
-    "bytes": 4987,
-    "lines": 249
+    "sha256": "10611214c0948c53c51afd92d687e0e42d77b5ea9d8b558d1d1c1e124f25e2f7",
+    "bytes": 5123,
+    "lines": 251
    },
    "st72_checks.py": {
     "path": "tools/st72_checks.py",
@@ -76,8 +90,8 @@
    },
    "eval_parity.py": {
     "path": "tools/eval_parity.py",
-    "sha256": "4cb9a1aaeba75bfc42f8d9ccc1e58da0771bd4c0daefab21dca7f3189ce2fc83",
-    "bytes": 6158,
+    "sha256": "4755d104b25f26cf5fe1075822a2127171f362989a854615b1abbaa08c1a3038",
+    "bytes": 6160,
     "lines": 140
    },
    "display_parity.py": {
@@ -106,9 +120,9 @@
    },
    "st72/__init__.py": {
     "path": "tools/st72/__init__.py",
-    "sha256": "77cbef6559029ac71afdced2bd123e867c5919b4674d8f56cc07c7b00c8b122e",
-    "bytes": 759,
-    "lines": 14
+    "sha256": "574f484309553fc35e380432413b91bf27eb5ee7f968b70affa13eb74feec3fd",
+    "bytes": 844,
+    "lines": 15
    },
    "st72/constants.py": {
     "path": "tools/st72/constants.py",
@@ -124,9 +138,15 @@
    },
    "st72/model.py": {
     "path": "tools/st72/model.py",
-    "sha256": "caaf6f9de9a1585606d4cc9ea04b8faa4345c10f2c20de03968fb6168be706d0",
-    "bytes": 135584,
-    "lines": 3389
+    "sha256": "801a03df3feea44153c094223f5b2d230caa03be07c72d2e8b25c985b96e395d",
+    "bytes": 133351,
+    "lines": 3332
+   },
+   "st72/session.py": {
+    "path": "tools/st72/session.py",
+    "sha256": "cbcd4c26e8230b1048725bdd058d2d420cac5c5719bd6b340077cda54d6630c8",
+    "bytes": 2891,
+    "lines": 70
    }
   }
  },
@@ -144,7 +164,7 @@
  "checks": {
   "command": "/usr/bin/python3 tools/st72_handlers.py --verify",
   "returncode": 0,
-  "duration_s": 1.42,
+  "duration_s": 2.37,
   "summary_line": "99/99 st72-handlers checks passed",
   "total": 99,
   "passed": 99,
@@ -1828,7 +1848,7 @@
   "complete": true,
   "cases_total": 35,
   "cases_recorded": 35,
-  "duration_s": 80.6,
+  "duration_s": 151.7,
   "display_parity_point": {
    "source": "tools/display_parity.py (mirrored through the same helpers: st72_pygame.ModelDisplay vs eval_parity.emu_screen)",
    "keys": "3+4\\ (do-it = backslash)",
@@ -2186,12 +2206,12 @@
   ]
  },
  "timings_s": {
-  "inputs": 1.87,
+  "inputs": 2.78,
   "code_table": 0.0,
-  "checks": 1.59,
-  "slots": 0.04,
+  "checks": 2.62,
+  "slots": 0.25,
   "font": 0.0,
-  "framebuffer": 82.53,
-  "total": 86.07
+  "framebuffer": 154.73,
+  "total": 160.44
  }
 }
