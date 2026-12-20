@@ -4,7 +4,7 @@
 Boots the real emulator to the keyboard wait loop, types "3+4" and the do-it key,
 and compares its 512x684 framebuffer (nova memory at 0o124200) word for word with
 the bitmap the Python CODE-handler model itself composes
-(st72.display.compose_screen -> Interp.screen) for the same key sequence, reached through
+(display.compose -> the display framebuffer) for the same key sequence, reached through
 tools/st72_pygame.py ModelDisplay.press().
 
 Usage:
@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -35,11 +34,11 @@ def main() -> int:
         d.press(ch)
     ours = d.bitmap.words
 
-    # real emulator framebuffer for the same key sequence
-    sys.modules.setdefault("pygame", types.ModuleType("pygame"))
+    # real emulator framebuffer for the same key sequence (its front end imports pygame;
+    # no sys.modules stub: the model side above never imported it)
     if args.repo not in sys.path:
         sys.path.insert(0, args.repo)
-    import nova_emulator as ne
+    import nova_emulator as ne  # type: ignore[import-not-found]
     emu = ne.NovaEmulator(os.path.join(args.repo, "bkupmem.js"))
 
     def run_wait(limit: int = 400000) -> bool:

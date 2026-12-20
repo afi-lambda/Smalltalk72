@@ -4,7 +4,12 @@
 For each typed line, boot the real image in nova_emulator, type the characters at
 the keyboard queue and the do-it key, capture its 512x684 framebuffer; run the same
 keys through the Python model (st72.model.press: put_kb + keyboard_loop
-+ compose_screen) and compare the two bitmaps word for word.
++ display composition) and compare the two bitmaps word for word.
+
+The model side is headless and imports no pygame: `model_screen` reads the display's
+framebuffer through its observation accessor.  `nova_emulator` itself imports pygame
+for its own window class; that dependency is explicit here and no `sys.modules` stub
+is installed, so an accidental UI import in the model would be visible.
 
 Lines probed are the ones the image's keyboard loop accepts as a smalltalk message.
 Constructs that cannot be reached from typed keyboard input are NOT claimed as
@@ -19,7 +24,6 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -50,18 +54,19 @@ BIT = 0o124200
 
 
 def model_screen(line: str | list[str]) -> list[int]:
-    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     import st72_handlers as Hh
     lines = [line] if isinstance(line, str) else list(line)
     m = Hh.Interp()
     for ln in lines:
         for ch in ln + "\\":
             Hh.press(m, ch)
-    return list(m.screen)
+    return list(m.display.framebuffer())
 
 
 def emu_screen(line: str | list[str], repo: str) -> list[int]:
-    sys.modules.setdefault("pygame", types.ModuleType("pygame"))
+    # The emulator's own front end imports pygame; do that explicitly.  The model side
+    # above never does, and this runs in the same fresh process on purpose.
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     if repo not in sys.path:
         sys.path.insert(0, repo)
     import nova_emulator as ne  # type: ignore[import-not-found]

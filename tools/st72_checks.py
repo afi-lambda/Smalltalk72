@@ -773,16 +773,16 @@ def run_all() -> bool:
     msc = Interp()
     msc.frames.append(Frame("eval", [0, 16, 0, 1, 0o177777]))   # x=0 w=16 y=0 h=1 black
     STCLR(msc)
-    r1 = msc.screen[0]
+    r1 = msc.display.word(0)
     msc.frames[-1].args = [0, 16, 0, 1]                        # complement same rect
     STCMP(msc)
-    r2 = msc.screen[0]
+    r2 = msc.display.word(0)
     msc.frames[-1].args = [-8, 16, 0, 1, 0o177777]             # x=-8: left half clipped
     STCLR(msc)
-    r3 = msc.screen[0]
+    r3 = msc.display.word(0)
     msc.frames[-1].args = [0, 16, 0, 1, 0]
     STCLR(msc)
-    r4 = msc.screen[0]
+    r4 = msc.display.word(0)
     print(f"STCLR/STCMP: fill=0o{r1:o}, complement=0o{r2:o}, clipped(-8,w=16)=0o{r3:o}, "
           f"clear=0o{r4:o}")
     checks.append(("STCLR fills (black) / clears, STCMP complements, clipped to display",
@@ -791,13 +791,14 @@ def run_all() -> bool:
     # 52. STBLT / STBCL: move a block (mode 1 overlay), STBCL clears the source outside
     #     the destination overlap
     mmv = Interp()
-    mmv.screen[0] = 0b1010000000000000          # source pixels 0 and 2 set (x=0..7)
+    mmv.display.set_pixel(0, 0)                 # source pixels 0 and 2 set (x=0..7)
+    mmv.display.set_pixel(2, 0)
     mmv.frames.append(Frame("eval", [0, 8, 0, 1, 16, 0, 1]))    # move to x=16 overlay
     STBLT(mmv)
-    mv1 = mmv.screen[1]
+    mv1 = mmv.display.word(1)
     mmv.frames[-1].args = [0, 8, 0, 1, 8, 0, 1]                # STBCL to x=8
     STBCL(mmv)
-    mv2_src, mv2_dst = mmv.screen[0], mmv.screen[1]
+    mv2_src, mv2_dst = mmv.display.word(0), mmv.display.word(1)
     print(f"STBLT: dest word1=0o{mv1:o}; STBCL: src word0=0o{mv2_src:o}, "
           f"word1=0o{mv2_dst:o}")
     checks.append(("STBLT moves pixels (overlay), STBCL clears the source outside dest",
@@ -808,8 +809,8 @@ def run_all() -> bool:
     mcv = Interp()
     CONVERT(mcv, ord("3"), 16, 529)
     f3 = st72_font.FONT[ord("3")]
-    ok53 = all(mcv.screen[(529 + r) * 32 + 1] == f3[3][r] for r in range(f3[1]))
-    print(f"CONVERT: '3' at (16,529) word1 row0=0o{mcv.screen[529 * 32 + 1]:o} "
+    ok53 = all(mcv.display.word((529 + r) * 32 + 1) == f3[3][r] for r in range(f3[1]))
+    print(f"CONVERT: '3' at (16,529) word1 row0=0o{mcv.display.word(529 * 32 + 1):o} "
           f"(FONT row0=0o{f3[3][0]:o}), rows match: {ok53}")
     checks.append(("CONVERT blits the image glyph rows into m.screen at (x, y)", ok53))
 
@@ -817,17 +818,18 @@ def run_all() -> bool:
     mdr = Interp()
     doit(mdr, "7*7")
     f4, f9 = st72_font.FONT[ord("4")], st72_font.FONT[ord("9")]
-    ok54 = (mdr.out == ["49"] and mdr.scr_x == 16 + 8 + 8
-            and mdr.screen[543 * 32 + 2] == 0
-            and all(mdr.screen[(543 + r) * 32 + 1] == (f4[3][r] | (f9[3][r] >> 8))
+    ok54 = (mdr.out == ["49"] and mdr.display.cursor()[0] == 16 + 8 + 8
+            and mdr.display.word(543 * 32 + 2) == 0
+            and all(mdr.display.word((543 + r) * 32 + 1) == (f4[3][r] | (f9[3][r] >> 8))
                     for r in range(f4[1])))
     mde = Interp()
     put_kb(mde, ord("A"))
     keyboard_loop(mde)
-    ok54 = ok54 and mde.screen[543 * 32 + 1] != 0 and mde.scr_x == 16 + 9
-    print(f"DSPCH: screen row 543 word1=0o{mdr.screen[543 * 32 + 1]:o} "
-          f"word2=0o{mdr.screen[543 * 32 + 2]:o}, cursor x={mdr.scr_x}; "
-          f"echo 'A' word1=0o{mde.screen[543 * 32 + 1]:o} x={mde.scr_x}")
+    ok54 = (ok54 and mde.display.word(543 * 32 + 1) != 0
+            and mde.display.cursor()[0] == 16 + 9)
+    print(f"DSPCH: screen row 543 word1=0o{mdr.display.word(543 * 32 + 1):o} "
+          f"word2=0o{mdr.display.word(543 * 32 + 2):o}, cursor x={mdr.display.cursor()[0]}; "
+          f"echo 'A' word1=0o{mde.display.word(543 * 32 + 1):o} x={mde.display.cursor()[0]}")
     checks.append(("DSPCH draws its text into m.screen with CONVERT and advances x",
                    ok54))
 
@@ -871,7 +873,7 @@ def run_all() -> bool:
     mps = Interp()
     for ch in "3+4\\":
         press(mps, ch)
-    w = mps.screen
+    w = mps.display.framebuffer()
     wr = lambda y, wx: w[y * RASTER + wx]            # noqa: E731
     f7 = st72_font.FONT[ord("7")]
     ok56 = (mps.lines == [("in", "3+4", True), ("out", "7", False)] and mps.cur == ""
@@ -910,12 +912,12 @@ def run_all() -> bool:
 
     # 59. JUNTA: clears the display (m.screen blank)
     mj = Interp()
-    mj.screen[0] = 0o177777
-    mj.screen[1000] = 0o12345
+    mj.display.set_pixel(0, 0)
+    mj.display.set_pixel(0, 1)
     JUNTA(mj)
-    print(f"JUNTA: screen set words after clear -> {sum(1 for w in mj.screen if w)}")
+    print(f"JUNTA: screen set words after clear -> {sum(1 for w in mj.display.framebuffer() if w)}")
     checks.append(("JUNTA clears the model display (m.screen all zero)",
-                   all(w == 0 for w in mj.screen) and "JUNTA" in mj.trace))
+                   all(w == 0 for w in mj.display.framebuffer()) and "JUNTA" in mj.trace))
 
     # 60. XPAND: DHITE = max(MINHT 56, DHITE - arg)
     mh = Interp()
@@ -937,14 +939,14 @@ def run_all() -> bool:
     # 61. MOUSE: arg 0..7 buttons (word 0o177030 active low), 8 = X, 9 = Y, else MERR
     mm1 = Interp()
     mm1.frames.append(Frame("eval", [2]))
-    adj = _mouse_x_adjust(mm1.mouse_tab)
+    adj = _mouse_x_adjust(mm1.mouse.tab())
     b_up = MOUSE(mm1)                                 # no button down -> 0
-    mm1.mouse_btn = 0o177776                          # button 1 down (bit 0 low)
+    mm1.mouse.set_button(0o177776)                    # button 1 down (bit 0 low)
     mm1.frames[-1].args = [1]
     b1 = MOUSE(mm1)
     mm1.frames[-1].args = [2]
     b2 = MOUSE(mm1)
-    mm1.mouse_x, mm1.mouse_y = 123, 45
+    mm1.mouse.set_position(123, 45)
     mm1.frames[-1].args = [8]
     mx = MOUSE(mm1)
     mm1.frames[-1].args = [9]
@@ -971,7 +973,7 @@ def run_all() -> bool:
     mt.inst = st
     tr = TURTL(mt)
     def px(mm, x, y):
-        return bool(mm.screen[y * RASTER + x // 16] & (1 << (15 - x % 16)))
+        return mm.display.pixel(x, y)
     ok62 = (px(mt, 20, 10) and px(mt, 30, 10) and px(mt, 30, 15)
             and px(mt, 30, 20) and px(mt, 5, 40) and not px(mt, 20, 11)
             and st["DIREC"] == 90 and st["X"] == 5 and st["Y"] == 40
@@ -981,8 +983,8 @@ def run_all() -> bool:
     mt2 = Interp("go 20 .")
     mt2.inst = st2
     TURTL(mt2)
-    ok62 = ok62 and not any(mt2.screen) and st2["X"] == 30
-    print(f"TURTL: dir={st['DIREC']} pos=({st['X']},{st['Y']}); penup draws nothing={not any(mt2.screen)}")
+    ok62 = ok62 and not any(mt2.display.framebuffer()) and st2["X"] == 30
+    print(f"TURTL: dir={st['DIREC']} pos=({st['X']},{st['Y']}); penup draws nothing={not any(mt2.display.framebuffer())}")
     checks.append(("TURTL go/turn/goto draw into m.screen; pen up only moves",
                    ok62 and "TURTL" in mt.trace))
 
@@ -1340,8 +1342,8 @@ def run_all() -> bool:
     checks.append(("FALS displays false; doit runs EVAL (unbound x opens the error "
                    "frame with the message content)",
                    m80.lines[-1] == ("out", "false", False)
-                   and m80b.err_frame == {"err": "symbol has no value.",
-                                          "content": "x _ 5", "lines": []}
+                   and m80b.display.error_frame() == {"err": "symbol has no value.",
+                                                      "content": "x _ 5", "lines": []}
                    and m80b.lines[-1] == ("in", "x _ 5", True)
                    and "x" not in m80b.glob))
 
@@ -1352,7 +1354,7 @@ def run_all() -> bool:
     m81.inst = st81
     TURTL(m81)
     def px81(x, y):
-        return bool(m81.screen[y * RASTER + x // 16] & (1 << (15 - x % 16)))
+        return m81.display.pixel(x, y)
     print(f"TURTL FRM (10..20): drawn at 15={px81(15, 10)}, outside at 25={px81(25, 10)}")
     checks.append(("TURTL FRM frame clips the line at xmax",
                    px81(15, 10) and not px81(25, 10)
@@ -1503,7 +1505,7 @@ def run_all() -> bool:
     m92.cur = ""
     compose_screen(m92)
     def px92(x, y):
-        return (m92.screen[y * RASTER + x // 16] >> (15 - x % 16)) & 1
+        return m92.display.pixel(x, y)
     bar92 = [px92(x, 544) for x in range(18, 25)]     # line 1 at y=542: bar rows 544-545
     gap92 = [px92(x, 544) for x in (25, 26)]
     print(f"negative layout: bar {bar92}, gap {gap92}, digit x27 row552: {px92(27, 552)}")
@@ -1527,7 +1529,7 @@ def run_all() -> bool:
     m94.cur = ""
     compose_screen(m94)
     def px94(x, y):
-        return (m94.screen[y * RASTER + x // 16] >> (15 - x % 16)) & 1
+        return m94.display.pixel(x, y)
     # banner text row 515 is gone (replaced by slot 0 = in line "3+4" prompt box/text)
     banner95 = sum(1 for x in range(40, 160) if px94(x, 515))   # banner text area only
     prompt_top = sum(1 for x in range(16, 32) if px94(x, 514))   # prompt box at y=514
@@ -1543,16 +1545,17 @@ def run_all() -> bool:
     for ch in "x _ 5\\":
         press(m95, ch)
     def px95(x, y):
-        return (m95.screen[y * RASTER + x // 16] >> (15 - x % 16)) & 1
+        return m95.display.pixel(x, y)
     ok95 = (px95(62, 526) and px95(481, 669) and px95(62, 669) and px95(481, 526)
             and px95(118, 544) and px95(128, 544) and px95(68, 556)
             and not px95(40, 530))
+    ef95 = m95.display.error_frame()
     print(f"error frame: border={px95(62, 526)},{px95(481, 669)}; arrow="
-          f"{px95(118, 544)}; prompt={px95(68, 556)}; err_frame={m95.err_frame}")
+          f"{px95(118, 544)}; prompt={px95(68, 556)}; err_frame={ef95}")
     checks.append(("error frame draws the measured border, title line, cursor arrow "
                    "and inner prompt",
-                   bool(ok95) and m95.err_frame is not None
-                   and m95.err_frame["err"] == "symbol has no value."))
+                   bool(ok95) and ef95 is not None
+                   and ef95["err"] == "symbol has no value."))
 
     # 96. error frame continuation: the next do-it lines (and results) go inside the
     #     same frame, starting at y=input+28, and the main window is unchanged
@@ -1561,11 +1564,12 @@ def run_all() -> bool:
         press(m96, ch)
     for ch in "4+5\\":
         press(m96, ch)
-    print(f"error frame continuation: lines={m96.err_frame['lines'] if m96.err_frame else None}")
+    ef96 = m96.display.error_frame()
+    print(f"error frame continuation: lines={ef96['lines'] if ef96 else None}")
     checks.append(("error frame continues: next input/result append inside the frame",
-                   m96.err_frame is not None
-                   and m96.err_frame["lines"] == [("in", "4+5", True),
-                                                  ("out", "9", False)]
+                   ef96 is not None
+                   and ef96["lines"] == [("in", "4+5", True),
+                                         ("out", "9", False)]
                    and m96.lines == [("in", "x _ 5", True)]))
 
     # 97. FLOAT.SR decimal literals and display: up to 9 significant digits, always
@@ -1612,36 +1616,37 @@ def run_all() -> bool:
     #     Source-based model check, not image parity: exact DSPCH scan conversion was
     #     never recovered from the running image (docs/NEGATIVES.md).
     m99 = Interp()
-    d99 = m99.dsp
-    d99.frame = (16, 528, 300, 42)
-    d99.window = (0, 520, 512, 60)
-    d99.buf = "abc def"
-    d99.last = 7
+    m99.display.set_frame_rect((16, 528, 300, 42))
+    m99.display.set_window_rect((0, 520, 512, 60))
+    m99.display.set_frame_text("abc def")
+    m99.display.set_frame_last(7)
     r_show = dspch_dispatch(m99, 3)                 # SHOW
     r_scrol = dspch_dispatch(m99, 2)                # SCROL
-    d99.buf = "abc def"                             # restore content
-    d99.buf = "abc def\nl2"
+    m99.display.set_frame_text("abc def")           # restore content
+    m99.display.set_frame_text("abc def\nl2")
     r_tok = dspch_dispatch(m99, 6, 45, 528)         # FDTOK: 'def' is token 2
     r_chr = dspch_dispatch(m99, 7, 45, 528)         # FDCHR: index 4
     r_wrd = dspch_dispatch(m99, 8, 45, 528)         # FDWRD: index 4
-    d99.buf = ""
+    m99.display.set_frame_text("")
     r_nofind = dspch_dispatch(m99, 6, 45, 528)
-    d99.buf = "abc"
-    d99.window = (0, 0, 10, 10)
+    m99.display.set_frame_text("abc")
+    m99.display.set_window_rect((0, 0, 10, 10))
     r_offwin = dspch_dispatch(m99, 7, 45, 528)
-    d99.window = (0, 520, 512, 60)
-    d99.frame = (16, 528, 300, 42)
+    m99.display.set_window_rect((0, 520, 512, 60))
+    m99.display.set_frame_rect((16, 528, 300, 42))
     r_fcl = dspch_dispatch(m99, 4)                  # FCLER
     r_wcl = dspch_dispatch(m99, 5)                  # WCLER
     r_clr = dspch_dispatch(m99, 1)                  # CLEARS
     r_un = dspch_dispatch(m99, 9)                   # UNIMP
     print(f"DSPCH modes: show={r_show} scrol={r_scrol} tok={r_tok} chr={r_chr} "
           f"wrd={r_wrd} nofind={r_nofind} offwin={r_offwin} fcl={r_fcl} wcl={r_wcl} "
-          f"clr={r_clr} unimp={r_un} buf={d99.buf!r} last={d99.last}")
+          f"clr={r_clr} unimp={r_un} buf={m99.display.frame_text()!r} "
+          f"last={m99.display.frame_last()}")
     checks.append(("DSPCH modes 1-8: SHOW/SCROL/CLEARS and FCLER/WCLER replies; "
                    "FDTOK/FDCHR/FDWRD return the four-word vector",
                    r_show == 0 and r_scrol == 0 and r_fcl == 0 and r_wcl == 0
-                   and r_clr == 0 and r_un == -1 and d99.buf == "" and d99.last == 0
+                   and r_clr == 0 and r_un == -1 and m99.display.frame_text() == ""
+                   and m99.display.frame_last() == 0
                    and r_tok == [2, 41, 19, 528]      # a6 b8 c7 sp4 -> d at x=41
                    and r_chr == [4, 41, 7, 528]       # 'd' width 7
                    and r_wrd == [4, 41, 19, 528]      # 'def' 7+7+5

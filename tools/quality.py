@@ -62,6 +62,12 @@ SCOPE = [
     "tools/st72/display.py",
     "tools/st72_handlers.py",
     "tools/st72_checks.py",
+    # Phase 4 touched these tools too; they are kept at the zero floor.
+    "tools/st72_pygame.py",
+    "tools/eval_parity.py",
+    "tools/display_parity.py",
+    "tools/baseline_manifest.py",
+    "tools/quality.py",
 ]
 
 
@@ -288,6 +294,66 @@ def py_compile_step() -> dict:
     return step
 
 
+def architecture_step() -> dict:
+    """Phase 4 enforcement: core imports, framebuffer ownership, retired Interp fields.
+
+    Runs in a fresh interpreter: importing the model, display and checks must not pull
+    in pygame, the pygame front end or the emulator, and must build an Interp headless.
+    The AST checks run in that same process (no monkeypatching, no import shim).
+    """
+    probe = r'''
+import ast, os, sys
+root = os.getcwd()
+sys.path.insert(0, os.path.join(root, "tools"))
+core = ["tools/st72/__init__.py", "tools/st72/constants.py",
+        "tools/st72/model.py", "tools/st72/display.py",
+        "tools/st72_checks.py", "tools/st72_handlers.py"]
+forbidden = {"pygame", "st72_pygame", "nova_emulator"}
+retired = {"screen", "scr_x", "scr_y", "err_frame", "dsp",
+           "mouse_x", "mouse_y", "mouse_btn", "mouse_tab", "_words"}
+problems = []
+for rel in core:
+    with open(os.path.join(root, rel), encoding="utf-8") as f:
+        tree = ast.parse(f.read(), filename=rel)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            names = [node.module or ""]
+        else:
+            names = []
+        for name in names:
+            if name.split(".")[0] in forbidden:
+                problems.append(f"{rel}: imports {name}")
+    if rel != "tools/st72/display.py":
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Attribute) and node.attr in retired:
+                problems.append(f"{rel}:{node.lineno}: uses retired .{node.attr}")
+import st72.display, st72_checks, st72.model
+bad = sorted(set(getattr(st72.model.Interp, "__slots__", ())) & retired)
+if bad:
+    problems.append("Interp still owns " + ", ".join(bad))
+m = st72.model.Interp()
+m.display.framebuffer()
+ui = [n for n in ("pygame", "st72_pygame", "nova_emulator") if n in sys.modules]
+if ui:
+    problems.append("headless import pulled in " + ", ".join(ui))
+print("; ".join(problems) if problems else "zero forbidden imports, zero retired fields, zero external framebuffer writes")
+raise SystemExit(1 if problems else 0)
+'''
+    res = run([PY, "-c", probe], 120)
+    detail = (res["stdout"].strip().splitlines()[-1] if res["stdout"].strip()
+              else tail(res["text"]) or "no output")
+    return {
+        "name": "architecture",
+        "label": "architecture rules",
+        "command": "fresh python3: AST import/attribute checks + Interp slots",
+        "duration_s": res["duration_s"],
+        "status": "pass" if res["returncode"] == 0 else "fail",
+        "detail": detail if res["returncode"] == 0 else tail(res["text"], 4),
+    }
+
+
 def svg_step() -> dict:
     started = time.time()
     files = sorted(glob.glob(os.path.join(ROOT, "docs", "img", "*.svg")))
@@ -429,6 +495,7 @@ def main() -> int:
     steps.append(ruff_step())
     steps.append(mypy_step())
     steps.append(py_compile_step())
+    steps.append(architecture_step())
     for spec in GATES:
         steps.append(gate_step(spec, skip=bool(args.fast and spec.get("slow"))))
     steps.append(svg_step())

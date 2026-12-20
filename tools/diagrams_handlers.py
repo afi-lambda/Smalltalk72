@@ -392,8 +392,8 @@ def screen_and_trace(trace: list[str]) -> None:
           ["lines = [('in', '3+4', bar=True), ('out', '7', False)] + current input line 'cur'"],
           size=10.5)
     arrow(rx + rw // 2, 232, rx + rw // 2, 244)
-    boxes(b, rx, 244, rw, 74, BLUE_F, BLUE, "compose_screen() — the model composes the bitmap",
-          ["m.screen: banner rows from st72_font.BANNER; box border; m.lines + m.cur;",
+    boxes(b, rx, 244, rw, 74, BLUE_F, BLUE, "display.compose() — the model composes the bitmap",
+          ["display framebuffer: banner rows from st72_font.BANNER; box border; m.lines + m.cur;",
            "each line: prompt box glyph at x=16, glyphs via CONVERT (st72_font.FONT rows),",
            "result line at x=16, do-it bar; press(m, ch) does put_kb + loop + compose"], size=10.5)
     arrow(rx + rw // 2, 318, rx + rw // 2, 330)
@@ -551,7 +551,7 @@ def keyboard_doit(trace: list[str], m: H.Interp) -> None:
            "the '\\' key (and Return) is pushed as 10.",
            "The model's doit(m, line) evaluates the line with NUM1 (number, TAB1 operator, "
            "OPS jump table), stores m.last_result, and DSPCH appends the",
-           "result to m.out; the model composes its own 512×684 bitmap in m.screen, and "
+           "result to m.out; the model composes its own 512×684 bitmap in its display, and "
            "display_parity.py compares it with nova_emulator: 0 differing words."], size=10)
 
     open_svg(os.path.join(OUT, "keyboard-wait-doit.svg"), frame(
@@ -606,10 +606,10 @@ def keyboard_echo() -> None:
 
     boxes(b, 732, y1, 358, 128, WHITE, BLUE, "4 · DSPCH(echo=True) -> CONVERT",
           ["text = chr(v)              (v = m.a0 & 0xFFFF)",
-           "_draw_text(m, text):",
+           "m.display.draw_text(text):",
            "  for ch in text:",
-           "    CONVERT(m, ord(ch), m.scr_x, m.scr_y)",
-           "    m.scr_x += _glyph_width(ord(ch))",
+           "    m.display.convert(ord(ch), x, y)",
+           "    x += m.display.glyph_width(ord(ch))",
            "m.out += text",
            "blit uses st72_font.FONT glyph rows"], size=9.6)
 
@@ -620,9 +620,9 @@ def keyboard_echo() -> None:
 
     boxes(b, 478, y2, 612, 126, BLUE_F, BLUE, "5 · press(m, ch) after keyboard_loop()",
           ["code != 10  ->  m.cur += new or ch   (the typed line text)",
-           "compose_screen(m): draws the prompt box at x=16 and the typed",
+           "display.compose(m.lines, m.cur): draws the prompt box at x=16 and the typed",
            "text from x=32 on the current input row (y = 528, 542, ...),",
-           "then blits/recomposes the whole 512x684 m.screen bitmap",
+           "then rebuilds the whole 512x684 display framebuffer",
            "nothing is evaluated: the line is evaluated only on r == 10 (do-it)"], size=9.8)
 
     boxes(b, 30, y2, 420, 126, GREY_F, GREY_S, "6 · loop",
@@ -700,8 +700,8 @@ def keyboard_echo() -> None:
         "Keyboard loop: ordinary character (r != 10)",
         "What keyboard_loop does when a character other than the do-it key is typed: "
         "KYBD pops the code, m.buf appends chr(r), DSPCH(echo=True) blits the glyph via "
-        "CONVERT at (scr_x, scr_y), press adds it to m.cur and compose_screen recomposes "
-        "the bitmap; the loop returns to KYBD. Model: tools/st72/model.py "
+        "the display cursor, press adds it to m.cur and display.compose rebuilds the "
+        "bitmap; the loop returns to KYBD. Model: tools/st72/model.py "
         "keyboard_loop/DSPCH/press; trace in keyboard-wait-doit.svg.",
         W, Hh, b))
 

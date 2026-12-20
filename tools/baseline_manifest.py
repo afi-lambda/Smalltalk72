@@ -463,10 +463,8 @@ def framebuffer_section(emu_repo: str, limit: int | None,
                         with_display_point: bool) -> dict[str, Any]:
     import eval_parity as ep  # noqa: PLC0415 - existing comparison points
 
-    # The pygame front end must be imported before eval_parity.emu_screen runs:
-    # that helper installs an empty `pygame` stub via sys.modules.setdefault,
-    # and a later real import would then return the stub (display_parity.py
-    # imports st72_pygame first for the same reason).
+    # The pygame front end is imported for the display-parity point; eval_parity no
+    # longer installs a pygame stub (Phase 4), so import order no longer matters.
     display_point = None
     if with_display_point:
         import st72_pygame as P  # noqa: PLC0415
@@ -520,7 +518,7 @@ def framebuffer_section(emu_repo: str, limit: int | None,
     return {
         "source": "tools/eval_parity.py PARITY + PARITY_SESSIONS",
         "comparison_point": {
-            "model": "st72_handlers.press() sequence (Interp.screen)",
+            "model": "st72_handlers.press() sequence (Display framebuffer)",
             "emulator": "nova_emulator framebuffer words at 0o124200",
             "words_per_case": 32 * 684,
             "digest_method": ("sha256 of little-endian 16-bit words, row "

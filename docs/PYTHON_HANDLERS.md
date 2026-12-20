@@ -7,7 +7,9 @@ named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), regis
 code number: `HANDLERS = {0: X1, 1: RPT1, 2: READ1, 3: STRVE, 4: NUM1, …}` (56 slots).
 `dispatch(code, m)` is the image's `JMP @0,3`. The module lives in the `tools/st72/`
 package (Phase 3 of `docs/PLAN_model_architecture.md`); `tools/st72_handlers.py` is the
-compatibility facade that re-exports every name and keeps the `--verify` CLI.
+compatibility facade that re-exports every name and keeps the `--verify` CLI. Phase 4
+moved the framebuffer and presentation geometry into the synchronous `Display` object in
+`tools/st72/display.py`; `Interp` holds the model state plus `display` and `mouse` ports.
 
 The state object `Interp` holds what the Nova routine works on: the four ACs
 (`a0`..`a3`), the value cell, the input text (message stream) and a call trace.
@@ -39,17 +41,17 @@ docstring:
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
 | `FCODE(m)` | CODE 50, SMFCODE.SR `FCODEC` | the file-function escape (FTAB 1..24): model store `m.files` {name: `words`, `pos`, `ro`}, handle dict `m.inst`; modelled: 1 LKENT, 2 LOOK, 3/19 ENTR/ENTD, 4/5 SETRB/SETWB (page*256+char), 6 GETW, 7 PUTW, 10 FEOF, 11 REWIND, 12 FLUSH, 13 SETEOF, 14 FSHORT, 15 FDEL, 18 RELSET, 21/22 FRSEQ/FWSEQ (file ↔ `m.mem`), 23 RENM, 24 FEXIST, 8 FLODM / 9 FSAVM (`m.mem` snapshot as `[count, addr, val…]`, load returns `FALS`), 16 GETS / 17 PUTS (char words ↔ str/list); only 20 FPAGE (page I/O) raises "not modelled" |
-| `TURTL(m)` | CODE 21, TURTL.SR `TURTLC` | turtle graphics: instance dict in `m.inst` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`, optional `FRM` = `(xmin, xmax, ymin, ymax)` clipping frame); tokens `go <len>`, `goto <x> <y>`, `turn <deg>` drawn into `m.screen` (Bresenham, width 1..8, clipped to `FRM`); `.`/end → value = instance; pen up only moves |
-| `MOUSE(m)` | CODE 35, ALTINIT.SR `MOUSEC` | arg 0..7 → `(~m.mouse_btn) & arg` (word 0o177030 active low, default 0o177777), 8 → `m.mouse_x - _mouse_x_adjust(m.mouse_tab)` (DCB tab word 0o1040 → 32, as `MOUSEC XTAB`), 9 → `m.mouse_y`; negative/>9 → "Mouse arg not in range 0-9." |
+| `TURTL(m)` | CODE 21, TURTL.SR `TURTLC` | turtle graphics: instance dict in `m.inst` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`, optional `FRM` = `(xmin, xmax, ymin, ymax)` clipping frame); tokens `go <len>`, `goto <x> <y>`, `turn <deg>` drawn into the display framebuffer (Bresenham, width 1..8, clipped to `FRM`); `.`/end → value = instance; pen up only moves |
+| `MOUSE(m)` | CODE 35, ALTINIT.SR `MOUSEC` | arg 0..7 → `(~m.mouse.button()) & arg` (word 0o177030 active low, default 0o177777), 8 → `m.mouse.position()[0] - _mouse_x_adjust(m.mouse.tab())` (DCB tab word 0o1040 → 32, as `MOUSEC XTAB`), 9 → Y; negative/>9 → "Mouse arg not in range 0-9." |
 | `ONEWAY(m)` | CODE 33, BLAST.SR `ONEC` | transmit one Ethernet packet → model has no device: packet not sent, post code 0 |
 | `TWOWAY(m)` | CODE 34, BLAST.SR `TWOC` | send + start receiver → model: nothing sent/received, post code 0 |
 | `X1(m)` | CODE 0/23/41/44–49, COMM.SR `X1C` | unused CODE slots + out-of-range code numbers: `JSR @.QERR` "INVALID CODE ESCAPE." → raises `ST72Error` |
 | `VFLUSH(m)` | CODE 32, ALTINIT.SR `FLUSHC` | dummy in this build (`JMP @.EVAL`, no paging): no-op, value untouched |
-| `JUNTA(m)` | CODE 31, ALTINIT.SR `JUNTAC` | expand VMEM to fill the Alto / allocate + clear display: model clears `m.screen` (relocation not modelled) |
+| `JUNTA(m)` | CODE 31, ALTINIT.SR `JUNTAC` | expand VMEM to fill the Alto / allocate + clear display: model clears the display framebuffer (relocation not modelled) |
 | `XPAND(m)` | CODE 38, ALTINIT.SR `XPANDC` | display height: `m.dhite = max(56, m.dhite - arg)` (`MINHT=070`; default 684 rows) |
 | `SSCOD(m)` | CODE 40, SSCAN.SR `SSCODC` | substrector ops on Python str/list strectors, 1-based inclusive bounds clamped by `bound`: 0 fill, 1/2 find first/last byte, 3/4 find first/last non-byte (index or 0), 5/6 copy S2→S1 / S1→S2 (returns dest) |
-| `STCLR(m)` | CODE 52, CLEAR.SR `STCLRC` | clear/fill a display rectangle (5 args: x, width, y, height, clearvalue) on `m.screen` |
-| `STCMP(m)` | CODE 53, CLEAR.SR `STCMPC` | complement a display rectangle (4 args) on `m.screen` |
+| `STCLR(m)` | CODE 52, CLEAR.SR `STCLRC` | clear/fill a display rectangle (5 args: x, width, y, height, clearvalue) in the display framebuffer |
+| `STCMP(m)` | CODE 53, CLEAR.SR `STCMPC` | complement a display rectangle (4 args) in the display framebuffer |
 | `STBLT(m)` | CODE 54, BLKMV.SR `STBLTC` | move a block (7 args: sx, w, sy, h, dx, dy, mode; mode 0 clears dest, mode 1 overlay) |
 | `STBCL(m)` | CODE 55, BLKMV.SR `STBCLC` | move block and clear the source pixels outside the destination overlap |
 | `FILIN(m)` | CODE 16, `0o35460`, CRUTCH.SR `FILINC` | FILIN: ARG0 is a file name (string or dict `chars`/`name`); opens it, stores the text in `m.file_in`, `m.tget = "FGET"`; failure / non-atom → restores `TTGET` and raises "filin choked!" |
@@ -184,11 +186,12 @@ Also implemented in the model, with the same names as the routines:
 | `KBCKC(m)` | ALTINIT.SR `0o25772` | queue empty (PR = PW) → `None`; else return KBQ[PR] and advance PR |
 | `TTGETC(m)` | ALTINIT.SR `0o26037` | the wait loop `0o26040`–`0o26045`; in the model an empty queue = the CPU idling in this loop |
 | `KYBD(m)` | CODE 20, `0o2743`, CODE2.SR `KYBDC` | VALUE=0 waits (`TTGETC`), VALUE=1 tests (`KBCKC`, false → `FALS`); the character is interned by `INRET` and returned |
-| `press(m, ch)` | model loop with display | one key: `put_kb` + `keyboard_loop`, line bookkeeping on do-it (`m.lines`, `m.cur`), then `compose_screen(m)`; `ST72Error` → `m.err_frame = {"err", "content"}` (no error line), idle state |
-| `compose_screen(m)` | the image screen layout | fills `m.screen`: box border, then the scrollable text window (12 slots of 14 rows from y=514, slot 0 initially the banner from `st72_font.BANNER`; `[banner] + m.lines + input` longer than 12 scrolls the oldest entry off the top), 14-row lines (prompt box at x=16, chars from x=32, do-it bar, results from x=16 with `_draw_out_text` for negative numbers), glyphs via `CONVERT`; if `m.err_frame` draws the error frame via `_draw_error_frame` |
-| `_draw_error_frame(m, y_input)` | measured error frame | clears x=62..481 rows y-2..y+141, 2-px border, error text at (64, y_input), `vector:` at (64, y+14), 16x9 cursor arrow at x=118, message content at x=134; frame body lines (prompt box x=64, input text x=80, result x=64) from y+28, 8 slots; `err_frame["lines"]` continues across do-its |
-| `DSPCH(m, echo=False)` | CODE 51, `0o15532`, DSPCH.SR | displays AC0; a digit goes through the same `+` branch (`48 + digit`); other numbers in decimal with `-` for negatives (image results: `7*7` → `49`, `65` → `65`, `48+7` → `55`, `1-20` → `-19`); `echo=True` is the typed-character echo path (`'A'` shows `A`); the text is appended to `m.out` and drawn into `m.screen` through `CONVERT` at the glyph cursor (`m.scr_x`, `m.scr_y`, default result line x=16, row 543) |
-| `CONVERT(m, code, x, y)` | DSPCH.SR 0o15532 → 0o7110 → 0o15542; glyph table VMEM 0o41224 | blit the image glyph (`st72_font.FONT[code]`) into `m.screen` at pixel (x, y): row r, bit k (MSB leftmost) → pixel (x+k, y+r); `_draw_text` advances x by the glyph width |
+| `press(m, ch)` | model loop with display | one key: `put_kb` + `keyboard_loop`, line bookkeeping on do-it (`m.lines`, `m.cur`), then `m.display.compose(m.lines, m.cur)`; `ST72Error` → `m.display.open_error_frame(err, content)` (no error line), idle state |
+| `compose_screen(m)` | compatibility wrapper | `m.display.compose(m.lines, m.cur)` (see `Display.compose`) |
+| `Display.compose(lines, cur)` | the image screen layout | fills the display framebuffer: box border, then the scrollable text window (12 slots of 14 rows from y=514, slot 0 initially the banner from `st72_font.BANNER`; `[banner] + lines + input` longer than 12 scrolls the oldest entry off the top), 14-row lines (prompt box at x=16, chars from x=32, do-it bar, results from x=16 with negative-number `draw_out_text`), glyphs via `CONVERT`; if an error frame is open draws it via `_draw_error_frame` |
+| `Display._draw_error_frame(y_input, cur)` | measured error frame | clears x=62..481 rows y-2..y+141, 2-px border, error text at (64, y_input), `vector:` at (64, y+14), 16x9 cursor arrow at x=118, message content at x=134; frame body lines (prompt box x=64, input text x=80, result x=64) from y+28, 8 slots; `error_frame()["lines"]` continues across do-its |
+| `DSPCH(m, echo=False)` | CODE 51, `0o15532`, DSPCH.SR | displays AC0; a digit goes through the same `+` branch (`48 + digit`); other numbers in decimal with `-` for negatives (image results: `7*7` → `49`, `65` → `65`, `48+7` → `55`, `1-20` → `-19`); `echo=True` is the typed-character echo path (`'A'` shows `A`); the text is appended to `m.out` and drawn through `Display.draw_text` at the output cursor (`Display.cursor()`, default result line x=16, row 543) |
+| `Display.convert(code, x, y)` / `CONVERT(m, code, x, y)` | DSPCH.SR 0o15532 → 0o7110 → 0o15542; glyph table VMEM 0o41224 | blit the image glyph (`st72_font.FONT[code]`) into the framebuffer at pixel (x, y): row r, bit k (MSB leftmost) → pixel (x+k, y+r); `Display.draw_text` advances x by the glyph width; the module-level `CONVERT(m, ...)` is the compatibility wrapper |
 | `FALS`, `INRET` | cell `0o170`, CODE2.SR `INRET` | false value; `JSR @.INTN; JMP @.ERET` |
 | `doit(m, line)` | the do-it character (10) | evaluate the typed line with `NUM1`, display the result with `DSPCH` |
 | `keyboard_loop(m)` | idle loop | `KYBD` → echo `DSPCH` into the line buffer → on 10 `doit` → `KYBD` again; returns idle (`m.waiting`) when the queue is empty |

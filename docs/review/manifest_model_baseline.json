@@ -4,17 +4,39 @@
   "tool": "tools/baseline_manifest.py",
   "schema": 1,
   "phase": "Phase 0 of docs/PLAN_model_architecture.md",
-  "generated_utc": "2026-12-20T16:18:40Z",
-  "generator_sha256": "d53420332daaa50e60e292c8652064498acc81c887d53da04271688e33b906c6",
+  "generated_utc": "2026-12-20T16:43:10Z",
+  "generator_sha256": "3279e8c6546cdf5fcdf6ddde484c66a1404e7616a8adf0fb8bbf1f2f596c6772",
   "runtime_python": "3.13.5"
  },
  "repo": {
   "root": "/home/alain/smalltalk72-nova-sources",
-  "head": "c663f5b6d16bd63b8004889cb7b24b389aa193cc",
+  "head": "283204d7717038548f19ab74536afefb0bb0b68f",
   "branch": "docs/image-recovery",
-  "describe": "st72-model-v1.0-6-gc663f5b",
+  "describe": "st72-model-v1.0-7-g283204d-dirty",
   "tags_at_head": [],
-  "dirty_files": []
+  "dirty_files": [
+   "M docs/ARCHITECTURE.md",
+   " M docs/PLAN_model_architecture.md",
+   " M docs/PYTHON_HANDLERS.md",
+   " M docs/README.md",
+   " M docs/img/keyboard-echo.svg",
+   " M docs/img/keyboard-wait-doit.svg",
+   " M docs/img/screen-and-trace.svg",
+   " M docs/review/manifest_model_baseline.json",
+   " M tests/test_st72_package.py",
+   " M tools/baseline_manifest.py",
+   " M tools/diagrams_handlers.py",
+   " M tools/display_parity.py",
+   " M tools/eval_parity.py",
+   " M tools/quality.py",
+   " M tools/st72/__init__.py",
+   " M tools/st72/display.py",
+   " M tools/st72/model.py",
+   " M tools/st72_checks.py",
+   " M tools/st72_handlers.py",
+   " M tools/st72_pygame.py",
+   "?? tests/test_display_ordering.py"
+  ]
  },
  "inputs": {
   "python": {
@@ -58,15 +80,15 @@
   "model_files": {
    "st72_handlers.py": {
     "path": "tools/st72_handlers.py",
-    "sha256": "ee55f8332417c4b00e2ee691249345db30180e46ba72e9854ce995903f74465e",
-    "bytes": 4954,
-    "lines": 246
+    "sha256": "bc2be62da21e1c35967161e47c8262278a57ff7fca3b0d09afae8fb185168585",
+    "bytes": 4925,
+    "lines": 245
    },
    "st72_checks.py": {
     "path": "tools/st72_checks.py",
-    "sha256": "a2a71fbb211b1c22afe4e6a84cf3d90499547c13e706136f164afd397dc5a6de",
-    "bytes": 73201,
-    "lines": 1657
+    "sha256": "748e0a2fdc29c7c9f9ac1ae3ae5d827404fe43ce5fe1ab992e3dfa88ac13f543",
+    "bytes": 73575,
+    "lines": 1662
    },
    "st72_font.py": {
     "path": "tools/st72_font.py",
@@ -76,21 +98,21 @@
    },
    "eval_parity.py": {
     "path": "tools/eval_parity.py",
-    "sha256": "6e2cdc6d1ed07d5c69cfb991b86634e38b94e228e80092fcef591de357a42864",
-    "bytes": 5725,
-    "lines": 135
+    "sha256": "4cb9a1aaeba75bfc42f8d9ccc1e58da0771bd4c0daefab21dca7f3189ce2fc83",
+    "bytes": 6158,
+    "lines": 140
    },
    "display_parity.py": {
     "path": "tools/display_parity.py",
-    "sha256": "f051f7dfe0416afd98f2a9df52d3ba9ca3c7eb78b80567d3ad324b3abfeb3b7a",
-    "bytes": 2621,
-    "lines": 78
+    "sha256": "2d755790e386ab57296d43e16fc323109539f9b6b6851271f220103cad0409db",
+    "bytes": 2673,
+    "lines": 77
    },
    "st72_pygame.py": {
     "path": "tools/st72_pygame.py",
-    "sha256": "883a1f5948366d367b29cbd9849e74a35bd7ab80ed3ecbdd29997c08b9e24f0c",
-    "bytes": 13954,
-    "lines": 318
+    "sha256": "c7c7ac4c75d9d868de30bbe0a239730afdbfaa0620286492feb9ba3d4568b62a",
+    "bytes": 12826,
+    "lines": 286
    },
    "extract_font.py": {
     "path": "tools/extract_font.py",
@@ -106,9 +128,9 @@
    },
    "st72/__init__.py": {
     "path": "tools/st72/__init__.py",
-    "sha256": "3a9bda7dc96555ee24f058abe7db17c6ff5c08867bf205a7bebdf13b6b6b37ce",
-    "bytes": 666,
-    "lines": 13
+    "sha256": "77cbef6559029ac71afdced2bd123e867c5919b4674d8f56cc07c7b00c8b122e",
+    "bytes": 759,
+    "lines": 14
    },
    "st72/constants.py": {
     "path": "tools/st72/constants.py",
@@ -118,15 +140,15 @@
    },
    "st72/display.py": {
     "path": "tools/st72/display.py",
-    "sha256": "e8dc67380e5d0a55473107926dd2ff392de2f623fc8f4c37e0b61d30b72e8cc6",
-    "bytes": 14328,
-    "lines": 364
+    "sha256": "98e0143f0f60b6ce64aee9bc573ad51f2639b73490558f477098bfee2dbff586",
+    "bytes": 24583,
+    "lines": 591
    },
    "st72/model.py": {
     "path": "tools/st72/model.py",
-    "sha256": "ace7b97dc3b23047942b07ebcaeebef34acbe86439f0e5da9634a659ff25c5ee",
-    "bytes": 135045,
-    "lines": 3384
+    "sha256": "fa9283b30590ce6f36d1ada6b15a1d6d2b4c490d8b7939457729efea2dce6a7a",
+    "bytes": 133749,
+    "lines": 3348
    }
   }
  },
@@ -629,7 +651,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 803
+    "source_line": 804
    },
    {
     "index": 53,
@@ -638,7 +660,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 814
+    "source_line": 815
    },
    {
     "index": 54,
@@ -647,7 +669,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 831
+    "source_line": 833
    },
    {
     "index": 55,
@@ -656,7 +678,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 863
+    "source_line": 865
    },
    {
     "index": 56,
@@ -665,7 +687,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 887
+    "source_line": 889
    },
    {
     "index": 57,
@@ -674,7 +696,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 899
+    "source_line": 901
    },
    {
     "index": 58,
@@ -683,7 +705,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 908
+    "source_line": 910
    },
    {
     "index": 59,
@@ -692,7 +714,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 917
+    "source_line": 919
    },
    {
     "index": 60,
@@ -701,7 +723,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 933
+    "source_line": 935
    },
    {
     "index": 61,
@@ -710,7 +732,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 961
+    "source_line": 963
    },
    {
     "index": 62,
@@ -719,7 +741,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 986
+    "source_line": 988
    },
    {
     "index": 63,
@@ -728,7 +750,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 994
+    "source_line": 996
    },
    {
     "index": 64,
@@ -737,7 +759,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1034
+    "source_line": 1036
    },
    {
     "index": 65,
@@ -746,7 +768,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1071
+    "source_line": 1073
    },
    {
     "index": 66,
@@ -755,7 +777,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1099
+    "source_line": 1101
    },
    {
     "index": 67,
@@ -764,7 +786,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1125
+    "source_line": 1127
    },
    {
     "index": 68,
@@ -773,7 +795,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1150
+    "source_line": 1152
    },
    {
     "index": 69,
@@ -782,7 +804,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1175
+    "source_line": 1177
    },
    {
     "index": 70,
@@ -791,7 +813,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1197
+    "source_line": 1199
    },
    {
     "index": 71,
@@ -800,7 +822,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1223
+    "source_line": 1225
    },
    {
     "index": 72,
@@ -809,7 +831,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1238
+    "source_line": 1240
    },
    {
     "index": 73,
@@ -818,7 +840,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1248
+    "source_line": 1250
    },
    {
     "index": 74,
@@ -827,7 +849,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1256
+    "source_line": 1258
    },
    {
     "index": 75,
@@ -836,7 +858,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1269
+    "source_line": 1271
    },
    {
     "index": 76,
@@ -845,7 +867,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1278
+    "source_line": 1280
    },
    {
     "index": 77,
@@ -854,7 +876,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1298
+    "source_line": 1300
    },
    {
     "index": 78,
@@ -863,7 +885,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1314
+    "source_line": 1316
    },
    {
     "index": 79,
@@ -872,7 +894,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1326
+    "source_line": 1328
    },
    {
     "index": 80,
@@ -881,7 +903,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1340
+    "source_line": 1342
    },
    {
     "index": 81,
@@ -890,7 +912,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1357
+    "source_line": 1359
    },
    {
     "index": 82,
@@ -899,7 +921,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1376
+    "source_line": 1378
    },
    {
     "index": 83,
@@ -908,7 +930,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1393
+    "source_line": 1395
    },
    {
     "index": 84,
@@ -917,7 +939,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1405
+    "source_line": 1407
    },
    {
     "index": 85,
@@ -926,7 +948,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1417
+    "source_line": 1419
    },
    {
     "index": 86,
@@ -935,7 +957,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1440
+    "source_line": 1442
    },
    {
     "index": 87,
@@ -944,7 +966,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1452
+    "source_line": 1454
    },
    {
     "index": 88,
@@ -953,7 +975,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1465
+    "source_line": 1467
    },
    {
     "index": 89,
@@ -962,7 +984,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1477
+    "source_line": 1479
    },
    {
     "index": 90,
@@ -971,7 +993,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1487
+    "source_line": 1489
    },
    {
     "index": 91,
@@ -980,7 +1002,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 1496
+    "source_line": 1498
    },
    {
     "index": 92,
@@ -989,7 +1011,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 1510
+    "source_line": 1512
    },
    {
     "index": 93,
@@ -998,7 +1020,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1519
+    "source_line": 1521
    },
    {
     "index": 94,
@@ -1007,7 +1029,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1536
+    "source_line": 1538
    },
    {
     "index": 95,
@@ -1016,7 +1038,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 1552
+    "source_line": 1555
    },
    {
     "index": 96,
@@ -1025,7 +1047,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1565
+    "source_line": 1569
    },
    {
     "index": 97,
@@ -1034,7 +1056,7 @@
     "classification": "model",
     "source_evidence": "mentions-measurement",
     "result_at_baseline": "pass",
-    "source_line": 1583
+    "source_line": 1587
    },
    {
     "index": 98,
@@ -1043,7 +1065,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1605,
+    "source_line": 1609,
     "source_based_model_check": true,
     "parity_note": "source-based model check, not image parity (docs/NEGATIVES.md: MKINSC/Instance allocator; DSPCH modes 1-8)"
    },
@@ -1054,7 +1076,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1641,
+    "source_line": 1645,
     "source_based_model_check": true,
     "parity_note": "source-based model check, not image parity (docs/NEGATIVES.md: MKINSC/Instance allocator; DSPCH modes 1-8)"
    }
@@ -1820,7 +1842,7 @@
  "framebuffer": {
   "source": "tools/eval_parity.py PARITY + PARITY_SESSIONS",
   "comparison_point": {
-   "model": "st72_handlers.press() sequence (Interp.screen)",
+   "model": "st72_handlers.press() sequence (Display framebuffer)",
    "emulator": "nova_emulator framebuffer words at 0o124200",
    "words_per_case": 21888,
    "digest_method": "sha256 of little-endian 16-bit words, row major (32 words per row, 684 rows)"
@@ -1828,7 +1850,7 @@
   "complete": true,
   "cases_total": 35,
   "cases_recorded": 35,
-  "duration_s": 89.5,
+  "duration_s": 86.1,
   "display_parity_point": {
    "source": "tools/display_parity.py (mirrored through the same helpers: st72_pygame.ModelDisplay vs eval_parity.emu_screen)",
    "keys": "3+4\\ (do-it = backslash)",
@@ -2186,12 +2208,12 @@
   ]
  },
  "timings_s": {
-  "inputs": 1.87,
+  "inputs": 1.71,
   "code_table": 0.0,
-  "checks": 1.67,
-  "slots": 0.02,
+  "checks": 1.69,
+  "slots": 0.01,
   "font": 0.0,
-  "framebuffer": 91.61,
-  "total": 95.21
+  "framebuffer": 88.1,
+  "total": 91.55
  }
 }

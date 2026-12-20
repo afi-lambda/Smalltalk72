@@ -32,26 +32,7 @@ import os
 import re
 from typing import Any, Callable
 
-import st72_font                              # image glyph bitmaps (generated)
-
-from st72.constants import (
-    LINE_H,
-    RASTER,
-    SCREEN_H,
-)
-
-# The renderer is called synchronously by the handlers (Phase 3 keeps the current
-# display ownership; Phase 4 moves the framebuffer behind a display object).
-from st72.display import (
-    _draw_glyph_at,
-    _draw_out_text,
-    _draw_text,
-    _rect_apply,
-    _rect_move,
-    _set_pixel,
-    _turtle_line,
-    compose_screen,
-)
+from st72.display import Display
 
 HERE = os.path.dirname(os.path.abspath(__file__))   # tools/st72
 ROOT = os.path.dirname(os.path.dirname(HERE))       # repo root
@@ -154,37 +135,48 @@ class Instance:
         return f"Instance({name!r}, words={self.words!r})"
 
 
-class DspFrame:
-    """DSPCH.SR frame buffer state (the model's stand-in for BUF/BFLN/LAST and the
-    frame/window parameter cells).  `buf` is the frame text buffer, `last` the byte
-    pointer to the last good character, `frame`/`window` are (x0, y0, width,
-    height) rectangles on the 512x684 screen.  Modes 1..8 operate on these cells
-    as described in DSPCH.SR's header comment."""
+class MouseInput:
+    """The Alto mouse input port (ALTINIT.SR `MOUSEC`).
 
-    __slots__ = ("buf", "last", "frame", "window", "mood")
+    The model keeps the *decision* (MOUSE's arg range and QERR text); this object keeps
+    the input words and the read semantics: args 0..7 are `(~button) & arg` on the
+    active-low button word 0o177030, arg 8 is X minus the DCB tab-word adjustment, arg 9
+    is Y.  Front ends set position/button words; nothing in the model mutates them by
+    reading."""
+
+    __slots__ = ("_x", "_y", "_btn", "_tab")
 
     def __init__(self) -> None:
-        self.buf = ""
-        self.last = 0
-        self.frame: tuple[int, int, int, int] | None = None
-        self.window: tuple[int, int, int, int] | None = None
-        self.mood = 0
+        self._x = 0                       # Alto mouse X (emulator MOUSE_X_ADDR 0o424)
+        self._y = 0                       # Alto mouse Y (emulator MOUSE_Y_ADDR 0o425)
+        self._btn = 0o177777              # button word 0o177030, active low (no button)
+        self._tab = 0o1040                # DCB tab word: image DCB 0o72 word 1 = 0o1040
 
-    @staticmethod
-    def _rect_inter(a, b):
-        if a is None or b is None:
-            return None
-        ax, ay, aw, ah = a
-        bx, by, bw, bh = b
-        x0, y0 = max(ax, bx), max(ay, by)
-        x1, y1 = min(ax + aw, bx + bw), min(ay + ah, by + bh)
-        if x0 >= x1 or y0 >= y1:
-            return None
-        return (x0, y0, x1 - x0, y1 - y0)
+    def read(self, arg: int) -> int:
+        """MOUSEC's value for a 0..9 argument (the caller checks the range)."""
+        if arg < 8:
+            return (~self._btn) & arg & 0xFFFF      # COM 1,1 ; AND 1,0
+        if arg == 8:
+            return (self._x - _mouse_x_adjust(self._tab)) & 0xFFFF
+        return self._y & 0xFFFF
 
-    def __repr__(self) -> str:
-        return (f"DspFrame(buf={self.buf!r}, last={self.last}, frame={self.frame}, "
-                f"window={self.window}, mood={self.mood})")
+    def set_position(self, x: int, y: int) -> None:
+        self._x, self._y = x, y
+
+    def position(self) -> tuple[int, int]:
+        return self._x, self._y
+
+    def set_button(self, word: int) -> None:
+        self._btn = word
+
+    def button(self) -> int:
+        return self._btn
+
+    def set_tab(self, word: int) -> None:
+        self._tab = word
+
+    def tab(self) -> int:
+        return self._tab
 
 
 class Msg:
@@ -248,11 +240,10 @@ class Interp:
     __slots__ = ("a0", "a1", "a2", "a3", "value", "src", "pos", "out", "trace",
                  "kbq", "kbpr", "kbpw", "buf", "waiting", "cry", "skip",
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
-                 "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
-                 "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn", "files",
-                 "pc", "xeq_next", "msg", "mouse_tab", "atoms", "err_frame", "dsp")
+                 "halted", "tget", "file_in", "display", "mouse",
+                 "lines", "cur", "dhite", "files", "pc", "xeq_next", "msg", "atoms")
 
-    def __init__(self, src: str = "") -> None:
+    def __init__(self, src: str = "", display: Display | None = None) -> None:
         self.a0: Any = 0
         self.a1: Any = 0
         self.a2: Any = 0
@@ -278,23 +269,16 @@ class Interp:
         self.halted = False                    # STOP (CRUTCH.SR STOPC) returned to the host
         self.tget = "TTGET"                    # CRUTCH get-char pointer: TTGET or FGET
         self.file_in: str | None = None        # text of the file opened by FILIN
-        self.screen: list[int] = [0] * (684 * 32)  # display bitmap words (512x684)
-        self.scr_x = 16                        # glyph cursor: result line x=16, top row 543
-        self.scr_y = 543
+        self.display = display if display is not None else Display()   # framebuffer
         self.lines: list[tuple[str, str, bool]] = []   # completed lines (kind, text, bar)
         self.cur = ""                          # text of the input line being typed
         self.dhite = 684                       # .DHITE (cell 0o122): display height in rows
-        self.mouse_x = 0                       # Alto mouse X (emulator MOUSE_X_ADDR 0o424)
-        self.mouse_y = 0                       # Alto mouse Y (emulator MOUSE_Y_ADDR 0o425)
-        self.mouse_btn = 0o177777              # button word 0o177030, active low (no button)
-        self.mouse_tab = 0o1040                # DCB tab word: image DCB 0o72 word 1 = 0o1040
+        self.mouse = MouseInput()              # Alto mouse input port (MOUSE handler)
         self.files: dict[str, dict] = {}       # FCODE model file store: name -> file
         self.pc = 0                            # XEQ: address of the instruction word
         self.xeq_next: int | None = None       # XEQ: next PC returned by the word
         self.msg: Any = None                   # EVAL: the Msg stream being consumed (None = m.src)
         self.atoms: dict[str, Atom] = {}       # MKATOM intern table (name -> Atom), NATMS entries
-        self.err_frame: dict | None = None     # error display frame (measured from the image)
-        self.dsp = DspFrame()                  # DSPCH frame buffer state
 
 
 # --------------------------------------------------------------------- read helpers
@@ -1499,9 +1483,9 @@ def EQ1(m: Interp):
 
 def press(m: Interp, ch: str) -> Interp:
     """One key through the model: put_kb + keyboard_loop; the typed line and its
-    result (or an error line) become m.lines entries on do-it, and the screen bitmap
-    m.screen is recomposed.  On ST72Error the line shows "error: ..." and the
-    evaluator state is reset to idle (like a fresh Interp)."""
+    result (or an error line) become m.lines entries on do-it, and the display is
+    recomposed.  On ST72Error the line shows "error: ..." and the evaluator state is
+    reset to idle (like a fresh Interp)."""
     code = 10 if ch in ("\\", "\n") else ord(ch)
     before = len(m.out)
     err: Exception | None = None
@@ -1513,26 +1497,25 @@ def press(m: Interp, ch: str) -> Interp:
     new = "".join(m.out[before:])
     if code == 10:                                   # do-it: echo line, result line, new line
         typed = m.cur
-        if m.err_frame is not None:
+        if m.display.error_frame() is not None:
             # inside the open error frame: lines continue at y=input+28 (slot 0)
             if err is not None:
-                m.err_frame["lines"].append(("in", typed, True))
-                m.err_frame["lines"].append(("out", str(err), False))
+                m.display.add_error_line("in", typed, True)
+                m.display.add_error_line("out", str(err), False)
             else:
-                m.err_frame["lines"].append(("in", typed, True))
-                m.err_frame["lines"].append(("out", new, False))
+                m.display.add_error_line("in", typed, True)
+                m.display.add_error_line("out", new, False)
             m.buf = ""
             m.cur = ""
             m.out = []
             m.msg = None
-            compose_screen(m)
+            m.display.compose(m.lines, m.cur)
             return m
         m.lines.append(("in", typed, True))
         if err is not None:
             # the image prints the error at x=64 on the input row and opens the
             # "vector:" frame with the message content (no separate error line)
-            m.err_frame = {"err": str(err), "content": " ".join(_tokenize(typed)),
-                           "lines": []}
+            m.display.open_error_frame(str(err), " ".join(_tokenize(typed)))
             m.buf = ""
             m.cur = ""
             m.value = None
@@ -1544,14 +1527,14 @@ def press(m: Interp, ch: str) -> Interp:
             m.out = []
             m.msg = None
         else:
-            m.err_frame = None
+            m.display.close_error_frame()
             m.lines.append(("out", new, False))
         m.cur = ""
         if len(m.lines) > 200:                       # keep the history bounded; the
             del m.lines[:-200]                       # window shows the last 12 slots
     else:
         m.cur += new or ch
-    compose_screen(m)
+    m.display.compose(m.lines, m.cur)
     return m
 
 
@@ -1833,7 +1816,8 @@ def TURTL(m: Interp):
        Instance fields (TURTL.SR): STATE, PENDN (=0 pen up), COLOR (0 white, 1 black,
        2 xor), WIDTH (clamped 0..8), DIREC (0..359, up=270), X/FX, Y/FY, FRM.
     Model: the turtle instance is a dict in m.inst with those field names (PENDN,
-    COLOR, WIDTH, DIREC, X, FX, Y, FY); lines are rasterised into m.screen with
+    COLOR, WIDTH, DIREC, X, FX, Y, FY); lines are rasterised into the display
+    framebuffer with
     dx = cos(dir)*len, dy = sin(dir)*len (y grows downward, so up = 270);
     FX/FY hold the fractional part as a float; the Smalltalk clipping frame FRM is
     not applied.  With pen up (PENDN = 0) the turtle moves without drawing."""
@@ -1860,8 +1844,8 @@ def TURTL(m: Interp):
             y0 = st["Y"] + st["FY"]
             ddx, ddy = math.cos(rad) * dist, math.sin(rad) * dist
             if st["PENDN"] != 0:
-                _turtle_line(m, x0, y0, x0 + ddx, y0 + ddy, st["COLOR"], st["WIDTH"],
-                             st.get("FRM"))
+                m.display.turtle_line(x0, y0, x0 + ddx, y0 + ddy, st["COLOR"], st["WIDTH"],
+                                      st.get("FRM"))
             tot = x0 + ddx
             st["X"] = math.floor(tot)
             st["FX"] = tot - st["X"]
@@ -1875,8 +1859,8 @@ def TURTL(m: Interp):
             x0 = st["X"] + st["FX"]
             y0 = st["Y"] + st["FY"]
             if st["PENDN"] != 0:
-                _turtle_line(m, x0, y0, nx, ny, st["COLOR"], st["WIDTH"],
-                             st.get("FRM"))
+                m.display.turtle_line(x0, y0, nx, ny, st["COLOR"], st["WIDTH"],
+                                      st.get("FRM"))
             st["X"], st["FX"], st["Y"], st["FY"] = nx, 0, ny, 0   # GFINX/GFINY
             continue
         if tok == "turn":
@@ -1911,10 +1895,12 @@ def MOUSE(m: Interp):
                arg == 0 -> X: LDA 0,0,2 ; adjust by the DCB tab word
                else     -> Y: LDA 0,1,2
        MERR:   JSR @.QERR ; .TXT "Mouse arg not in range 0-9."
-    Model: arg 0..7 -> (~m.mouse_btn) & arg (button word 0o177030 is active low;
-    m.mouse_btn defaults to 0o177777 = no button down); arg 8 -> m.mouse_x minus the
-    DCB tab-word adjustment _mouse_x_adjust(m.mouse_tab) (image DCB word 1); arg 9 ->
-    m.mouse_y; other args (negative or > 9) raise the QERR text."""
+    Model: arg 0..7 -> (~button) & arg (button word 0o177030 is active low; the input
+    port's button defaults to 0o177777 = no button down); arg 8 -> mouse X minus the
+    DCB tab-word adjustment _mouse_x_adjust(tab) (image DCB word 1); arg 9 -> mouse Y;
+    other args (negative or > 9) raise the QERR text.  The read semantics live in
+    MouseInput.read; the arg range and QERR stay in the handler.
+    """
     m.trace.append("MOUSE")
     a = cur(m).args
     if not a:
@@ -1922,12 +1908,7 @@ def MOUSE(m: Interp):
     arg = _arg_int(a[0])
     if arg < 0 or arg > 9:
         raise ST72Error("Mouse arg not in range 0-9.")
-    if arg < 8:
-        res = (~m.mouse_btn) & arg & 0xFFFF      # COM 1,1 ; AND 1,0
-    elif arg == 8:
-        res = (m.mouse_x - _mouse_x_adjust(m.mouse_tab)) & 0xFFFF
-    else:
-        res = m.mouse_y & 0xFFFF
+    res = m.mouse.read(arg)
     m.a0 = res
     m.value = INTN(res)
     SVLI(m)
@@ -1993,9 +1974,10 @@ def JUNTA(m: Interp):
                JSR @.PNT ; CTABL-. ; JSRII .CLR ; .-.        ; clear the display
                EIR ; JMP @.EVAL
     Model: VMEM relocation/page 1 switching is not modelled (the model's memory is a
-    Python dict); the visible effect is the cleared display — m.screen is blanked."""
+    Python dict); the visible effect is the cleared display — the display bitmap is
+    blanked."""
     m.trace.append("JUNTA")
-    m.screen = [0] * (SCREEN_H * RASTER)
+    m.display.clear()
     return ERET(m)
 
 
@@ -2119,14 +2101,13 @@ def STCLR(m: Interp):
                mask the rectangle ; CLRTN ; JMP @.EVAL
        Clearvalue 0 = white, -1 = black (CLEAR.SR header comment).
     Model: the activation arguments are (x, width, y, height, clearvalue); the rectangle
-    is applied to m.screen (the model's 512x684 Alto bitmap words), clipped to the
-    display."""
+    is applied to the display framebuffer, clipped to the display."""
     m.trace.append("STCLR")
     a = cur(m).args
     if len(a) < 5:
         raise ST72Error("STCLR: needs 5 arguments (x, width, y, height, clearvalue)")
     x, w, y, h, val = (_arg_int(v) for v in a[:5])
-    _rect_apply(m, x, w, y, h, value=val)
+    m.display.fill_rect(x, w, y, h, value=val)
     return ERET(m)
 
 
@@ -2135,13 +2116,14 @@ def STCMP(m: Interp):
 
        STCMPC: NIL 0,0 ; STA 0,COMSW ; LDA 0,FOUR ; STA 0,MSCNT ; JMP BOTH
        (the common CLEARC path with the complement switch set; 4 arguments).
-    Model: arguments (x, width, y, height); the rectangle's pixels are XOR-ed in m.screen."""
+    Model: arguments (x, width, y, height); the rectangle's pixels are XOR-ed in the
+    display framebuffer."""
     m.trace.append("STCMP")
     a = cur(m).args
     if len(a) < 4:
         raise ST72Error("STCMP: needs 4 arguments (x, width, y, height)")
     x, w, y, h = (_arg_int(v) for v in a[:4])
-    _rect_apply(m, x, w, y, h, complement=True)
+    m.display.fill_rect(x, w, y, h, complement=True)
     return ERET(m)
 
 
@@ -2151,14 +2133,14 @@ def STBLT(m: Interp):
        BLKMV.SR header: 7 arguments — SRCEX, WDTH, SRCEY, HEIGHT, DESTX, DESTY, MODE;
        MODE 0 clears the destination before OR-ing the source (overwrite), MODE 1 does
        not (overlay).  STBLTC: 7 arguments from the activation record, then BLKMV.
-    Model: the move is applied to m.screen (read from a snapshot so overlapping moves
-    work like a block copy), clipped to the display."""
+    Model: the move is applied to the display framebuffer (read from a snapshot so
+    overlapping moves work like a block copy), clipped to the display."""
     m.trace.append("STBLT")
     a = cur(m).args
     if len(a) < 7:
         raise ST72Error("STBLT: needs 7 arguments (sx, w, sy, h, dx, dy, mode)")
     sx, w, sy, h, dx, dy, mode = (_arg_int(v) for v in a[:7])
-    _rect_move(m, sx, w, sy, dx, dy, h, mode, clear_source=False)
+    m.display.move_rect(sx, w, sy, dx, dy, h, mode, clear_source=False)
     return ERET(m)
 
 
@@ -2167,14 +2149,14 @@ def STBCL(m: Interp):
 
        BLKMV.SR: move-and-clear simply clears the portion of the source area not
        intersecting with the destination; same 7 arguments as STBLT.
-    Model: _rect_move with clear_source (source pixels outside the destination overlap
-    are cleared in m.screen)."""
+    Model: move_rect with clear_source (source pixels outside the destination overlap
+    are cleared in the display framebuffer)."""
     m.trace.append("STBCL")
     a = cur(m).args
     if len(a) < 7:
         raise ST72Error("STBCL: needs 7 arguments (sx, w, sy, h, dx, dy, mode)")
     sx, w, sy, h, dx, dy, mode = (_arg_int(v) for v in a[:7])
-    _rect_move(m, sx, w, sy, dx, dy, h, mode, clear_source=True)
+    m.display.move_rect(sx, w, sy, dx, dy, h, mode, clear_source=True)
     return ERET(m)
 
 
@@ -2995,7 +2977,7 @@ def DSPCH(m: Interp, echo: bool = False):
     m.trace.append("DSPCH")
     if not echo and isinstance(m.a0, FalsVal):
         m.out.append("false")
-        _draw_text(m, "false")
+        m.display.draw_text("false")
         return m.value
     if not echo and isinstance(m.a0, float):
         # FLOAT.SR decimal output: up to 9 significant digits, always with a point
@@ -3003,7 +2985,8 @@ def DSPCH(m: Interp, echo: bool = False):
         if "." not in ftext and "e" not in ftext and "E" not in ftext and "inf" not in ftext:
             ftext += ".0"
         m.out.append(ftext)
-        _draw_out_text(m, ftext, m.scr_x, m.scr_y)
+        x, y = m.display.cursor()
+        m.display.draw_out_text(ftext, x, y)
         return m.value
     v: int = m.a0 & 0xFFFF
     if echo:
@@ -3019,39 +3002,17 @@ def DSPCH(m: Interp, echo: bool = False):
             text = str(s)                       # decimal digits, '-' for negative
     m.out.append(text)
     if not echo and re.match(r"^-\d+$", text):
-        _draw_out_text(m, text, m.scr_x, m.scr_y)
+        x, y = m.display.cursor()
+        m.display.draw_out_text(text, x, y)
     else:
-        _draw_text(m, text)                     # CONVERT into m.screen at (scr_x, scr_y)
+        m.display.draw_text(text)               # CONVERT at the display cursor
     return m.value
 
 
-def _dsp_clear_rect(m: Interp, rect: tuple[int, int, int, int]) -> None:
-    x0, y0, w, h = rect
-    for y in range(max(0, y0), min(SCREEN_H, y0 + h)):
-        for x in range(max(0, x0), min(RASTER, x0 + w)):
-            _set_pixel(m, x, y, False)
-
-
-def _dsp_lines(d: DspFrame) -> list[str]:
-    return d.buf.split("\n") if d.buf else []
-
-
-def _dsp_layout(d: DspFrame) -> tuple[int, int, int]:
-    """Frame origin x, first baseline y and line height (14 rows in the model)."""
-    if d.frame is None:
-        return 16, 528, LINE_H
-    return d.frame[0], d.frame[1], LINE_H
-
-
-def _dsp_geom_char(line: str, x: int, x0: int) -> tuple[int, int, int] | None:
-    """Return (index, leftx, width) of the character at screen x, or None."""
-    cx = x0
-    for i, ch in enumerate(line):
-        w = 4 if ch == " " else (st72_font.FONT[ord(ch)][2] if ord(ch) in st72_font.FONT else 8)
-        if cx <= x < cx + w:
-            return i, cx, w
-        cx += w
-    return None
+def _dsp_lines(m: Interp) -> list[str]:
+    """The DSPCH frame buffer's lines (a query; the buffer stays in the display)."""
+    text = m.display.frame_text()
+    return text.split("\n") if text else []
 
 
 def CLEARS(m: Interp):
@@ -3059,11 +3020,11 @@ def CLEARS(m: Interp):
     CY; JSRII .FCLR (clear the frame).  Model: reset buffer/last and clear the
     frame rectangle; reply 0."""
     m.trace.append("CLEARS")
-    d = m.dsp
-    d.buf = ""
-    d.last = 0
-    if d.frame is not None:
-        _dsp_clear_rect(m, d.frame)
+    m.display.set_frame_text("")
+    m.display.set_frame_last(0)
+    frame = m.display.frame_rect()
+    if frame is not None:
+        m.display.clear_rect_clipped(frame)
     return 0
 
 
@@ -3072,14 +3033,14 @@ def SCROL(m: Interp):
     the remainder up one line (the header comment's SCROL description).  Model:
     drop the first line of buf; reply 0."""
     m.trace.append("SCROL")
-    d = m.dsp
-    lines = _dsp_lines(d)
+    lines = _dsp_lines(m)
     if len(lines) > 1:
-        d.buf = "\n".join(lines[1:])
-        d.last = len(d.buf)
+        buf = "\n".join(lines[1:])
+        m.display.set_frame_text(buf)
+        m.display.set_frame_last(len(buf))
     else:
-        d.buf = ""
-        d.last = 0
+        m.display.set_frame_text("")
+        m.display.set_frame_last(0)
     return 0
 
 
@@ -3088,16 +3049,15 @@ def SHOW(m: Interp):
     to LAST through JSRII .PSTG (model: draw each line with the image glyphs into
     the frame rectangle); reply 0."""
     m.trace.append("SHOW")
-    d = m.dsp
-    x0, y0, lh = _dsp_layout(d)
-    for li, line in enumerate(_dsp_lines(d)):
+    x0, y0, lh = m.display.frame_layout()
+    for li, line in enumerate(_dsp_lines(m)):
         x = x0
         y = y0 + li * lh
         for ch in line:
             if ch == " ":
                 x += 4
             else:
-                x = _draw_glyph_at(m, ord(ch), x, y)
+                x = m.display.draw_glyph(ord(ch), x, y)
     return 0
 
 
@@ -3107,17 +3067,18 @@ def FCLER(m: Interp):
     clearing done; 1 no intersection window/display; 2 no intersection window/
     frame.  Model: frame/window rectangles on the 512x684 display."""
     m.trace.append("FCLER")
-    d = m.dsp
-    screen = (0, 0, RASTER, SCREEN_H)
-    if d.frame is None:
+    screen = m.display.screen_rect()
+    frame = m.display.frame_rect()
+    if frame is None:
         return 2
-    if d.window is not None and DspFrame._rect_inter(d.window, screen) is None:
+    window = m.display.window_rect()
+    if window is not None and m.display.rect_intersection(window, screen) is None:
         return 1
-    win = d.window if d.window is not None else screen
-    inter = DspFrame._rect_inter(d.frame, win)
+    win = window if window is not None else screen
+    inter = m.display.rect_intersection(frame, win)
     if inter is None:
         return 2
-    _dsp_clear_rect(m, inter)
+    m.display.clear_rect_clipped(inter)
     return 0
 
 
@@ -3126,14 +3087,14 @@ def WCLER(m: Interp):
     Replies: 0 cleared; 1 no intersection window/display.  Model: clear the
     window rectangle clipped to the screen."""
     m.trace.append("WCLER")
-    d = m.dsp
-    screen = (0, 0, RASTER, SCREEN_H)
-    if d.window is None:
+    window = m.display.window_rect()
+    screen = m.display.screen_rect()
+    if window is None:
         return 1
-    inter = DspFrame._rect_inter(d.window, screen)
+    inter = m.display.rect_intersection(window, screen)
     if inter is None:
         return 1
-    _dsp_clear_rect(m, inter)
+    m.display.clear_rect_clipped(inter)
     return 0
 
 
@@ -3147,11 +3108,11 @@ def _dsp_find(m: Interp, kind: str, x: int, y: int):
       VEC[2]=left x, VEC[3]=width, VEC[4]=top y
     Not found -> VEC[1] = -1 (the image's not-found reply); -2 is the mouse-off-
     window reply (SHOWC NTIN: RTNC=-2 when the mouse is outside the window)."""
-    d = m.dsp
-    x0, y0, lh = _dsp_layout(d)
-    if d.window is not None and DspFrame._rect_inter(d.window, (x, y, 1, 1)) is None:
+    x0, y0, lh = m.display.frame_layout()
+    window = m.display.window_rect()
+    if window is not None and m.display.rect_intersection(window, (x, y, 1, 1)) is None:
         return [-2, 0, 0, 0]
-    lines = _dsp_lines(d)
+    lines = _dsp_lines(m)
     if not lines:
         return [-1, 0, 0, 0]
     li = (y - y0) // lh
@@ -3159,7 +3120,7 @@ def _dsp_find(m: Interp, kind: str, x: int, y: int):
         return [-1, 0, 0, 0]
     line = lines[li]
     top = y0 + li * lh
-    g = _dsp_geom_char(line, x, x0)
+    g = m.display.char_cell(line, x, x0)
     if g is None:
         return [-1, 0, 0, 0]
     i, cx, w = g
@@ -3179,10 +3140,10 @@ def _dsp_find(m: Interp, kind: str, x: int, y: int):
         b += 1
     left = x0
     for ch in line[:a]:
-        left += 4 if ch == " " else (st72_font.FONT[ord(ch)][2] if ord(ch) in st72_font.FONT else 8)
+        left += m.display.char_width(ch)
     width = 0
     for ch in line[a:b + 1]:
-        width += 4 if ch == " " else (st72_font.FONT[ord(ch)][2] if ord(ch) in st72_font.FONT else 8)
+        width += m.display.char_width(ch)
     if kind == "word":
         return [a, left, width, top]
     # token count: tokens before this one + 1
@@ -3203,23 +3164,26 @@ def _dsp_find(m: Interp, kind: str, x: int, y: int):
 def FDTOK(m: Interp):
     """DSPCH.SR `FDTOKC` (mode 6): set the token switch, call ALL (GTMES -> SHOWC);
     returns VEC[tokcnt, leftx, width, topy].  Model: `_dsp_find(..., 'token', x, y)`
-    with args from m.dsp.x/y or m.mouse_x/mouse_y."""
+    with args from the mouse input port (the display keeps the frame cells)."""
     m.trace.append("FDTOK")
-    return _dsp_find(m, "token", getattr(m, "mouse_x", 0), getattr(m, "mouse_y", 0))
+    x, y = m.mouse.position()
+    return _dsp_find(m, "token", x, y)
 
 
 def FDCHR(m: Interp):
     """DSPCH.SR `FDCHRC` (mode 7): set the find-char switch, call ALL; returns
     VEC[subscript, leftx, width, topy]."""
     m.trace.append("FDCHR")
-    return _dsp_find(m, "char", getattr(m, "mouse_x", 0), getattr(m, "mouse_y", 0))
+    x, y = m.mouse.position()
+    return _dsp_find(m, "char", x, y)
 
 
 def FDWRD(m: Interp):
     """DSPCH.SR `FDWRDC` (mode 8): set the word switch, call ALL; returns
     VEC[subscript of first char, leftx, width, topy]."""
     m.trace.append("FDWRD")
-    return _dsp_find(m, "word", getattr(m, "mouse_x", 0), getattr(m, "mouse_y", 0))
+    x, y = m.mouse.position()
+    return _dsp_find(m, "word", x, y)
 
 
 DSPCH_MODES = {0: "DODSP", 1: "CLEARS", 2: "SCROL", 3: "SHOW", 4: "FCLER",
@@ -3249,13 +3213,13 @@ def dspch_dispatch(m: Interp, mode: int, x: int = 0, y: int = 0):
     if mode == 5:
         return WCLER(m)
     if mode == 6:
-        m.mouse_x, m.mouse_y = x, y
+        m.mouse.set_position(x, y)
         return FDTOK(m)
     if mode == 7:
-        m.mouse_x, m.mouse_y = x, y
+        m.mouse.set_position(x, y)
         return FDCHR(m)
     if mode == 8:
-        m.mouse_x, m.mouse_y = x, y
+        m.mouse.set_position(x, y)
         return FDWRD(m)
     m.trace.append("UNIMP")
     return -1

@@ -54,11 +54,16 @@ def test_facade_reexports_the_same_objects() -> None:
 
 def test_types_have_the_package_as_their_module() -> None:
     """The model types are the package's types (no `__main__`/façade duplicates)."""
-    for name in ("ST72Error", "FalsVal", "Atom", "Template", "Instance", "DspFrame",
+    for name in ("ST72Error", "FalsVal", "Atom", "Template", "Instance",
                  "Msg", "Frame", "Interp"):
         cls = getattr(st72_handlers, name)
         assert cls is getattr(st72.model, name), name
         assert cls.__module__ == "st72.model", (name, cls.__module__)
+    # Phase 4: the display owns the DSPCH frame cells; DspFrame is a display type.
+    for name in ("Display", "DspFrame"):
+        cls = getattr(st72_handlers, name)
+        assert cls is getattr(st72.display, name), name
+        assert cls.__module__ == "st72.display", (name, cls.__module__)
 
 
 def test_facade_defines_no_model_type() -> None:

@@ -5,11 +5,12 @@ effort) and its corrections in `docs/review/NOTES_model_architecture.md`. Status
 **done** at `52a76d2` (baseline manifest, `tools/quality.py`, `docs/ARCHITECTURE.md` §13);
 Phase 1 **done and committed** at `caf0b70` (the 99 checks are in `tools/st72_checks.py`,
 the pytest adapter is under `tests/`); Phase 2 **done and committed** at `62486c9`
-(ruff 0, mypy clean, `quality.py --verify` GREEN); Phase 3 **done in the working tree
-above `62486c9`** (production code in the `tools/st72/` package, `tools/st72_handlers.py`
-kept as an explicit compatibility facade + CLI, manifest and every gate unchanged);
-Phases 4–6 not started. The plan was written against `7eb2d49` (tag `st72-model-v1.0` is
-`bdf4ec3`).
+(ruff 0, mypy clean, `quality.py --verify` GREEN); Phase 3 **done and committed** at `283204d` (production code in the `tools/st72/`
+package, `tools/st72_handlers.py` kept as an explicit compatibility facade + CLI, manifest
+and every gate unchanged); Phase 4 **applied in the working tree above `283204d`**
+(synchronous display ownership, no screen fields on `Interp`, no pygame shim, ordering
+tests + architecture gate; manifest and every digest unchanged); Phases 5–6 not started.
+The plan was written against `7eb2d49` (tag `st72-model-v1.0` is `bdf4ec3`).
 
 Ground rules: the image / `nova_emulator` framebuffer is the parity target and does not
 change; every phase keeps all gates green (99/99 checks, 6/6 pygame, display parity PASS,
@@ -283,6 +284,42 @@ Acceptance:
 - Architecture checks: **zero** core imports of concrete renderer/GUI; **zero**
   framebuffer writes outside the renderer; `Interp` has no screen fields.
 - `tools/quality.py --verify` enforces these via import/attribute checks.
+
+**Done (working tree above `283204d`).** `tools/st72/display.py` now defines the
+synchronous `Display` object: it owns the framebuffer, the output cursor, the error frame
+and the DSPCH frame/window cells behind specific methods/queries (`draw_text`,
+`draw_glyph`/`convert`, `set_pixel`, `fill_rect`, `move_rect`, `turtle_line`, `clear`,
+`compose`, `framebuffer`/`word`/`pixel`/`cursor`, `frame_*`/`window_rect`/`frame_layout`/
+`char_cell`, `error_frame`/`open_error_frame`/`add_error_line`/`close_error_frame`).
+`DspFrame` moved to the display as its private frame-cell record; the module-level
+functions remain only as compatibility wrappers for the façade.
+
+`Interp` lost `screen`, `scr_x`/`scr_y`, `err_frame`, `dsp`, `mouse_x`/`mouse_y`/
+`mouse_btn`/`mouse_tab`; it has `display` and a small `MouseInput` read port (`m.mouse`)
+with `read(arg)` preserving MOUSE's active-low/tab-adjust semantics. `press` and `doit`
+remain the entry points and their state transitions, line bookkeeping and compose points
+are byte-for-byte the same; `display.compose(m.lines, m.cur)` replaces `compose_screen` and
+keeps the deliberately visible partial error output and frame anchoring. `DSPCH` mode
+semantics stay in the model (`CLEARS`/`SCROL`/`SHOW`/`FCLER`/`WCLER`/`FDTOK`/`FDCHR`/
+`FDWRD`), split from the cells they operate on.
+
+Front ends: `st72_pygame` is an event source + blitter only (its duplicate `Bitmap`
+drawing code is gone; it resyncs to `display.framebuffer()`), and `eval_parity.py` /
+`display_parity.py` no longer install a `sys.modules["pygame"]` stub; the emulator side
+imports real pygame explicitly. `quality.py --verify` gained an architecture step in a
+fresh process: zero forbidden core imports (`pygame`/`st72_pygame`/`nova_emulator`), zero
+retired screen-field / `_words` attribute uses outside `display.py`, and an `Interp` slot
+check. The lint/type scope now lists every touched tool. `tests/test_display_ordering.py`
+adds three seam tests (echo before result, error-frame continuation/close, pixel/clear
+visible at the next read/compose point) using an injected recording `Display`.
+
+Verified: `--verify` 99/99; pytest 107 passed; pygame 6/6; display parity 0 differing;
+eval parity 35/35; recovery 7/7; SVGs parse; full `quality.py --verify` GREEN 11/11.
+`tools/diagrams_handlers.py` was updated for the display wording and its six SVGs
+regenerated (text-only diff). The manifest was regenerated with `--write`; check
+IDs/descriptions/order/results/`checks.digest`, slots digest, code-table/font/banner
+digests, all 35 framebuffer case digests and the display-parity digests are identical
+(only source lines, file hashes, repo dirty-state and timings moved).
 
 ## Phase 5 — targeted typing/data model (E)
 
