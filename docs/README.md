@@ -21,6 +21,7 @@ additions.
 | `img/handler-status.svg` | generated | all 56 CODE slots: 55 implemented (47 functions; `X1` covers the 9 unlinked slots) vs 1 stub (`SPLOT` not linked), owner file per slot |
 | `img/screen-and-trace.svg` | generated | key → model `press()`/`compose_screen()` → dirty-word blit → Termux:X11, with the 512×684 screen layout and the parity proof |
 | `img/keyboard-wait-doit.svg` | generated | keyboard queue, `KBCKC`/`TTGETC` wait loop, model `keyboard_loop()`, and the do-it path of `3+4\` |
+| `img/keyboard-echo.svg` | generated | what `keyboard_loop` does for an ordinary character (`r != 10`): queue pop, `m.buf += chr(r)`, `DSPCH(echo=True)` → `CONVERT` glyph at `(scr_x, scr_y)`, `m.cur`, `compose_screen`, loop |
 | `MISSING.md` | hand-written | what is absent, what it blocks, what is recoverable |
 | `RECOVERY.md` | hand-written | what the working memory image can and cannot give back, with a cost ladder |
 | `IMAGE_MAP.md` | generated | CODE 0–55 → cell → routine address in `bkupmem.js` |

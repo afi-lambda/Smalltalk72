@@ -9,7 +9,7 @@ a name or a trace comes from the code at generation time:
   * st72_font.BANNER / FONT / screen layout constants of st72_pygame.py
 
 Writes docs/img/handlers-loop.svg, num1-dispatch.svg, handler-status.svg,
-screen-and-trace.svg.
+screen-and-trace.svg, keyboard-wait-doit.svg, keyboard-echo.svg.
 
 Usage: python3 tools/diagrams_handlers.py
 """
@@ -560,6 +560,109 @@ def keyboard_doit(trace: list[str], m: H.Interp) -> None:
         W, Hh, b))
 
 
+# ------------------------------------------------------- 6 · ordinary key echo
+def keyboard_echo() -> None:
+    """What the keyboard loop does when a character other than \\ (do-it) is typed:
+    KYBD -> DSPCH(echo=True) -> CONVERT -> m.buf/m.cur -> compose_screen -> loop."""
+    W, Hh = 1120, 700
+    b: list[str] = []
+
+    b.append(text(30, 112, "keyboard_loop: ordinary character (r != 10, i.e. anything except '\\')",
+                  13, BLUE, weight="bold", family=MONO))
+
+    # ---- main pipeline, left to right, two rows
+    y1 = 142
+    boxes(b, 30, y1, 200, 128, GREEN_F, GREEN, "1 · KYBD — CODE 20 (0o2743)",
+          ["m.value = 0  (wait mode)",
+           "r = KYBD(m)  (KYBDC)",
+           "TTGETC: JSR @.TGET",
+           "reads the keyboard queue",
+           "empty queue: returns None,",
+           "m.waiting = True (idle in",
+           "the 0o26040 wait loop)"], size=9.6)
+    arrow(230, y1 + 64, 254, y1 + 64)
+
+    boxes(b, 254, y1, 200, 128, BLUE_F, BLUE, "2 · queue pop / intern",
+          ["KBCKC: PR == PW ?",
+           "  equal -> empty (no skip)",
+           "  else AC0 = kbq[PR],",
+           "  PR = (PR + 1) mod 0o100",
+           "INRET: JSR @.INTN",
+           "returns r = character code",
+           "r != 10 (not do-it)"], size=9.6)
+    arrow(454, y1 + 64, 478, y1 + 64)
+
+    boxes(b, 478, y1, 230, 128, GREEN_F, GREEN, "3 · keyboard_loop: append",
+          ["r != 10 branch:",
+           "m.buf += chr(r)",
+           "m.a0 = r",
+           "DSPCH(m, echo=True)",
+           "echo=True: show the key",
+           "as its character, NOT as",
+           "the number r (A stays A)"], size=9.6)
+    arrow(708, y1 + 64, 732, y1 + 64)
+
+    boxes(b, 732, y1, 358, 128, WHITE, BLUE, "4 · DSPCH(echo=True) -> CONVERT",
+          ["text = chr(v)              (v = m.a0 & 0xFFFF)",
+           "_draw_text(m, text):",
+           "  for ch in text:",
+           "    CONVERT(m, ord(ch), m.scr_x, m.scr_y)",
+           "    m.scr_x += _glyph_width(ord(ch))",
+           "m.out += text",
+           "blit uses st72_font.FONT glyph rows"], size=9.6)
+
+    # ---- second row: screen composition and loop back
+    y2 = 310
+    b.append(arrow(911, y1 + 128, 911, y2 - 16))
+    text(925, y2 - 26, "next keystroke in the same loop", 9.8, MUTED, family=MONO)
+
+    boxes(b, 478, y2, 612, 126, BLUE_F, BLUE, "5 · press(m, ch) after keyboard_loop()",
+          ["code != 10  ->  m.cur += new or ch   (the typed line text)",
+           "compose_screen(m): draws the prompt box at x=16 and the typed",
+           "text from x=32 on the current input row (y = 528, 542, ...),",
+           "then blits/recomposes the whole 512x684 m.screen bitmap",
+           "nothing is evaluated: the line is evaluated only on r == 10 (do-it)"], size=9.8)
+
+    boxes(b, 30, y2, 420, 126, GREY_F, GREY_S, "6 · loop",
+          ["while True:",
+           "  m.value = 0; r = KYBD(m)",
+           "  if r is None: return m  (queue empty)",
+           "  if r == 10: doit(m, m.buf); m.buf = ''",
+           "  else: append + echo  (this diagram)"], size=9.8)
+    arrow(478, y2 + 63, 450, y2 + 63)
+
+    # ---- example strip
+    ey = 486
+    b.append(text(30, ey, "example: typing 3 , + , 4 (no do-it yet) — three ordinary-key passes",
+                  11.5, MUTED, weight="bold"))
+    ex = 30
+    for ch, code in (("3", 51), ("+", 43), ("4", 52)):
+        b.append(rect(ex, ey + 16, 170, 64, WHITE, GREEN, rx=5))
+        b.append(text(ex + 12, ey + 37, f"key chr({code}) = {ch!r}", 10.5, INK, family=MONO))
+        b.append(text(ex + 12, ey + 53, f"m.buf += {ch!r}", 10, INK, family=MONO))
+        b.append(text(ex + 12, ey + 68, f"DSPCH echo -> glyph {ch!r}", 10, MUTED, family=MONO))
+        arrow(ex + 170, ey + 48, ex + 210, ey + 48)
+        ex += 210
+    b.append(rect(ex, ey + 16, 340, 64, GREEN_F, GREEN, rx=5))
+    b.append(text(ex + 12, ey + 37, "screen: prompt + \"3+4\" from x=32", 10.5, INK, family=MONO))
+    b.append(text(ex + 12, ey + 53, "m.cur = \"3+4\"   (m.out = ['3','+','4'])", 10, INK, family=MONO))
+
+    # ---- notes
+    boxes(b, 30, 590, 1060, 56, WHITE, GREY_S,
+          "contrast: do-it key r == 10 ('\\' or Return)",
+          ["r == 10 -> doit(m, m.buf): EVAL -> NUM1 (number, TAB1 operator, OPS jump table) -> "
+           "DSPCH result line -> m.buf = ''."], size=10)
+
+    open_svg(os.path.join(OUT, "keyboard-echo.svg"), frame(
+        "Keyboard loop: ordinary character (r != 10)",
+        "What keyboard_loop does when a character other than the do-it key is typed: "
+        "KYBD pops the code, m.buf appends chr(r), DSPCH(echo=True) blits the glyph via "
+        "CONVERT at (scr_x, scr_y), press adds it to m.cur and compose_screen recomposes "
+        "the bitmap; the loop returns to KYBD. Model: tools/st72_handlers.py "
+        "keyboard_loop/DSPCH/press; trace in keyboard-wait-doit.svg.",
+        W, Hh, b))
+
+
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     trace, m = live_trace()
@@ -568,8 +671,9 @@ def main() -> None:
     handler_status()
     screen_and_trace(trace)
     keyboard_doit(trace, m)
+    keyboard_echo()
     for f in ("handlers-loop.svg", "num1-dispatch.svg", "handler-status.svg",
-              "screen-and-trace.svg", "keyboard-wait-doit.svg"):
+              "screen-and-trace.svg", "keyboard-wait-doit.svg", "keyboard-echo.svg"):
         p = os.path.join(OUT, f)
         print(f"docs/img/{f}  {os.path.getsize(p)} bytes")
 

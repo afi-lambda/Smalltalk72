@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700"
+     viewBox="0 0 1120 700" role="img" aria-label="Keyboard loop: ordinary character (r != 10)">
+<title>Keyboard loop: ordinary character (r != 10)</title>
+<desc>What keyboard_loop does when a character other than the do-it key is typed: KYBD pops the code, m.buf appends chr(r), DSPCH(echo=True) blits the glyph via CONVERT at (scr_x, scr_y), press adds it to m.cur and compose_screen recomposes the bitmap; the loop returns to KYBD. Model: tools/st72_handlers.py keyboard_loop/DSPCH/press; trace in keyboard-wait-doit.svg.</desc>
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+          orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b1b"/></marker>
+</defs>
+<rect x="0" y="0" width="1120" height="700" fill="#fbfbfa"/>
+<text x="30" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="bold">Keyboard loop: ordinary character (r != 10)</text>
+<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">What keyboard_loop does when a character other than the do-it key is typed: KYBD pops the code, m.buf appends chr(r), DSPCH(echo=True) blits the glyph via</text>
+<text x="30" y="79.875" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">CONVERT at (scr_x, scr_y), press adds it to m.cur and compose_screen recomposes the bitmap; the loop returns to KYBD. Model: tools/st72_handlers.py</text>
+<text x="30" y="96.75" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">keyboard_loop/DSPCH/press; trace in keyboard-wait-doit.svg.</text>
+<text x="30" y="112" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="13" fill="#2f6f9f" text-anchor="start" font-weight="bold">keyboard_loop: ordinary character (r != 10, i.e. anything except '\')</text>
+<rect x="30" y="142" width="200" height="128" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="42" y="163" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">1 · KYBD — CODE 20 (0o2743)</text>
+<text x="42" y="181" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.value = 0 (wait mode)</text>
+<text x="42" y="193.8" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">r = KYBD(m) (KYBDC)</text>
+<text x="42" y="206.60000000000002" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">TTGETC: JSR @.TGET</text>
+<text x="42" y="219.40000000000003" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">reads the keyboard queue</text>
+<text x="42" y="232.20000000000005" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">empty queue: returns None,</text>
+<text x="42" y="245.00000000000006" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.waiting = True (idle in</text>
+<text x="42" y="257.80000000000007" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">the 0o26040 wait loop)</text>
+<rect x="254" y="142" width="200" height="128" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="266" y="163" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">2 · queue pop / intern</text>
+<text x="266" y="181" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">KBCKC: PR == PW ?</text>
+<text x="266" y="193.8" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">equal -&gt; empty (no skip)</text>
+<text x="266" y="206.60000000000002" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">else AC0 = kbq[PR],</text>
+<text x="266" y="219.40000000000003" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">PR = (PR + 1) mod 0o100</text>
+<text x="266" y="232.20000000000005" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">INRET: JSR @.INTN</text>
+<text x="266" y="245.00000000000006" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">returns r = character code</text>
+<text x="266" y="257.80000000000007" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">r != 10 (not do-it)</text>
+<rect x="478" y="142" width="230" height="128" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="490" y="163" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">3 · keyboard_loop: append</text>
+<text x="490" y="181" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">r != 10 branch:</text>
+<text x="490" y="193.8" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.buf += chr(r)</text>
+<text x="490" y="206.60000000000002" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.a0 = r</text>
+<text x="490" y="219.40000000000003" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">DSPCH(m, echo=True)</text>
+<text x="490" y="232.20000000000005" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">echo=True: show the key</text>
+<text x="490" y="245.00000000000006" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">as its character, NOT as</text>
+<text x="490" y="257.80000000000007" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">the number r (A stays A)</text>
+<rect x="732" y="142" width="358" height="128" rx="6" fill="#ffffff" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="744" y="163" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">4 · DSPCH(echo=True) -&gt; CONVERT</text>
+<text x="744" y="181" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">text = chr(v) (v = m.a0 &amp; 0xFFFF)</text>
+<text x="744" y="193.8" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">_draw_text(m, text):</text>
+<text x="744" y="206.60000000000002" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">for ch in text:</text>
+<text x="744" y="219.40000000000003" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">CONVERT(m, ord(ch), m.scr_x, m.scr_y)</text>
+<text x="744" y="232.20000000000005" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.scr_x += _glyph_width(ord(ch))</text>
+<text x="744" y="245.00000000000006" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.out += text</text>
+<text x="744" y="257.80000000000007" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.6" fill="#1b1b1b" text-anchor="start" font-weight="normal">blit uses st72_font.FONT glyph rows</text>
+<line x1="911" y1="270" x2="911" y2="294" stroke="#1b1b1b" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="478" y="310" width="612" height="126" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
+<text x="490" y="331" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">5 · press(m, ch) after keyboard_loop()</text>
+<text x="490" y="349" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">code != 10 -&gt; m.cur += new or ch (the typed line text)</text>
+<text x="490" y="362.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">compose_screen(m): draws the prompt box at x=16 and the typed</text>
+<text x="490" y="375.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">text from x=32 on the current input row (y = 528, 542, ...),</text>
+<text x="490" y="388.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">then blits/recomposes the whole 512x684 m.screen bitmap</text>
+<text x="490" y="401.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">nothing is evaluated: the line is evaluated only on r == 10 (do-it)</text>
+<rect x="30" y="310" width="420" height="126" rx="6" fill="#eeeeea" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="42" y="331" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">6 · loop</text>
+<text x="42" y="349" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">while True:</text>
+<text x="42" y="362.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.value = 0; r = KYBD(m)</text>
+<text x="42" y="375.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">if r is None: return m (queue empty)</text>
+<text x="42" y="388.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">if r == 10: doit(m, m.buf); m.buf = ''</text>
+<text x="42" y="401.0" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="9.8" fill="#1b1b1b" text-anchor="start" font-weight="normal">else: append + echo (this diagram)</text>
+<text x="30" y="486" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5b5b5b" text-anchor="start" font-weight="bold">example: typing 3 , + , 4 (no do-it yet) — three ordinary-key passes</text>
+<rect x="30" y="502" width="170" height="64" rx="5" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="42" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">key chr(51) = '3'</text>
+<text x="42" y="539" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.buf += '3'</text>
+<text x="42" y="554" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#5b5b5b" text-anchor="start" font-weight="normal">DSPCH echo -&gt; glyph '3'</text>
+<rect x="240" y="502" width="170" height="64" rx="5" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="252" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">key chr(43) = '+'</text>
+<text x="252" y="539" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.buf += '+'</text>
+<text x="252" y="554" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#5b5b5b" text-anchor="start" font-weight="normal">DSPCH echo -&gt; glyph '+'</text>
+<rect x="450" y="502" width="170" height="64" rx="5" fill="#ffffff" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="462" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">key chr(52) = '4'</text>
+<text x="462" y="539" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.buf += '4'</text>
+<text x="462" y="554" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#5b5b5b" text-anchor="start" font-weight="normal">DSPCH echo -&gt; glyph '4'</text>
+<rect x="660" y="502" width="340" height="64" rx="5" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
+<text x="672" y="523" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#1b1b1b" text-anchor="start" font-weight="normal">screen: prompt + &quot;3+4&quot; from x=32</text>
+<text x="672" y="539" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">m.cur = &quot;3+4&quot;   (m.out = ['3','+','4'])</text>
+<rect x="30" y="590" width="1060" height="56" rx="6" fill="#ffffff" stroke="#b9b9b2" stroke-width="1.4"/>
+<text x="42" y="611" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">contrast: do-it key r == 10 ('\' or Return)</text>
+<text x="42" y="629" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">r == 10 -&gt; doit(m, m.buf): EVAL -&gt; NUM1 (number, TAB1 operator, OPS jump table) -&gt; DSPCH result line -&gt; m.buf = ''.</text>
+</svg>
