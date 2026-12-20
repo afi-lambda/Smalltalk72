@@ -118,6 +118,7 @@ frame body is not scrolled again (not reached by the parity sessions).
 
 All measured typed-line and multi-line session divergences are closed (35/35
 parity cases, including float literals/arithmetic/comparisons and `ipart`/
-`fpart`). Remaining unmodelled areas are listed in `docs/NEGATIVES.md`
-(device/IO negatives, DSPCH window modes 1-8, full instance memory, the rest of
-the float class beyond literals/operators/ipart/fpart/FPCOD, CFG holes, SPLOT).
+`fpart`). DSPCH modes 1-8 and the instance/MKINSC layout are transcribed at the
+model level and covered by unit checks 98-99 (no typed-line parity path); their
+remaining internals and the device/IO negatives, CFG holes and SPLOT are listed
+in `docs/NEGATIVES.md`.

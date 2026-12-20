@@ -96,6 +96,74 @@ class Template:
         self.do = do
 
 
+class Instance:
+    """ALLOC.SR MKINSC: a class instance in the model's VMEM.  Word 0 is the class
+    field (`LDA 0,CLASS ; STOR`), words 1..SIZE-1 are nil-filled (`NIL 0,0` loop).
+    SIZE is total words including the class pointer (ISNEWC does INC 0,0 on the
+    class's `size` before calling MKINSC).  The image keeps a 3-bit reference count
+    in pointer bits/word header (ALLOC.SR REFCT/REFCC); the model stores `refs`
+    separately and does not run the image's overflow table."""
+
+    __slots__ = ("words", "refs")
+
+    def __init__(self, cls: Any, size: int) -> None:
+        if size < 1:
+            raise ST72Error("MKINSC: instance size must be at least 1")
+        self.words: list[Any] = [cls] + [None] * (size - 1)
+        self.refs = 1
+
+    @property
+    def class_ptr(self) -> Any:
+        return self.words[0]
+
+    @property
+    def fields(self) -> list[Any]:
+        return self.words[1:]
+
+    def field(self, i: int) -> Any:
+        return self.words[i + 1]
+
+    def set_field(self, i: int, v: Any) -> None:
+        self.words[i + 1] = v
+
+    def __repr__(self) -> str:
+        name = getattr(self.words[0], "name", self.words[0])
+        return f"Instance({name!r}, words={self.words!r})"
+
+
+class DspFrame:
+    """DSPCH.SR frame buffer state (the model's stand-in for BUF/BFLN/LAST and the
+    frame/window parameter cells).  `buf` is the frame text buffer, `last` the byte
+    pointer to the last good character, `frame`/`window` are (x0, y0, width,
+    height) rectangles on the 512x684 screen.  Modes 1..8 operate on these cells
+    as described in DSPCH.SR's header comment."""
+
+    __slots__ = ("buf", "last", "frame", "window", "mood")
+
+    def __init__(self) -> None:
+        self.buf = ""
+        self.last = 0
+        self.frame: tuple[int, int, int, int] | None = None
+        self.window: tuple[int, int, int, int] | None = None
+        self.mood = 0
+
+    @staticmethod
+    def _rect_inter(a, b):
+        if a is None or b is None:
+            return None
+        ax, ay, aw, ah = a
+        bx, by, bw, bh = b
+        x0, y0 = max(ax, bx), max(ay, by)
+        x1, y1 = min(ax + aw, bx + bw), min(ay + ah, by + bh)
+        if x0 >= x1 or y0 >= y1:
+            return None
+        return (x0, y0, x1 - x0, y1 - y0)
+
+    def __repr__(self) -> str:
+        return (f"DspFrame(buf={self.buf!r}, last={self.last}, frame={self.frame}, "
+                f"window={self.window}, mood={self.mood})")
+
+
 class Msg:
     """EVAL.SR MESS: a message stream — the mutable token list the evaluator consumes
     (PC = pos).  EVAL builds one from the text; handlers read it through
@@ -159,7 +227,7 @@ class Interp:
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
                  "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
                  "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn", "files",
-                 "pc", "xeq_next", "msg", "mouse_tab", "atoms", "err_frame")
+                 "pc", "xeq_next", "msg", "mouse_tab", "atoms", "err_frame", "dsp")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -203,6 +271,7 @@ class Interp:
         self.msg: Any = None                   # EVAL: the Msg stream being consumed (None = m.src)
         self.atoms: dict[str, Atom] = {}       # MKATOM intern table (name -> Atom), NATMS entries
         self.err_frame: dict | None = None     # error display frame (measured from the image)
+        self.dsp = DspFrame()                  # DSPCH frame buffer state
 
 
 # --------------------------------------------------------------------- read helpers
@@ -2898,6 +2967,24 @@ def _to_float(v) -> float:
     raise ST72Error(f"not a number: {v!r}")
 
 
+def MKINSC(m: Interp, size: int, cls: Any) -> Instance:
+    """CODE.SR `MKINSC` (also ALLOC.SR `MKINC`): MAKE INSTANCE.
+
+       MKINSC: STA 0,SIZE ; STA 1,CLASS ; STA 3,MKRT ; JSR @.LALO (get storage) ;
+       STA 2,IPT1 ; MOV 2,1 ; LDA 0,CLASS ; STOR (install class field) ;
+       NIL 0,0 ; JMP NLP1 ; NILP: INC 1,1 ; STOR (nil each word) ; NLP1: DSZ ISIZE ;
+       JMP NILP ; MAKX: LDA 0,IPT1 (return pointer).
+    AC0 = SIZE(TOTAL), AC1 = CLASS, returns an Instance: word 0 = class pointer,
+    words 1..SIZE-1 = nil.  The image allocator rounds to even/8-word boundaries
+    (LALO/LAL8, RCMSK=177770); the model allocates exactly SIZE words.  Reference
+    counts in the image are 3-bit fields with an overflow table (REFCC/OVIC); the
+    model stores `refs` on the Instance without the overflow table."""
+    m.trace.append("MKINSC")
+    inst = Instance(cls, size)
+    m.a0 = inst
+    return inst
+
+
 def ISNEW(m: Interp):
     """CODE 5, entry 0o2265 — CODE.SR `ISNEWC`: ISNEW? — test the instance and allocate a
     new one if it is nil.
@@ -2905,14 +2992,15 @@ def ISNEW(m: Interp):
        ISNEWC: LOAD GLOB.INSTANCE ; SNL 0,0 ; JMP @.FALS (not nil -> FALSE);
        LOAD class def -> CLSPT ; SGET "size" ; IVAL ; INC 1 ; MKINSC (allocate and nil-fill,
        install class) ; STOR into the instance field ; JMP @.ERET.
-    Model: GLOB[INST] is a Template(size); its `instance` slot is GLOB.INSTANCE."""
+    Model: GLOB[INST] is a Template(size); MKINSC allocates SIZE = class size + 1
+    words (word 0 class pointer, rest nil)."""
     m.trace.append("ISNEW")
     t = m.glob.get(m.inst)
     if not isinstance(t, Template):
         raise ST72Error(f"ISNEW: GLOB[{m.inst!r}] is not a template")
     if t.instance is not None:
         return FALS(m)
-    t.instance = {"class": t.name, "size": t.size, "fields": [None] * t.size}
+    t.instance = MKINSC(m, t.size + 1, t)      # INC 0,0 on the class `size`
     m.a0 = t.instance
     SVAL(m)
     return ERET(m)
@@ -3247,6 +3335,260 @@ def DSPCH(m: Interp, echo: bool = False):
     else:
         _draw_text(m, text)                     # CONVERT into m.screen at (scr_x, scr_y)
     return m.value
+
+
+# ---------------------------------------------------------------- DSPCH modes 1..8
+# DSPCH.SR header:
+#   0 = APPEND STRING OR CHAR (DODSP)
+#   1 = CLEAR           (CLEARS: LAST=0, last line 1, clear frame)
+#   2 = SCROL           (SCROL: strip top line, move remainder up one line)
+#   3 = SHOW            (SHOW: scan convert the frame buffer from beginning to LAST)
+#   4 = CLEAR FRAME     (FCLER: replies 0 ok, 1 no window/display intersection,
+#                        2 no window/frame intersection)
+#   5 = CLEAR WINDOW    (WCLER: replies 0 ok, 1 no window/display intersection)
+#   6 = FIND TOKEN      (FDTOK: args X,Y -> VEC[tokcnt, leftx, width, topy])
+#   7 = FIND CHAR       (FDCHR: args X,Y -> VEC[subscript, leftx, width, topy])
+#   8 = FIND WORD       (FDWRD: args X,Y -> VEC[subscript, leftx, width, topy])
+#   other               (UNIMP: reply -1 = unimplemented mode value; the model
+#                        returns -1 as the mode reply)
+# The model's frame buffer is DspFrame: `buf` text (lines separated by \n), `last`
+# the last-good byte pointer, and frame/window rectangles in screen pixels.
+
+
+def _dsp_clear_rect(m: Interp, rect: tuple[int, int, int, int]) -> None:
+    x0, y0, w, h = rect
+    for y in range(max(0, y0), min(SCREEN_H, y0 + h)):
+        for x in range(max(0, x0), min(RASTER, x0 + w)):
+            _set_pixel(m, x, y, False)
+
+
+def _dsp_lines(d: DspFrame) -> list[str]:
+    return d.buf.split("\n") if d.buf else []
+
+
+def _dsp_layout(d: DspFrame) -> tuple[int, int, int]:
+    """Frame origin x, first baseline y and line height (14 rows in the model)."""
+    if d.frame is None:
+        return 16, 528, LINE_H
+    return d.frame[0], d.frame[1], LINE_H
+
+
+def _dsp_geom_char(line: str, x: int, x0: int) -> tuple[int, int, int] | None:
+    """Return (index, leftx, width) of the character at screen x, or None."""
+    cx = x0
+    for i, ch in enumerate(line):
+        w = 4 if ch == " " else (st72_font.FONT[ord(ch)][2] if ord(ch) in st72_font.FONT else 8)
+        if cx <= x < cx + w:
+            return i, cx, w
+        cx += w
+    return None
+
+
+def CLEARS(m: Interp):
+    """DSPCH.SR `CLEARC` (mode 1): ZER LAST; SINS; ONE -> last line; LINS; FY; SINS;
+    CY; JSRII .FCLR (clear the frame).  Model: reset buffer/last and clear the
+    frame rectangle; reply 0."""
+    m.trace.append("CLEARS")
+    d = m.dsp
+    d.buf = ""
+    d.last = 0
+    if d.frame is not None:
+        _dsp_clear_rect(m, d.frame)
+    return 0
+
+
+def SCROL(m: Interp):
+    """DSPCH.SR `SCROLL` (mode 2): strip the top line off the frame buffer and move
+    the remainder up one line (the header comment's SCROL description).  Model:
+    drop the first line of buf; reply 0."""
+    m.trace.append("SCROL")
+    d = m.dsp
+    lines = _dsp_lines(d)
+    if len(lines) > 1:
+        d.buf = "\n".join(lines[1:])
+        d.last = len(d.buf)
+    else:
+        d.buf = ""
+        d.last = 0
+    return 0
+
+
+def SHOW(m: Interp):
+    """DSPCH.SR `SHOWC` (mode 3): scan convert the frame buffer from the beginning
+    to LAST through JSRII .PSTG (model: draw each line with the image glyphs into
+    the frame rectangle); reply 0."""
+    m.trace.append("SHOW")
+    d = m.dsp
+    x0, y0, lh = _dsp_layout(d)
+    for li, line in enumerate(_dsp_lines(d)):
+        x = x0
+        y = y0 + li * lh
+        for ch in line:
+            if ch == " ":
+                x += 4
+            else:
+                x = _draw_glyph_at(m, ord(ch), x, y)
+    return 0
+
+
+def FCLER(m: Interp):
+    """DSPCH.SR `FCLER` (mode 4): clear the frame where the frame and window
+    intersect.  Replies per DSPCH.SR header: 0 intersection window/frame and
+    clearing done; 1 no intersection window/display; 2 no intersection window/
+    frame.  Model: frame/window rectangles on the 512x684 display."""
+    m.trace.append("FCLER")
+    d = m.dsp
+    screen = (0, 0, RASTER, SCREEN_H)
+    if d.frame is None:
+        return 2
+    if d.window is not None and DspFrame._rect_inter(d.window, screen) is None:
+        return 1
+    win = d.window if d.window is not None else screen
+    inter = DspFrame._rect_inter(d.frame, win)
+    if inter is None:
+        return 2
+    _dsp_clear_rect(m, inter)
+    return 0
+
+
+def WCLER(m: Interp):
+    """DSPCH.SR `WCLER` (mode 5): clear the window where it intersects the display.
+    Replies: 0 cleared; 1 no intersection window/display.  Model: clear the
+    window rectangle clipped to the screen."""
+    m.trace.append("WCLER")
+    d = m.dsp
+    screen = (0, 0, RASTER, SCREEN_H)
+    if d.window is None:
+        return 1
+    inter = DspFrame._rect_inter(d.window, screen)
+    if inter is None:
+        return 1
+    _dsp_clear_rect(m, inter)
+    return 0
+
+
+def _dsp_find(m: Interp, kind: str, x: int, y: int):
+    """Common body of DSPCH.SR FIND TOKEN/WORD/CHAR (FDTOK/FDCHR/FDWRD): use the
+    frame/window geometry to locate the line at Y and the character/word/token at
+    X, returning the four-word VEC of the DSPCH.SR header comment:
+      token: VEC[1]=tokcnt  (1-based token number on the line)
+      char:  VEC[1]=subscript (0-based char index in the line)
+      word:  VEC[1]=subscript of the first char of the word
+      VEC[2]=left x, VEC[3]=width, VEC[4]=top y
+    Not found -> VEC[1] = -1 (the image's not-found reply); -2 is the mouse-off-
+    window reply (SHOWC NTIN: RTNC=-2 when the mouse is outside the window)."""
+    d = m.dsp
+    x0, y0, lh = _dsp_layout(d)
+    if d.window is not None and DspFrame._rect_inter(d.window, (x, y, 1, 1)) is None:
+        return [-2, 0, 0, 0]
+    lines = _dsp_lines(d)
+    if not lines:
+        return [-1, 0, 0, 0]
+    li = (y - y0) // lh
+    if li < 0 or li >= len(lines):
+        return [-1, 0, 0, 0]
+    line = lines[li]
+    top = y0 + li * lh
+    g = _dsp_geom_char(line, x, x0)
+    if g is None:
+        return [-1, 0, 0, 0]
+    i, cx, w = g
+    if kind == "char":
+        return [i, cx, w, top]
+    # token / word boundaries: whitespace separates; word = alphanumeric run,
+    # token = non-whitespace run (model's tokenization rules)
+    if kind == "word":
+        pred = lambda ch: ch.isalnum() or ch == "_"
+    else:
+        pred = lambda ch: not ch.isspace()
+    a = i
+    while a > 0 and pred(line[a - 1]):
+        a -= 1
+    b = i
+    while b + 1 < len(line) and pred(line[b + 1]):
+        b += 1
+    left = x0
+    for ch in line[:a]:
+        left += 4 if ch == " " else (st72_font.FONT[ord(ch)][2] if ord(ch) in st72_font.FONT else 8)
+    width = 0
+    for ch in line[a:b + 1]:
+        width += 4 if ch == " " else (st72_font.FONT[ord(ch)][2] if ord(ch) in st72_font.FONT else 8)
+    if kind == "word":
+        return [a, left, width, top]
+    # token count: tokens before this one + 1
+    toks = [t for t in TOKEN_RE.findall(line)]
+    cnt = 0
+    pos = 0
+    tokcnt = 1
+    for t in toks:
+        idx = line.find(t, pos)
+        if idx <= a <= idx + len(t) - 1:
+            tokcnt = cnt + 1
+            break
+        pos = idx + len(t)
+        cnt += 1
+    return [tokcnt, left, width, top]
+
+
+def FDTOK(m: Interp):
+    """DSPCH.SR `FDTOKC` (mode 6): set the token switch, call ALL (GTMES -> SHOWC);
+    returns VEC[tokcnt, leftx, width, topy].  Model: `_dsp_find(..., 'token', x, y)`
+    with args from m.dsp.x/y or m.mouse_x/mouse_y."""
+    m.trace.append("FDTOK")
+    return _dsp_find(m, "token", getattr(m, "mouse_x", 0), getattr(m, "mouse_y", 0))
+
+
+def FDCHR(m: Interp):
+    """DSPCH.SR `FDCHRC` (mode 7): set the find-char switch, call ALL; returns
+    VEC[subscript, leftx, width, topy]."""
+    m.trace.append("FDCHR")
+    return _dsp_find(m, "char", getattr(m, "mouse_x", 0), getattr(m, "mouse_y", 0))
+
+
+def FDWRD(m: Interp):
+    """DSPCH.SR `FDWRDC` (mode 8): set the word switch, call ALL; returns
+    VEC[subscript of first char, leftx, width, topy]."""
+    m.trace.append("FDWRD")
+    return _dsp_find(m, "word", getattr(m, "mouse_x", 0), getattr(m, "mouse_y", 0))
+
+
+DSPCH_MODES = {0: "DODSP", 1: "CLEARS", 2: "SCROL", 3: "SHOW", 4: "FCLER",
+               5: "WCLER", 6: "FDTOK", 7: "FDCHR", 8: "FDWRD", 9: "UNIMP"}
+
+
+def dspch_dispatch(m: Interp, mode: int, x: int = 0, y: int = 0):
+    """DSPCH.SR `DSPCHC`: IVAL VALUE; JSR @.IVAL; LDA 2,@.JPTB; ADDZ 0,2;
+    LDA 2,0,2; JMP @0,2 — the 0..9 jump table:
+      JMPTBA: DODSP, CLEARS, STSCL, SHOW, FCLER, WCLER, FDTOK, FDCHR, FDWRD, UNIMP.
+    Mode 0 is the typed display path (the model's DSPCH); 1 CLEARS, 2 SCROL,
+    3 SHOW, 4 FCLER, 5 WCLER, 6 FDTOK, 7 FDCHR, 8 FDWRD, other -> -1 (UNIMP).
+    NOT parity-verified: the image's modes 1..8 are display-buffer operations used
+    by mouse/LOUT callers, with no typed-line path in eval_parity to compare."""
+    m.trace.append(f"DSPCH:{DSPCH_MODES.get(mode, 'UNIMP')}")
+    if mode == 0:
+        DSPCH(m)
+        return 0
+    if mode == 1:
+        return CLEARS(m)
+    if mode == 2:
+        return SCROL(m)
+    if mode == 3:
+        return SHOW(m)
+    if mode == 4:
+        return FCLER(m)
+    if mode == 5:
+        return WCLER(m)
+    if mode == 6:
+        m.mouse_x, m.mouse_y = x, y
+        return FDTOK(m)
+    if mode == 7:
+        m.mouse_x, m.mouse_y = x, y
+        return FDCHR(m)
+    if mode == 8:
+        m.mouse_x, m.mouse_y = x, y
+        return FDWRD(m)
+    m.trace.append("UNIMP")
+    return -1
 
 
 def doit(m: Interp, line: str):
@@ -3593,10 +3935,14 @@ def main() -> int:
     mi.glob["box"] = Template("box", 3)
     inst1 = ISNEW(mi)
     inst2 = ISNEW(mi)
-    print(f"ISNEW: first -> {inst1['class'] if isinstance(inst1, dict) else inst1} "
-          f"(size {inst1['size'] if isinstance(inst1, dict) else '?'}); second -> {inst2}")
-    checks.append(("ISNEW allocates once and returns FALS when the instance exists",
-                   isinstance(inst1, dict) and inst1["size"] == 3 and inst2 == -1))
+    tbox = mi.glob["box"]
+    print(f"ISNEW: first -> {inst1} (words {len(inst1.words) if isinstance(inst1, Instance) else '?'}); "
+          f"second -> {inst2}")
+    checks.append(("ISNEW allocates SIZE=class size+1 via MKINSC (word 0 class, rest "
+                   "nil) and returns FALS when the instance exists",
+                   isinstance(inst1, Instance) and len(inst1.words) == 4
+                   and inst1.words[0] is tbox and inst1.fields == [None] * 3
+                   and inst1.refs == 1 and inst2 == -1))
 
     # 23. APRET: fetch value, unwind to the global frame, apply
     mp = Interp("3+4")
@@ -4826,6 +5172,63 @@ def main() -> int:
                               "1.5 < 1.4": ["false"], "1.5 + 2 + 3": ["6.5"],
                               "2.75 fpart": ["0.75"], "2.75 ipart": ["2"],
                               "1.5 ipart + 1": ["2"]}))
+
+    # 98. ALLOC.SR/CODE.SR MKINSC: AC0=SIZE(TOTAL), AC1=CLASS -> word 0 class,
+    #     words 1..SIZE-1 nil (ISNEWC passes class size + 1)
+    m98 = Interp()
+    t98 = Template("box", 3)
+    inst98 = MKINSC(m98, 4, t98)
+    bad98 = False
+    try:
+        MKINSC(m98, 0, t98)
+    except ST72Error:
+        bad98 = True
+    inst98.set_field(1, 77)
+    print(f"MKINSC: {inst98}; bad size raised={bad98}")
+    checks.append(("MKINSC lays out word 0 = class pointer, words 1.. nil; size 0 rejected",
+                   isinstance(inst98, Instance) and inst98.words[0] is t98
+                   and inst98.fields == [None, 77, None] and inst98.field(1) == 77
+                   and inst98.refs == 1 and bad98))
+
+    # 99. DSPCH modes 1..8 (DSPCH.SR jump table JMPTBA): frame buffer, clear frame/
+    #     window replies, show/scroll, find token/char/word vectors
+    m99 = Interp()
+    d99 = m99.dsp
+    d99.frame = (16, 528, 300, 42)
+    d99.window = (0, 520, 512, 60)
+    d99.buf = "abc def"
+    d99.last = 7
+    r_show = dspch_dispatch(m99, 3)                 # SHOW
+    px_show = _pixel_on = (m99.screen[528 * RASTER + 16 // 16] >> 15) & 1
+    r_scrol = dspch_dispatch(m99, 2)                # SCROL
+    d99.buf = "abc def"                             # restore content
+    d99.buf = "abc def\nl2"
+    r_tok = dspch_dispatch(m99, 6, 45, 528)         # FDTOK: 'def' is token 2
+    r_chr = dspch_dispatch(m99, 7, 45, 528)         # FDCHR: index 4
+    r_wrd = dspch_dispatch(m99, 8, 45, 528)         # FDWRD: index 4
+    d99.buf = ""
+    r_nofind = dspch_dispatch(m99, 6, 45, 528)
+    d99.buf = "abc"
+    d99.window = (0, 0, 10, 10)
+    r_offwin = dspch_dispatch(m99, 7, 45, 528)
+    d99.window = (0, 520, 512, 60)
+    d99.frame = (16, 528, 300, 42)
+    r_fcl = dspch_dispatch(m99, 4)                  # FCLER
+    r_wcl = dspch_dispatch(m99, 5)                  # WCLER
+    r_clr = dspch_dispatch(m99, 1)                  # CLEARS
+    r_un = dspch_dispatch(m99, 9)                   # UNIMP
+    print(f"DSPCH modes: show={r_show} scrol={r_scrol} tok={r_tok} chr={r_chr} "
+          f"wrd={r_wrd} nofind={r_nofind} offwin={r_offwin} fcl={r_fcl} wcl={r_wcl} "
+          f"clr={r_clr} unimp={r_un} buf={d99.buf!r} last={d99.last}")
+    checks.append(("DSPCH modes 1-8: SHOW/SCROL/CLEARS and FCLER/WCLER replies; "
+                   "FDTOK/FDCHR/FDWRD return the four-word vector",
+                   r_show == 0 and r_scrol == 0 and r_fcl == 0 and r_wcl == 0
+                   and r_clr == 0 and r_un == -1 and d99.buf == "" and d99.last == 0
+                   and r_tok == [2, 41, 19, 528]      # a6 b8 c7 sp4 -> d at x=41
+                   and r_chr == [4, 41, 7, 528]       # 'd' width 7
+                   and r_wrd == [4, 41, 19, 528]      # 'def' 7+7+5
+                   and r_nofind == [-1, 0, 0, 0]
+                   and r_offwin == [-2, 0, 0, 0]))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
