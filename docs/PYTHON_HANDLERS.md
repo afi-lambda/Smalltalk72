@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (96/96 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (97/97 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -125,6 +125,7 @@ a `RPT1` loop (`AGAIN` twice, `DONE1` on the third pass → value 30) and `EMPT1
 | `STRVE(m)` | CODE 3, `0o2463`, CODE2.SR `STRVEC` | strings (Python `str`, byte elements) and vectors (Python `list`, NIL=`None`): INST nil → STV4 new structure of the FECH'd length (class `SCLAS`/`string` in `m.self_val` → zero-byte string, else NIL vector); `[` subscript (bounds check, `_` → store, else load; string byte as integer, vector word), `length` → INRET, `eval` on a vector → STV3/LEVAL list eval (`_eval_body`: tokens through EVAL, `.` resets value, nested sublists recursive), `.`/nil/`?` → passive return of INST; strings with `eval`/other tokens fall out to EVAL |
 | `Msg` | EVAL.SR MESS | the mutable message stream (`toks`, `pos`; `find`, `splice`); EVAL builds one from the text and handlers read it through `_peek_token`/`_next_token` |
 | `EVAL(m)` | EVAL.SR `EVAL`/`EL1`/`EMODE`/`EFIND`/`TORI`/`AMODE` | the model evaluator loop: `.` → nil (EM1); `@CODE n` → `dispatch(n, m)` (CODESC); `:` → `_fmode` + `_bind`; `%` → `_mach`; `!` → FARET (FECH then ARET); `?` → `_conds` splice (CONDS); `#` → no-eval separator skipped; number → `NUM1`; name bound in GLOB → EFIND/TORI (`_tori`: Atom applied through ATOM1, `@DO` activation, number continuation, else the value); **unbound name → ERR1 "symbol has no value."** (EFIND FIND fails, as the image errors on typed `x _ 5`); unknown punctuation → same ERR1 |
+| `FLOAT` (in `EVAL`/`DSPCH`) | FLOAT.SR / FPCLAS.SR | decimal literals (`1.5`), `+ - * / < = <= > # >=` chains with mixed int operands, 9-significant-digit output with `.0` for whole values, `ipart`/`fpart` words (truncation toward zero / fractional part) with optional following operator |
 | `_fmode(m)` | EVAL.SR FMODE/BIND | after `:`: `:" tok` quotes the token, `:# name` looks it up in GLOB without evaluation, `: tok` FETCHes it; `_bind` runs the value on the rest (number → `_num_apply`; template → activation) or leaves it as the result when the message is void |
 | `_mach(m)` | EVAL.SR MACH/MACHLP/MACH1/MACH2 | `% pattern`: matches the next token (consumes it); otherwise scans ahead for a `?` clause containing a `%` whose token matches; no `?` → value FALS (-1); `?` with no `%` → resumes after the `?` |
 | `_tori` / `_activate(m, body)` | EVAL.SR TORI/ACTIV | runs a value: nil → nil; `Template` with a `do` body or a dict whose `@DO` is a token list → `ACTIV` (the body runs as a nested message through EVAL, caller's stream restored); number with operator next → `_num_apply`; else the value |
@@ -362,3 +363,4 @@ live `3+4\` trace and `st72_font.py` at generation time):
 94. scroll window: banner scrolls away, oldest visible line at y=514
 95. error frame draws the measured border, title line, cursor arrow and inner prompt
 96. error frame continues: next input/result append inside the frame
+97. FLOAT literals/ops/ipart/fpart with the image's 9-digit display

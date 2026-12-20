@@ -9,7 +9,7 @@ loop (0o26040) after every key, captures the 512x684 framebuffer at 0o124200,
 and compares it word for word with the Python model's screen for the same keys
 (`tools/st72_handlers.press`: `put_kb` + `keyboard_loop` + `compose_screen`).
 
-## Parity lines (full screen, word for word): 15 lines + 6 sessions = 21/21
+## Parity lines (full screen, word for word): 29 lines + 6 sessions = 35/35
 
 | line | differing words of 21,888 | note |
 |---|---:|---|
@@ -28,6 +28,22 @@ and compares it word for word with the Python model's screen for the same keys
 | `9 mod 0` | 0 | mod by zero -> 0 (residual stays 0) |
 | `x _ 5` | 0 | unbound name error: text at x=64 on the input row + `vector:` error frame |
 | `x` | 0 | same error frame for a one-token message |
+
+### Float lines (FLOAT.SR decimal literals; all 0 differing words)
+
+| line | output | note |
+|---|---|---|
+| `1.5`, `4.0` | `1.5`, `4.0` | decimal literal, always with a point |
+| `1.5 + 2` | `3.5` | mixed float/int arithmetic |
+| `0.5 * 4` | `2.0` | |
+| `10.0 / 4` | `2.5` | |
+| `1.0 / 3` | `0.333333333` | 9 significant digits |
+| `0.1 + 0.2` | `0.3` | 9 significant digits, trailing noise dropped |
+| `1.5 < 2.5`, `1.5 < 1.4` | `1.5`, `false` | comparison true returns left operand |
+| `1.5 + 2 + 3` | `6.5` | operator chain |
+| `2.5 * 2` | `5.0` | |
+| `2.75 fpart`, `2.75 ipart` | `0.75`, `2` | fractional / integer part words |
+| `1.5 ipart + 1` | `2` | integer result with following operator |
 
 ## Parity sessions (several lines in one boot, word for word)
 
@@ -100,7 +116,8 @@ frame body is not scrolled again (not reached by the parity sessions).
 
 ## Open
 
-All measured typed-line and multi-line session divergences are closed (21/21
-parity cases). Remaining unmodelled areas are listed in `docs/NEGATIVES.md`
-(device/IO negatives, DSPCH window modes 1-8, full instance memory, the float
-class beyond FPCOD).
+All measured typed-line and multi-line session divergences are closed (35/35
+parity cases, including float literals/arithmetic/comparisons and `ipart`/
+`fpart`). Remaining unmodelled areas are listed in `docs/NEGATIVES.md`
+(device/IO negatives, DSPCH window modes 1-8, full instance memory, the rest of
+the float class beyond literals/operators/ipart/fpart/FPCOD, CFG holes, SPLOT).

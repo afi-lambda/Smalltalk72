@@ -2797,10 +2797,76 @@ def EVAL(m: Interp):
                 lst.append(t)
             m.msg.splice(lst)
             continue
+        if re.fullmatch(r"\d+\.\d+", tok):      # FLOAT.SR: decimal literal (FP class)
+            _next_token(m)
+            val = float(tok)
+            while True:
+                op = _peek_token(m)
+                if op not in FP_OPS:
+                    break
+                _next_token(m)
+                ot = _next_token(m)
+                if not (ot.isdigit() or re.fullmatch(r"\d+\.\d+", ot)):
+                    raise ST72Error(f"FLOAT: operand is not a number: {ot!r}")
+                arg = float(ot)
+                if op == "+":
+                    val = val + arg
+                elif op == "-":
+                    val = val - arg
+                elif op == "*":
+                    val = val * arg
+                elif op == "/":
+                    val = val / arg
+                else:
+                    ok = {"<": val < arg, "=": val == arg, "<=": val <= arg,
+                          ">": val > arg, "#": val != arg, ">=": val >= arg}[op]
+                    if not ok:
+                        m.value = FalsVal()
+                        break
+            else:
+                continue
+            if isinstance(m.value, FalsVal):
+                continue
+            m.value = val
+            continue
         if tok.isdigit():
             NUM1(m)
             continue
         if re.match(r"[A-Za-z_]", tok):
+            if tok in ("ipart", "fpart") and tok not in m.glob:
+                _next_token(m)
+                base = m.value
+                if not isinstance(base, (int, float)) or isinstance(base, bool):
+                    base = m.a0
+                if tok == "ipart":
+                    val: Any = int(float(base))
+                else:
+                    val = float(base) - int(float(base))
+                while True:
+                    op = _peek_token(m)
+                    if op not in FP_OPS:
+                        break
+                    _next_token(m)
+                    ot = _next_token(m)
+                    if not (ot.isdigit() or re.fullmatch(r"\d+\.\d+", ot)):
+                        raise ST72Error(f"{tok}: operand is not a number: {ot!r}")
+                    arg = int(ot) if ot.isdigit() else float(ot)
+                    if op == "+":
+                        val = val + arg
+                    elif op == "-":
+                        val = val - arg
+                    elif op == "*":
+                        val = val * arg
+                    elif op == "/":
+                        val = val / arg
+                    else:
+                        ok = {"<": val < arg, "=": val == arg, "<=": val <= arg,
+                              ">": val > arg, "#": val != arg, ">=": val >= arg}[op]
+                        if not ok:
+                            val = FalsVal()
+                            break
+                m.value = val
+                continue
             if tok not in m.glob:
                 raise ST72Error("symbol has no value.")   # EFIND FIND -> ERR1
             _next_token(m)
@@ -3155,6 +3221,14 @@ def DSPCH(m: Interp, echo: bool = False):
         m.out.append("false")
         _draw_text(m, "false")
         return m.value
+    if not echo and isinstance(m.a0, float):
+        # FLOAT.SR decimal output: up to 9 significant digits, always with a point
+        s = f"{m.a0:.9g}"
+        if "." not in s and "e" not in s and "E" not in s and "inf" not in s:
+            s += ".0"
+        m.out.append(s)
+        _draw_out_text(m, s, m.scr_x, m.scr_y)
+        return m.value
     v = m.a0 & 0xFFFF
     if echo:
         text = chr(v)
@@ -3188,7 +3262,7 @@ def doit(m: Interp, line: str):
     m.last_result = m.value
     if m.value is None:                         # nil: the image shows no result text
         return None
-    m.a0 = m.value if isinstance(m.value, int) else 0
+    m.a0 = m.value if isinstance(m.value, (int, float)) and not isinstance(m.value, bool) else 0
     DSPCH(m)
     return m.value
 
@@ -4733,6 +4807,25 @@ def main() -> int:
                    and m96.err_frame["lines"] == [("in", "4+5", True),
                                                   ("out", "9", False)]
                    and m96.lines == [("in", "x _ 5", True)]))
+
+    # 97. FLOAT.SR decimal literals and display: up to 9 significant digits, always
+    #     with a point (measured: 4.0 -> "4.0", 1.0/3 -> "0.333333333", 10.0/3 ->
+    #     "3.33333333", 1.5+2 -> "3.5", 1.5<1.4 -> false)
+    def run97(line):
+        mm = Interp()
+        for ch in line + "\\":
+            press(mm, ch)
+        return mm
+    outs97 = {ln: [t for k, t, _ in run97(ln).lines if k == "out"]
+              for ln in ("4.0", "1.0 / 3", "10.0 / 3", "1.5 + 2", "1.5 < 1.4",
+                         "1.5 + 2 + 3", "2.75 fpart", "2.75 ipart", "1.5 ipart + 1")}
+    print(f"float outputs: {outs97}")
+    checks.append(("FLOAT literals/ops/ipart/fpart with the image's 9-digit display",
+                   outs97 == {"4.0": ["4.0"], "1.0 / 3": ["0.333333333"],
+                              "10.0 / 3": ["3.33333333"], "1.5 + 2": ["3.5"],
+                              "1.5 < 1.4": ["false"], "1.5 + 2 + 3": ["6.5"],
+                              "2.75 fpart": ["0.75"], "2.75 ipart": ["2"],
+                              "1.5 ipart + 1": ["2"]}))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

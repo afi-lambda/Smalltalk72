@@ -22,7 +22,7 @@ the image.
 |---|---|---|
 | DSPCH window modes 1–8 (`FCLER`, `WCLER`, `FIND TOKEN/WORD/CHAR`) | `DSPCH.SR` header comment: modes 1..8; the model's `DSPCH` covers the append/clear/scroll path used by the REPL | not modelled |
 | Full instance / template memory beyond `Template` / dict | `ISNEW` model: instance slot is a Python dict; the image allocates instance words in VMEM with reference counts | model uses `Template` + dict instances |
-| Floating-point class beyond `FPCOD` | `FPCLAS.SR`, `FLOAT.SR` (`FTR` routine) | `FPCOD` covers isnew?/operator/IPART/FPART; the rest of the float class is not transcribed |
+| Floating-point class beyond literals/operators/ipart/fpart/FPCOD | `FPCLAS.SR`, `FLOAT.SR` (`FTR` routine) | now modelled and parity-checked: decimal literals, `+ - * / < = <= > # >=` with mixed int operands, 9-significant-digit display, `ipart`/`fpart` words, `FPCOD` isnew?/operator/IPART/FPART. Not transcribed: the remaining `FLOAT.SR` helpers (e.g. `FTR` internals beyond IPART/FPART) |
 | Nested sublist printing in list eval | model `_eval_body` evaluates nested sublists recursively; the image's evaluator has its own token words | recursion implemented; printing of nested list words is not modelled |
 
 ## Recovery negatives (closed with evidence)

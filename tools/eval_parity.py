@@ -27,7 +27,10 @@ sys.path.insert(0, HERE)
 
 # PARITY: typed lines whose full screen bitmap matches the emulator word for word.
 PARITY = ["3+4", "2*3", "7*7", "4 = 4", "4 = 5", "0 - 1", "0 - 12", "7 # 3",
-          ':"x _ 5', "4 < 5", "7 mod 3", "1 / 0", "9 mod 0", "x _ 5", "x"]
+          ':"x _ 5', "4 < 5", "7 mod 3", "1 / 0", "9 mod 0", "x _ 5", "x",
+          "1.5", "1.5 + 2", "4.0", "0.5 * 4", "1.5 < 2.5", "10.0 / 4",
+          "1.0 / 3", "0.1 + 0.2", "1.5 < 1.4", "1.5 + 2 + 3", "2.5 * 2",
+          "2.75 fpart", "2.75 ipart", "1.5 ipart + 1"]
 # PARITY_SESSIONS: several typed lines in one boot (line advance and the 12-slot
 # scroll window: banner is slot 0, rows 514..681 in 14-row slots).
 PARITY_SESSIONS = [
