@@ -1,408 +1,61 @@
 # Plan — quality and architecture of the Python Smalltalk-72 model
 
-Hand-written; source: `docs/review/advice_model_architecture.md` (openai/gpt-6.2-sol, high
-effort) and its corrections in `docs/review/NOTES_model_architecture.md`. Status: **all
-phases complete.** Phase 0 **done** at `21977b1` (baseline manifest, `tools/quality.py`,
-`docs/ARCHITECTURE.md` §13; the manifest pinned the plan commit `52a76d2`); Phase 1
-**committed** at `caf0b70` (the 99 checks are in
-`tools/st72_checks.py`, the pytest adapter is under `tests/`); Phase 2 **committed** at
-`62486c9` (ruff 0, mypy clean, `quality.py --verify` GREEN); Phase 3 **committed** at
-`c663f5b` with manifest `283204d` (production code in the `tools/st72/` package,
-`tools/st72_handlers.py` kept as an explicit compatibility facade + CLI, manifest and
-every gate unchanged); Phase 4 **committed** at `1f5d09c` with manifest `8879dad`
-(synchronous display ownership, no screen fields on `Interp`, no pygame shim, ordering
-tests + architecture gate); Phase 5 **committed** at `6c7b5f3` with manifest `190e224`
-(typed records, strict core typing); Phase 6 **applied in the working tree** above
-`190e224` (documentation: architecture contract, README/PYTHON_HANDLERS/EVAL_PARITY/
-NEGATIVES reconciliation, diagrams regenerated; no model behaviour change). The plan was
-written against `7eb2d49` (tag `st72-model-v1.0` is `bdf4ec3`).
+Hand-written; source: `docs/review/advice_model_architecture.md`
+(openai/gpt-6.2-sol, high effort) and corrections in
+`docs/review/NOTES_model_architecture.md`. **All seven phases are complete**
+(code through `190e224`; Phase 6 docs in `8fc6873`). The current dependency
+contract, module map, rules and gate commands live in `ARCHITECTURE.md` §13;
+this file records the plan, decisions and history. The plan was written against
+`7eb2d49` (tag `st72-model-v1.0` is `bdf4ec3`).
 
-Ground rules: the image / `nova_emulator` framebuffer is the parity target and does not
-change; every phase keeps all gates green (99/99 checks, 6/6 pygame, display parity PASS,
-35/35 eval-parity cases, 7/7 recovery closure, SVGs parse); upstream source tree is
-read-only (`docs/` + `tools/` additions only); generated docs are regenerated, never
-hand-edited; no implementation of `docs/NEGATIVES.md` items in this plan.
+## Ground rules
 
-Adopted order from the review: **baseline/quality scaffolding (A-lite + F-lite) -> extract
-the 99 checks (C-lite) -> fix lint/typing (A/E) -> split production code at real
-boundaries (B) -> synchronous display boundary (D) -> finish docs (F)**. Do not do a full
-mechanical display split before D; do not make check extraction depend on pytest.
+- The image / `nova_emulator` framebuffer is the parity target and never changes.
+- Every phase keeps all gates green; the upstream `interpreter/` tree is read-only
+  (`docs/`, `tools/`, `tests/` only); generated docs are regenerated, never hand-edited.
+- No implementation of `docs/NEGATIVES.md` items.
+- Adopted order from the review: baseline/quality scaffolding → extract the 99
+  checks → fix lint/typing → split production code → synchronous display boundary →
+  typed records → finish docs. No full mechanical display split before the display
+  phase; check extraction does not depend on pytest.
 
-## Phase 0 — baseline manifest (A-lite / F-lite)
+## Phases (all done)
 
-Goal: pin what `bdf4ec3` actually produces before any move.
+| Phase | What landed | Commit |
+|---|---|---|
+| 0 baseline | `tools/baseline_manifest.py`, `docs/review/manifest_model_baseline.json`, `tools/quality.py`, `ARCHITECTURE.md` §13 | `21977b1` (manifest pinned `52a76d2`) |
+| 1 checks | 99 checks in `tools/st72_checks.py` (same order/setup/messages), thin `--verify` runner, pytest adapter under `tests/` | `caf0b70` |
+| 2 lint/typing | 5 ruff and 61 mypy findings fixed; `quality.py --verify` GREEN with a zero lint/type floor | `62486c9` |
+| 3 package | `tools/st72/{constants,model,display}.py` + `tools/st72_handlers.py` compatibility façade/CLI; generators and manifest updated | `c663f5b` (+ manifest `283204d`) |
+| 4 display | synchronous `Display` owns framebuffer/cursor/error frame/geometry; `Interp` drops screen fields; headless parity needs no pygame stub; architecture check + ordering tests | `1f5d09c` (+ manifest `8879dad`) |
+| 5 records | typed `ErrFrame`/`DspFrame`/`FileState`/`FileHandle`/`TurtleState`; strict mypy on the three core modules (`mypy.ini`) | `6c7b5f3` (+ manifest `190e224`) |
+| 6 docs | architecture contract, README/PYTHON_HANDLERS/EVAL_PARITY/NEGATIVES reconciliation, regenerated diagrams | `8fc6873` |
 
-1. Write `tools/baseline_manifest.py` (or a documented command) that records at the
-   current HEAD:
-   - ordered check IDs and their model-level vs parity classification (all 99 today have
-     only index/description; assign stable IDs from the description strings);
-   - slot -> handler map including aliases and the unlinked `SPLOT` slot;
-   - dispatch/font digests (`docs/code_table.json`, `st72_font.FONT`, `BANNER`);
-   - digests of the framebuffer words at the existing eval-parity comparison points;
-   - exact inputs pinned: `bkupmem.js`, `nova_emulator.py`, font data, tool versions.
-2. Save baseline under `docs/review/manifest_model_baseline.json` (hand-written doc says
-   generated? mark generated by the tool) and reference it from this plan.
-3. Write `docs/ARCHITECTURE.md` (F-lite) with the proposed dependency rules: core model
-   must not import concrete renderer/GUI/emulator; UI -> session -> model/display; parity
-   tools use the same session layer; headless construction never needs the pygame shim.
-4. Add `tools/quality.py --verify`: runs ruff, mypy, `py_compile`, all existing gates and
-   SVG parse, with exit 1 on any failure. It must **record the current 5 ruff / 61 mypy
-   failures rather than claim green**; output distinguishes known baseline debt from new
-   regressions until Phase 2 clears them.
+Notes that outlived the phases:
 
-Artifacts: `docs/review/manifest_model_baseline.json` — **generated** by
-`python3 tools/baseline_manifest.py --write` (do not hand-edit; `--check` reports drift) —
-and the gate runner `python3 tools/quality.py --verify`. The proposed dependency rules
-live in `docs/ARCHITECTURE.md` §13.
+- Checks 98 (DSPCH modes 1–8) and 99 (MKINSC/Instance) are **source-based model
+  checks, not image parity**. Their description strings are frozen because manifest
+  IDs are slugs of them; the label lives in `st72_checks.SOURCE_BASED_CHECKS` and the
+  manifest flags.
+- `_not_yet` stays: `SPLOT` (CODE 43) is the only unlinked slot and needs its
+  `NotImplementedError` message/docstring.
+- Manifest check IDs, descriptions, order, results, slot map, code-table/font/banner
+  digests and all 35 framebuffer digests did not change across Phases 1–5; only
+  `source_line`, file hashes, `repo.head` and timings moved.
 
-Acceptance: baseline manifest committed; `tools/quality.py --verify` lists current gates
-and the known lint/type debt explicitly; no behaviour or output changes. (Phase 0 is left
-uncommitted on `docs/image-recovery` on purpose: only `docs/` + `tools/` files are added or
-extended.)
+## Decisions, deferred and rejected
 
-## Phase 1 — extract the 99 checks (C-lite)
-
-Goal: production module contains no verification code; one authoritative check set.
-
-1. Create `tools/st72_checks.py` holding the 99 check functions in the **same order, same
-   setup, same shared-`Interp` sequencing, same failure messages** as the embedded block
-   in `tools/st72_handlers.py` (some checks rely on earlier side effects; do not isolate
-   them into independent fixtures yet).
-2. `tools/st72_handlers.py --verify` becomes a thin runner calling `st72_checks.run_all()`
-   and printing the same `N/N st72-handlers checks passed` line.
-3. Add a pytest adapter under `tests/` that calls the same check functions; keep
-   `--verify` usable without pytest.
-4. Label P/R checks (98–99 DSPCH modes, MKINSC/Instance) explicitly as **source-based
-   model checks, not image-parity checks**, in check descriptions and docs.
-5. Remove `_not_yet` separately after confirming no slot/caller relies on it and that
-   `SPLOT` unlinked behaviour is unchanged.
-
-Acceptance: `st72_handlers.py --verify` 99/99 identical output; baseline manifest diff
-shows only file/line movement, no changed IDs, order, or results; `st72_handlers.py` has
-zero embedded checks; dispatch/font digests unchanged.
-
-**Done and committed at `caf0b70`.** `tools/st72_checks.py` (1,656 lines) holds
-`run_all()` with the 99 checks copied verbatim from `st72_handlers.py:main()` — same order,
-same setup, same shared-`Interp` sequencing, same failure messages, no per-check fixtures.
-`main()` is now an argparse + `st72_checks.run_all()` call (`sys.modules.setdefault` in the
-`__main__` guard keeps one module identity, so the checks see the same `Interp`/`ST72Error`
-objects the CLI loaded). `tests/test_st72_checks.py` runs `run_all()` once and reports one
-pytest case per check plus a count and a verdict case (101 passed); no GUI stub is needed
-and none is imported. Verified: `--verify` stdout is byte-identical to `21977b1` except the
-two `Template` memory addresses in two log lines; exit 0; 1.5 s. Manifest diff vs the Phase 0
-artifact: `checks.digest`, all 99 IDs, descriptions, results, evidence labels, `slots.digest`,
-font digests and all 35 framebuffer/display digests identical; `source_line` moved for all 99
-items (now `st72_checks.py`), `inputs.model_files` gained `st72_checks.py`, `repo.head`
-advanced to the Phase 0 commit. Regenerated with `--write`, then `--check` → "manifest
-matches".
-
-Notes on the two items that did **not** go as written:
-- P/R labels (item 4): the label is source-only text, so changing the check descriptions
-  would have changed every manifest ID derived from them. Kept the description strings
-  byte-identical (IDs stable) and put the label in `st72_checks.SOURCE_BASED_CHECKS`, in the
-  comments at checks 98/99, in the manifest items (`source_based_model_check`,
-  `parity_note`), in `docs/PYTHON_HANDLERS.md` and in `docs/ARCHITECTURE.md` §13.2 rule 8.
-  Wording deliberately avoids the manifest's evidence regex (`measured|nova_emulator|in the
-  image|image's`) so `source_evidence` stays `none` for both and the recorded counts do not
-  drift.
-- `_not_yet` (item 5) **left in place**. It is not dead code: `CODE 43 SPLOT` is the only
-  remaining stub of the 56 slots and `_not_yet` is what gives it its `NotImplementedError`
-  message and docstring, which the manifest records verbatim
-  (`CODE.SR/CODE2.SR \`SPLOT\` — not transliterated yet (?).`, identical before and after
-  this phase). Removing it would change recorded unlinked-SPLOT behaviour for no gain.
-- `tools/quality.py` baseline scope now covers `tools/st72_checks.py` as well: the 5 ruff
-  findings split 2 E731 (model `dsp` table) / 3 F841 and the 61 mypy errors 26/35 across the
-  two files, so totals and by-rule counts are unchanged and Phase 2 still owns them.
-
-## Phase 2 — lint and typing (A-lite / E)
-
-1. Fix the 5 ruff findings (unused locals/imports in the former check code, e.g.
-   `px_show`).
-2. Rerun mypy after Phase 1; separate production findings from checker findings. Tighten
-   core and display contracts incrementally; use explicit optional checks where they
-   encode real invariants; never erase meaningful `None`/zero/sentinel distinctions.
-3. Typing discipline: production model/display code strict-clean over time; tests typed
-   at shared helpers and fixture boundaries without forcing every fixture variable into
-   strict mode.
-4. `tools/quality.py --verify` now runs green (ruff 0, mypy clean or only documented
-   test-side allowances).
-
-Acceptance: ruff 0; mypy clean on production modules; gates unchanged; no behaviour
-change.
-
-**Done and committed at `62486c9`.** The 5 ruff findings are gone: the two E731
-`dsp`-table lambdas became one `pred(ch)` def that tests `kind` inside (same token/word
-boundaries), and the three F841 locals were removed (`r_put`/`r77c` were pure discarded
-return values, `px_show`/`_pixel_on` a dead pixel read in check 99). The 61 mypy errors
-were fixed at their real definitions rather than with checker-local suppression: the
-polymorphic model registers `Interp.self_val`/`inst`/`last_result` are explicitly `Any`
-(they genuinely hold atoms, names, strings, vectors and numbers), `Interp.xeq_next` is
-`int | None`, `Template.instance` is `Instance | None`, the CODE registry uses a
-`Handler = Callable[[Interp], Any]` alias instead of `FunctionType`, and `FCODE` narrows
-`INST["name"]` with `isinstance` plus invariant asserts where a non-`None` file proves the
-name is a `str`. A `s: str` / `s: int` reuse in `DSPCH` was split into `ftext`/`s`, and a
-redundant `val: Any` re-annotation was dropped. Of the 61 findings, 26 were production
-(`st72_handlers.py`) and 35 were checker code, but all 35 checker errors came from
-attributes defined on `Interp`/`Template`, so `st72_checks.py` itself needed no new
-annotations; `tests/` was untouched.
-
-`tools/quality.py` now records a zero floor: `BASELINE` has `total: 0` and empty
-`by_rule`/`by_code` maps (scope unchanged), `--verify` prints `status: GREEN` when every
-gate passes, and any new ruff/mypy finding still fails with exit 1. The failure path was
-exercised with a scratch file in the pinned scope (ruff → fail, F841 x2; mypy → fail,
-assignment x1).
-
-Manifest regenerated with `python3 tools/baseline_manifest.py --write`. Diff vs the
-committed artifact: `repo.head` 21977b1 → caf0b70; one `source_line` moved (check 99,
-1642 → 1641, from deleting the dead pixel-read line); `inputs.model_files` hashes for the
-two edited modules; `generated_utc`/timings. **Identical:** all 99 IDs, descriptions,
-order, results and evidence labels, `checks.digest` (`c7de98cddc751a12…`), `slots.digest`,
-`code_table`, `font`/`banner` digests, all 35 framebuffer cases and the display parity
-point. Gates at the time of writing: `--verify` 99/99 (1.6 s), pytest 101 passed, full
-`baseline_manifest --check` matches, `quality.py --verify` GREEN (10/10), `eval_parity`
-35/35. Residual, outside the pinned scope: a tree-wide `ruff check tools/` still reports
-13 pre-existing findings in five unrelated generator tools (`boot_trace.py`,
-`code_table.py`, `diagrams_handlers.py`, `make_draft_symms.py`, `trace.py`); they were not
-touched in this phase.
-
-## Phase 3 — split production code at real boundaries (B)
-
-Target small package `tools/st72/`:
-
-- `tools/st72/constants.py` — genuinely shared image/layout constants only.
-- `tools/st72/model.py` — `Interp`, data types, tokenizer/EVAL, dispatch, most handlers
-  together initially (one module per handler is navigation cost without control-flow
-  clarity). Each handler moves with its provenance docstring and source-line notes
-  intact.
-- `tools/st72/display.py` — renderer/framebuffer, glyph/pixel writes, presentation
-  geometry (still behind the Phase 4 contract; do not move code that reaches into
-  `Interp` prematurely).
-- `tools/st72/ports.py` (only if needed) — small input/display contracts.
-- `tools/st72_handlers.py` — explicit compatibility façade + CLI (re-exports, `--verify`).
-- `tests/` — pytest adapter/tests.
-
-Rules: one canonical package identity (no loading the same types under two module names);
-inventory consumers of `tools/st72_handlers.py` before moving names; update generators
-that scan the old module or use Python paths/line numbers by editing the generator and
-regenerating outputs; keep historical labels, slot aliases and transcription/inference
-distinctions; do not change historical citations on a file move.
-
-Acceptance: every gate + Phase 0 manifest unchanged; script invocations in supported
-forms work; baseline dispatch/font digests identical; import check proves no duplicate
-type identities.
-
-**Done and committed at `c663f5b` (manifest `283204d`).** `tools/st72/` now holds the production code at
-the three boundaries the review allowed; the façade stayed in place:
-
-- `tools/st72/model.py` (3,384 lines) — `ST72Error`, `FalsVal`, `Atom`, `Template`,
-  `Instance`, `DspFrame`, `Msg`, `Frame`, `Interp`, the tokenizer/read helpers, `EVAL`,
-  `press`/`_read_list`, every handler with its provenance docstring, the 56-slot registry
-  (`OPS`, `IMPLEMENTED`, `_load_table`, `build_registry`, `HANDLERS`, `dispatch`), plus
-  the handler-local tables (`TAB1`, `X8`, `X4`, `CTYP`, `FP_OPS`).
-- `tools/st72/display.py` (364 lines) — `_set_pixel`, `_draw_glyph_at`, `_draw_out_text`,
-  `compose_screen`, `_draw_error_frame`, `_rect_apply`/`_rect_move`,
-  `_turtle_setpix`/`_turtle_line`, `_glyph_width`, `CONVERT`, `_draw_text`.
-- `tools/st72/constants.py` (26 lines) — `SCREEN_W/H/RASTER`, the box/window/line layout,
-  `PROMPT_BOX`, `FRAME_LEFT/RIGHT/H`, `ERR_CURSOR`.
-- `tools/st72_handlers.py` (246 lines) — the explicit façade: re-exports every name the
-  old module defined from those modules (no class defined twice; checked
-  `st72_handlers.Interp is st72.model.Interp`) and keeps the `--verify` CLI and the
-  `sys.modules.setdefault("st72_handlers", __main__)` guard for script runs.
-
-No `ports.py` was added. Nothing in this phase needs a new input/display contract, and a
-`Protocol` over the current framebuffer access would settle a Phase 4 question early.
-The runtime dependency is deliberately still `model -> display`: the handlers call the
-renderer synchronously, and `display.py` refers to `Interp` only under `TYPE_CHECKING`
-(no import cycle). Inverting that direction is Phase 4 and is stated as not done in
-ARCHITECTURE §13.7 rather than half-implemented here.
-
-The move was checked mechanically: an AST comparison of all 169 top-level definitions
-between `62486c9`'s `tools/st72_handlers.py` and the package + façade (`ast.unparse` then
-`ast.dump`, docstrings included) found every moved definition identical; the only
-intentional difference is `ROOT` (two levels up from `tools/st72/`, so `_load_table()`
-still reads `docs/code_table.json`). `--verify` is 99/99 with the same stdout except the
-two log lines that print a `Template` repr: they now show
-`<st72.model.Template object at 0x…>` instead of `<__main__.Template object at 0x…>`
-(the address already varied between runs).
-
-Consumers and generators: `tools/st72_checks.py` and every other importer still import
-the façade, so all supported invocations are unchanged (`python3 tools/st72_handlers.py`,
-`--verify`, `import st72_handlers` from `tools/` on `sys.path`, pytest from the root).
-`tools/quality.py` pins the lint/type scope to `tools/st72/__init__.py`,
-`constants.py`, `model.py`, `display.py`, `tools/st72_handlers.py` and
-`tools/st72_checks.py` (ruff 0, mypy 0), and `tests/test_st72_package.py` pins the
-façade identity (every package name re-exported, no type defined in the façade).
-`tools/baseline_manifest.py` gained the package
-modules under `inputs.model_files["st72/*.py"]` and its `checks.classification_rule` text
-now names the package instead of the old module; schema, semantics and every digest
-input are unchanged. `tools/diagrams_handlers.py` labels the model `tools/st72/model.py`
-(command strings such as `st72_handlers.py --verify` unchanged) and the six SVGs were
-regenerated: text-only diff (5 files, 10 changed lines), no coordinate change.
-
-Manifest regenerated with `--write` and re-checked: all 99 IDs, descriptions, order,
-results and `checks.digest` (`c7de98cddc751a12…`), `slots.digest`
-(`fd7c280def83373f…`), the code-table/font/banner digests, all 35 framebuffer case
-digests and the display-parity point are identical to the committed artifact. What moved:
-`repo.head` (`caf0b70` → `62486c9`, plus the dirty working tree), `inputs.model_files`
-(new package entries and new hashes), `generator_sha256`, `generated_utc`, timings.
-
-Gates at the time of writing: `--verify` 99/99 (~1.6 s), pytest 104 passed (101 checks +
-3 façade-identity tests), pygame 6/6,
-display parity 0 differing words, eval-parity 35/35 (~100 s), recovery closure 7/7,
-manifest `--check` matches, `quality.py --verify` GREEN (10/10). Residual, outside the
-pinned scope: tree-wide `ruff check tools/` still reports the 13 pre-existing findings in
-unrelated generator tools noted under Phase 2.
-
-## Phase 4 — synchronous display boundary (D)
-
-Use a **synchronous display object behind a narrow interface** (the review rejected an
-output event queue: ordering within one keypress and reads-after-write are observable;
-a queue would need flush points and would recreate calls with more machinery).
-
-1. Define narrow methods, e.g. display object owning framebuffer + presentation geometry:
-   text draw, clear rect, pixel/glyph write, frame geometry/visibility queries, current
-   cursor position; expose only the specific queries the model needs (no mutable
-   `DisplayState`).
-2. Keep model decisions in handlers (`DSPCH` mode semantics, when output happens, output
-   ordering, register/buffer effects). Move framebuffer ownership, glyph/pixel writes and
-   layout/geometry behind the display interface. Split `dsp` by responsibility, not
-   wholesale by name.
-3. Remove screen fields from `Interp` (`screen`, `scr_x/scr_y`, `err_frame`, display
-   parts of `dsp`); keep `press`/`doit` as compatibility entry points; keep
-   `compose_screen` semantics and observation timing (when the framebuffer is current,
-   no competing cursor/frame coordinate source, deliberate partial error output
-   preserved).
-4. Mouse input: extract only the input operations needed, preserving read/consume
-   semantics. Do not turn the renderer into the keyboard editor.
-5. Front ends: `st72_pygame` stays event source + blitter (never reconstructs layout);
-   headless parity constructs the real framebuffer renderer **without** the pygame
-   `sys.modules` shim in a fresh process; real-pygame checks run in a separate process
-   with explicit dependency. Parity/recovery tools get stable input + framebuffer-read
-   methods, not new public APIs over every private field.
-6. Ordering tests (model-level unless measured against image): echo before result,
-   error-frame continuation/close, clear/pixel visible at the next existing read or
-   compose point.
-
-Acceptance:
-- 35/35 eval-parity + `display_parity.py` zero differing words at the **same observation
-  points**; all other gates green; manifest unchanged.
-- Architecture checks: **zero** core imports of concrete renderer/GUI; **zero**
-  framebuffer writes outside the renderer; `Interp` has no screen fields.
-- `tools/quality.py --verify` enforces these via import/attribute checks.
-
-**Done and committed at `1f5d09c` (manifest `8879dad`).** `tools/st72/display.py` now defines the
-synchronous `Display` object: it owns the framebuffer, the output cursor, the error frame
-and the DSPCH frame/window cells behind specific methods/queries (`draw_text`,
-`draw_glyph`/`convert`, `set_pixel`, `fill_rect`, `move_rect`, `turtle_line`, `clear`,
-`compose`, `framebuffer`/`word`/`pixel`/`cursor`, `frame_*`/`window_rect`/`frame_layout`/
-`char_cell`, `error_frame`/`open_error_frame`/`add_error_line`/`close_error_frame`).
-`DspFrame` moved to the display as its private frame-cell record; the module-level
-functions remain only as compatibility wrappers for the façade.
-
-`Interp` lost `screen`, `scr_x`/`scr_y`, `err_frame`, `dsp`, `mouse_x`/`mouse_y`/
-`mouse_btn`/`mouse_tab`; it has `display` and a small `MouseInput` read port (`m.mouse`)
-with `read(arg)` preserving MOUSE's active-low/tab-adjust semantics. `press` and `doit`
-remain the entry points and their state transitions, line bookkeeping and compose points
-are byte-for-byte the same; `display.compose(m.lines, m.cur)` replaces `compose_screen` and
-keeps the deliberately visible partial error output and frame anchoring. `DSPCH` mode
-semantics stay in the model (`CLEARS`/`SCROL`/`SHOW`/`FCLER`/`WCLER`/`FDTOK`/`FDCHR`/
-`FDWRD`), split from the cells they operate on.
-
-Front ends: `st72_pygame` is an event source + blitter only (its duplicate `Bitmap`
-drawing code is gone; it resyncs to `display.framebuffer()`), and `eval_parity.py` /
-`display_parity.py` no longer install a `sys.modules["pygame"]` stub; the emulator side
-imports real pygame explicitly. `quality.py --verify` gained an architecture step in a
-fresh process: zero forbidden core imports (`pygame`/`st72_pygame`/`nova_emulator`), zero
-retired screen-field / `_words` attribute uses outside `display.py`, and an `Interp` slot
-check. The lint/type scope now lists every touched tool. `tests/test_display_ordering.py`
-adds three seam tests (echo before result, error-frame continuation/close, pixel/clear
-visible at the next read/compose point) using an injected recording `Display`.
-
-Verified: `--verify` 99/99; pytest 107 passed; pygame 6/6; display parity 0 differing;
-eval parity 35/35; recovery 7/7; SVGs parse; full `quality.py --verify` GREEN 11/11.
-`tools/diagrams_handlers.py` was updated for the display wording and its six SVGs
-regenerated (text-only diff). The manifest was regenerated with `--write`; check
-IDs/descriptions/order/results/`checks.digest`, slots digest, code-table/font/banner
-digests, all 35 framebuffer case digests and the display-parity digests are identical
-(only source lines, file hashes, repo dirty-state and timings moved).
-
-## Phase 5 — targeted typing/data model (E)
-
-- Dataclasses where ownership becomes clearer: `ErrFrame`, `MouseState`, `FileState`,
-  `TurtleState`, `DspFrame`; replace dict keys (`m.err_frame`, `m.dsp`) with attributes.
-- Defer enum conversion unless it clarifies dispatch without changing integer behaviour;
-  do not rewrite historical handler tables for style.
-- Strict mypy target on model + display contracts; tests typed at boundaries.
-
-Acceptance: gates + parity + manifest unchanged; mypy strict clean on core modules.
-
-**Done and committed at `6c7b5f3` (manifest `190e224`).** `tools/st72/display.py` now has `ErrFrame`
-(`err`, `content`, `lines`) behind the same `error_frame()` snapshot and
-open/add/close transitions, and `DspFrame` is a typed slots record (`buf`, `last`,
-`frame`/`window` rects, `mood`). `tools/st72/model.py` has `FileState` (`words`, `pos`,
-`ro`), the INST handle `FileHandle(name)` in `m.files: dict[str, FileState]`, and
-`TurtleState` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`, optional `FRM`) in
-`m.inst`; FCODE/TURTL use attributes and TURTL's dict `setdefault` defaults are the
-record's field defaults. `MouseInput` was already a typed slots read port (reads do not
-mutate), so it gained tests rather than a rewrite. Historical constants, handler tables,
-register names and error-message text are unchanged.
-
-Typing: `mypy.ini` enables the strict flag set on `st72.constants`, `st72.display` and
-`st72.model` (spelled out rather than `strict = True`, whose per-module form leaks checks
-into importing modules). All production functions/registries are annotated; the
-historical handler return type is the model's `VALUE` cell (`Any`) by design. The façade,
-`st72_checks.py` and the tools remain at mypy's default mode, typed at their boundaries.
-
-Tests/docs: `tests/test_model_records.py` adds 10 focused tests (mouse read/non-consume,
-error-frame snapshot/continuation, FileState/FileHandle through FCODE, TurtleState through
-TURTL, DspFrame cells). `ARCHITECTURE.md` §13 and `PYTHON_HANDLERS.md` were updated for
-the typed records. Verified: `--verify` 99/99; pytest 117; pygame 6/6; display parity 0
-differing; eval parity 35/35; recovery 7/7; ruff 0; mypy 0 (strict on the core);
-`quality.py --verify` GREEN 11/11. The manifest was regenerated with `--write`; check
-IDs/descriptions/order/results/`checks.digest`, slots digest, code-table/font/banner
-digests, all 35 framebuffer case digests and the display-parity digests are identical.
-
-## Phase 6 — finish docs (F)
-
-- `docs/ARCHITECTURE.md`: module map, dependency direction (UI -> session -> display/model,
-  input flows UI -> session -> model), data flow key -> echo -> EVAL -> display, provenance
-  rules, gate commands, "how to add a parity case".
-- Update `docs/PYTHON_HANDLERS.md`, `docs/README.md`, diagrams generator (regenerate).
-- Keep `docs/NEGATIVES.md` as scope boundary; P/R labelled source-based not image-parity.
-
-**Done in the working tree above `190e224` (docs and the diagram generator only).**
-`docs/ARCHITECTURE.md` §13 is now the complete contract: a module map for `tools/st72/`,
-the façade, checks, tests and the model tools; import direction and the eight dependency
-rules; the key → echo → EVAL → display data flow with its observation timing; the
-provenance/documentation rules; the exact gate commands and current numbers; and the full
-how-to-add-a-parity-case recipe. `docs/README.md` indexes the §13 pointer, this plan, the
-generated manifest and the model's verification surface, and its regeneration list was
-brought up to date (6 model SVGs, eval parity 35/35, `baseline_manifest.py --write`,
-`quality.py --verify`). `docs/PYTHON_HANDLERS.md`, `docs/EVAL_PARITY.md` and
-`docs/NEGATIVES.md` lost their stale single-module, `m.screen`, `compose_screen`,
-95/95-check and 18/18-parity references; the frozen check description strings were not
-touched. `tools/diagrams_handlers.py` was corrected for Phase 4/5 ownership (`m.lines`/
-`m.cur`, the typed records, the allocator negative) and its six SVGs regenerated: a
-text-only diff (3 files, 10 changed lines, no coordinate change) that regenerates
-idempotently. No model, check, slot, parity input or ID changed, so the manifest was **not**
-regenerated.
-
-Gates at Phase 6: `compileall` pass; ruff 0 / mypy 0 on the pinned scope; 99/99 model
-checks; 117 pytest; pygame 6/6; display parity 0 differing words; eval parity 35/35;
-recovery closure 7/7; 10 SVGs parse; manifest gate matches; `quality.py --verify` GREEN
-11/11 in ~100 s. A full `baseline_manifest.py --check` reports only `repo.head changed`
-(the artifact pins its parent commit; every digest and check ID matches).
-
-## Parked / rejected from the review
-
-- Event queue for display output: rejected in favour of synchronous display object.
-- Mandatory aggregate coverage threshold: dropped (does not show handlers were exercised
-  against the image).
-- Second comprehensive screenshot suite: dropped (duplicates the framebuffer oracle).
-- Full mechanical display split before D: rejected (same coupling + circular imports).
-- Enum conversions: deferred.
-- Implementing `docs/NEGATIVES.md` items (device IO, exact DSPCH scan conversion,
-  allocator overflow table, CFG holes, `SPLOT`): out of scope.
+- Display is a **synchronous object**, not an output event queue: ordering within a
+  keypress and reads-after-write are observable.
+- Rejected: mandatory aggregate coverage threshold; a second comprehensive screenshot
+  suite; a full mechanical display split before Phase 4.
+- Deferred: enum conversions; `tools/st72/ports.py` (`Display` and `MouseInput` are
+  the contracts); splitting the 99-check sequential suite into independent fixtures;
+  rewriting the keyboard editor as a renderer loop.
+- Out of scope: every item in `docs/NEGATIVES.md` (device IO, exact DSPCH scan
+  conversion, allocator overflow table, CFG holes, `SPLOT`).
+- The model remains a large `model.py` on purpose: historical handler code and source
+  citations stay together.
 
 ## Evidence / publication wording
 
@@ -411,51 +64,17 @@ Smalltalk-72 model transliterates handlers from the recovered running image and 
 the image's framebuffer word for word in all 35 tested typed-line cases and in the
 separate display-parity check. It passes 99 model checks and 7 recovery-closure checks;
 the DSPCH mode and MKINSC/Instance additions have source-based model checks, not image
-parity."* The reviewer's closing clause, *"The implementation is currently monolithic and
-mixes evaluator and display state,"* described `bdf4ec3`; after Phases 3–5 it is no longer
-true and must not be published unchanged: the model lives in
+parity."* Drop the reviewer's closing clause about the implementation being monolithic
+and mixing display state — that described `bdf4ec3`; the model now lives in
 `tools/st72/{constants,model,display}.py` behind the façade, `Display` owns the
-framebuffer, and `Interp` holds no screen fields. Quote the sentence with that clause
-dropped (or replaced by the current structure); the parity and check counts are unchanged.
+framebuffer, and `Interp` holds no screen fields.
 
 ## Stop line
 
 Stop when historical dispatch and provenance are easy to follow, checks are outside
 production code, headless parity needs no GUI shim, and a display change can be made
-without editing evaluator internals; with unchanged gates and an accurate architecture
-doc. If Phases 0-3 deliver most of that, defer Phase 4 until a concrete display-ownership
-problem appears. Revisit if a second consumer drives sessions, changes repeatedly cross
-the same boundary, or parity failures are hard to localize because output ownership/timing
-is unclear. Monolithic-looking historical handler code alone is not a reason to keep
-refactoring: preserving source correspondence is part of the model's job.
-
-## State at completion
-
-All seven phases (0–6) are complete: code committed through `190e224`, Phase 6 docs-only
-above it. Exact gates at the Phase 6 tree:
-
-```bash
-python3 -m compileall -q tools                 # pass
-ruff check tools/st72/__init__.py tools/st72/constants.py tools/st72/model.py \
-      tools/st72/display.py tools/st72_handlers.py tools/st72_checks.py \
-      tools/st72_pygame.py tools/eval_parity.py tools/display_parity.py \
-      tools/baseline_manifest.py tools/quality.py     # 0 findings
-mypy --no-color <same scope>                   # 0 errors (strict on st72.constants/display/model)
-python3 tools/st72_handlers.py --verify         # 99/99
-python3 -m pytest tests/ -q                    # 117 passed
-python3 tools/st72_pygame.py --verify          # 6/6
-python3 tools/display_parity.py                # 0 differing words
-python3 tools/eval_parity.py                   # 35/35
-python3 tools/recovery_closure.py --verify     # 7/7
-python3 tools/quality.py --verify              # GREEN, 11/11 (~100 s)
-```
-
-`xml.etree` parses all 10 `docs/img/*.svg`; the manifest gate matches; a full
-`baseline_manifest.py --check` reports only `repo.head changed` (parent-of-the-commit
-effect — every digest and check ID matches).
-
-Deliberately deferred: enum conversions; an output event queue (rejected in favour of the
-synchronous `Display`); a mandatory aggregate coverage threshold; a second comprehensive
-screenshot suite; `tools/st72/ports.py`; independent fixtures for the 99-check sequential
-suite; a keyboard-editor rewrite; and every item in `docs/NEGATIVES.md`. The stop line and
-revisit triggers above remain the boundary for any further work.
+without editing evaluator internals. Revisit if a second consumer needs to drive
+sessions, changes repeatedly cross the same boundary, or parity failures become hard to
+localize because output ownership/timing is unclear. Monolithic-looking historical
+handler code alone is not a reason to keep refactoring: preserving source
+correspondence is part of the model's job.
