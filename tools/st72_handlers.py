@@ -31,8 +31,7 @@ import math
 import re
 import st72_font                                     # image glyph bitmaps (generated)
 import sys
-from types import FunctionType
-from typing import Any
+from typing import Any, Callable
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -93,7 +92,7 @@ class Template:
     def __init__(self, name: str, size: int = 0, do: list | None = None) -> None:
         self.name = name
         self.size = size
-        self.instance = None
+        self.instance: Instance | None = None   # MKINSC result once ISNEW allocates it
         self.do = do
 
 
@@ -246,10 +245,10 @@ class Interp:
         self.waiting = False
         self.frames: list[Frame] = [Frame("eval")]   # AREC stack; [0] = top level
         self.glob: dict = {}                  # GLOB: name -> value
-        self.self_val = None                  # SELF
-        self.inst = None                      # INST
+        self.self_val: Any = None             # SELF (receiver: atom, string, number, list)
+        self.inst: Any = None                 # INST (atom, class name, string, vector, int)
         self.seqpos = 0                       # sequence stream pointer (SEQ)*
-        self.last_result = None               # value of the last do-it (display)*
+        self.last_result: Any = None          # value of the last do-it (display)*
         self.mem: dict[int, int] = {}          # core words for MEM1 (address -> 16-bit word)
         self.cry = 0                           # Nova carry (XEQ / _nova_exec_alu)
         self.skip = False                      # skip result of the last XEQ ALU op
@@ -268,7 +267,7 @@ class Interp:
         self.mouse_tab = 0o1040                # DCB tab word: image DCB 0o72 word 1 = 0o1040
         self.files: dict[str, dict] = {}       # FCODE model file store: name -> file
         self.pc = 0                            # XEQ: address of the instruction word
-        self.xeq_next = None                   # XEQ: next PC returned by the word
+        self.xeq_next: int | None = None       # XEQ: next PC returned by the word
         self.msg: Any = None                   # EVAL: the Msg stream being consumed (None = m.src)
         self.atoms: dict[str, Atom] = {}       # MKATOM intern table (name -> Atom), NATMS entries
         self.err_frame: dict | None = None     # error display frame (measured from the image)
@@ -1930,7 +1929,7 @@ def FCODE(m: Interp):
         return isinstance(name, str) and len(name) > 0
 
     if cmd == 1:                                 # LKENT: lookup or enter
-        if not valid_name():
+        if not (isinstance(name, str) and name):
             return FALS(m)
         if f is None:
             files[name] = {"words": [], "pos": 0, "ro": False}
@@ -1943,7 +1942,7 @@ def FCODE(m: Interp):
         f["pos"] = 0
         return sp_ret()
     if cmd in (3, 19):                           # ENTR / ENTD: enter a new file
-        if not valid_name() or f is not None:
+        if not (isinstance(name, str) and name) or f is not None:
             return FALS(m)
         files[name] = {"words": [], "pos": 0, "ro": False}
         return sp_ret()
@@ -2060,6 +2059,7 @@ def FCODE(m: Interp):
     if cmd == 15:                                # FDEL: delete the file
         if f is None:
             return FALS(m)
+        assert isinstance(name, str)             # f is not None => INST["name"] is a str
         del files[name]
         return ERET(m)
     if cmd == 18:                                # RELSET: relative position
@@ -2090,6 +2090,7 @@ def FCODE(m: Interp):
         new = FECH(m)                            # GARG: the new name object
         if not isinstance(new, str) or not new or f is None or new in files:
             raise ST72Error("FCODE: rename failed")
+        assert isinstance(name, str)             # f is not None => INST["name"] is a str
         files[new] = files.pop(name)
         inst["name"] = new
         return ERET(m)
@@ -2909,7 +2910,7 @@ def EVAL(m: Interp):
                 if not isinstance(base, (int, float)) or isinstance(base, bool):
                     base = m.a0
                 if tok == "ipart":
-                    val: Any = int(float(base))
+                    val = int(float(base))
                 else:
                     val = float(base) - int(float(base))
                 while True:
@@ -3312,13 +3313,13 @@ def DSPCH(m: Interp, echo: bool = False):
         return m.value
     if not echo and isinstance(m.a0, float):
         # FLOAT.SR decimal output: up to 9 significant digits, always with a point
-        s = f"{m.a0:.9g}"
-        if "." not in s and "e" not in s and "E" not in s and "inf" not in s:
-            s += ".0"
-        m.out.append(s)
-        _draw_out_text(m, s, m.scr_x, m.scr_y)
+        ftext = f"{m.a0:.9g}"
+        if "." not in ftext and "e" not in ftext and "E" not in ftext and "inf" not in ftext:
+            ftext += ".0"
+        m.out.append(ftext)
+        _draw_out_text(m, ftext, m.scr_x, m.scr_y)
         return m.value
-    v = m.a0 & 0xFFFF
+    v: int = m.a0 & 0xFFFF
     if echo:
         text = chr(v)
     else:
@@ -3498,10 +3499,10 @@ def _dsp_find(m: Interp, kind: str, x: int, y: int):
         return [i, cx, w, top]
     # token / word boundaries: whitespace separates; word = alphanumeric run,
     # token = non-whitespace run (model's tokenization rules)
-    if kind == "word":
-        pred = lambda ch: ch.isalnum() or ch == "_"
-    else:
-        pred = lambda ch: not ch.isspace()
+    def pred(ch: str) -> bool:
+        if kind == "word":
+            return ch.isalnum() or ch == "_"
+        return not ch.isspace()
     a = i
     while a > 0 and pred(line[a - 1]):
         a -= 1
@@ -3630,8 +3631,12 @@ def keyboard_loop(m: Interp) -> Interp:
     # unreachable
 
 
-def _not_yet(name: str, note: str) -> FunctionType:
-    def handler(m: Interp):
+#: Every CODE slot is a handler taking the Interp and returning the model's value.
+Handler = Callable[[Interp], Any]
+
+
+def _not_yet(name: str, note: str) -> Handler:
+    def handler(m: Interp) -> Any:
         raise NotImplementedError(f"{name}: not transliterated yet ({note})")
     handler.__name__ = name
     handler.__qualname__ = name
@@ -3667,7 +3672,7 @@ def _load_table() -> list[dict]:
 
 
 # handler name -> transliterated function (the other slots are stubs)
-IMPLEMENTED = {
+IMPLEMENTED: dict[str, Handler] = {
     "NUM1": NUM1, "KYBD": KYBD, "DSPCH": DSPCH, "RPT1": RPT1, "AGAIN": AGAIN,
     "DONE1": DONE1, "NULL": NULL, "EMPT1": EMPT1, "ATOM1": ATOM1, "MAT1": MAT1,
     "FET1": FET1, "STRVE": STRVE, "ISNEW": ISNEW, "APRET": APRET, "FPCOD": FPCOD,
@@ -3681,9 +3686,9 @@ IMPLEMENTED = {
 }
 
 
-def build_registry() -> dict[int, FunctionType]:
+def build_registry() -> dict[int, Handler]:
     """code -> function, one per CODE slot, named after the handler."""
-    reg: dict[int, FunctionType] = {}
+    reg: dict[int, Handler] = {}
     for e in _load_table():
         code, name = e["code"], e["handler"]
         if name in IMPLEMENTED:

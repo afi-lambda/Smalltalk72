@@ -3,9 +3,10 @@
 Hand-written; source: `docs/review/advice_model_architecture.md` (openai/gpt-6.2-sol, high
 effort) and its corrections in `docs/review/NOTES_model_architecture.md`. Status: Phase 0
 **done** at `52a76d2` (baseline manifest, `tools/quality.py`, `docs/ARCHITECTURE.md` §13);
-Phase 1 **done on `docs/image-recovery` above `21977b1`** (uncommitted working tree: the 99
-checks are in `tools/st72_checks.py`, a pytest adapter exists under `tests/`); Phases 2–6
-not started. The plan was written against `7eb2d49` (tag `st72-model-v1.0` is `bdf4ec3`).
+Phase 1 **done and committed** at `caf0b70` (the 99 checks are in `tools/st72_checks.py`,
+the pytest adapter is under `tests/`); Phase 2 **done in the working tree above `caf0b70`**
+(ruff 0, mypy clean on both model modules, `quality.py --verify` GREEN); Phases 3–6 not
+started. The plan was written against `7eb2d49` (tag `st72-model-v1.0` is `bdf4ec3`).
 
 Ground rules: the image / `nova_emulator` framebuffer is the parity target and does not
 change; every phase keeps all gates green (99/99 checks, 6/6 pygame, display parity PASS,
@@ -119,6 +120,41 @@ Notes on the two items that did **not** go as written:
 
 Acceptance: ruff 0; mypy clean on production modules; gates unchanged; no behaviour
 change.
+
+**Done (working tree above `caf0b70`).** The 5 ruff findings are gone: the two E731
+`dsp`-table lambdas became one `pred(ch)` def that tests `kind` inside (same token/word
+boundaries), and the three F841 locals were removed (`r_put`/`r77c` were pure discarded
+return values, `px_show`/`_pixel_on` a dead pixel read in check 99). The 61 mypy errors
+were fixed at their real definitions rather than with checker-local suppression: the
+polymorphic model registers `Interp.self_val`/`inst`/`last_result` are explicitly `Any`
+(they genuinely hold atoms, names, strings, vectors and numbers), `Interp.xeq_next` is
+`int | None`, `Template.instance` is `Instance | None`, the CODE registry uses a
+`Handler = Callable[[Interp], Any]` alias instead of `FunctionType`, and `FCODE` narrows
+`INST["name"]` with `isinstance` plus invariant asserts where a non-`None` file proves the
+name is a `str`. A `s: str` / `s: int` reuse in `DSPCH` was split into `ftext`/`s`, and a
+redundant `val: Any` re-annotation was dropped. Of the 61 findings, 26 were production
+(`st72_handlers.py`) and 35 were checker code, but all 35 checker errors came from
+attributes defined on `Interp`/`Template`, so `st72_checks.py` itself needed no new
+annotations; `tests/` was untouched.
+
+`tools/quality.py` now records a zero floor: `BASELINE` has `total: 0` and empty
+`by_rule`/`by_code` maps (scope unchanged), `--verify` prints `status: GREEN` when every
+gate passes, and any new ruff/mypy finding still fails with exit 1. The failure path was
+exercised with a scratch file in the pinned scope (ruff → fail, F841 x2; mypy → fail,
+assignment x1).
+
+Manifest regenerated with `python3 tools/baseline_manifest.py --write`. Diff vs the
+committed artifact: `repo.head` 21977b1 → caf0b70; one `source_line` moved (check 99,
+1642 → 1641, from deleting the dead pixel-read line); `inputs.model_files` hashes for the
+two edited modules; `generated_utc`/timings. **Identical:** all 99 IDs, descriptions,
+order, results and evidence labels, `checks.digest` (`c7de98cddc751a12…`), `slots.digest`,
+`code_table`, `font`/`banner` digests, all 35 framebuffer cases and the display parity
+point. Gates at the time of writing: `--verify` 99/99 (1.6 s), pytest 101 passed, full
+`baseline_manifest --check` matches, `quality.py --verify` GREEN (10/10), `eval_parity`
+35/35. Residual, outside the pinned scope: a tree-wide `ruff check tools/` still reports
+13 pre-existing findings in five unrelated generator tools (`boot_trace.py`,
+`code_table.py`, `diagrams_handlers.py`, `make_draft_symms.py`, `trace.py`); they were not
+touched in this phase.
 
 ## Phase 3 — split production code at real boundaries (B)
 

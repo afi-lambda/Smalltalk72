@@ -1046,7 +1046,7 @@ def run_all() -> bool:
     FCODE(mw)                                        # SETWB page 0 char 2 -> pos 2
     p1 = mw.files["f1"]["pos"]
     mw.src, mw.pos, mw.value = "4660", 0, 7
-    r_put = FCODE(mw)                                # PUTW 4660 at 2 -> pos 3
+    FCODE(mw)                                       # PUTW 4660 at 2 -> pos 3
     words1 = list(mw.files["f1"]["words"])
     mw.src, mw.pos, mw.value = "0 2", 0, 4
     FCODE(mw)                                        # SETRB -> pos 2
@@ -1287,7 +1287,7 @@ def run_all() -> bool:
     e77b.glob["m"] = {"@TITL": "m", "@DO": ["6", "*", "7"]}
     r77b = EVAL(e77b)
     e77c = Interp("@CODE 32")
-    r77c = EVAL(e77c)
+    EVAL(e77c)
     e77err = ""
     try:
         EVAL(Interp('"'))
@@ -1618,7 +1618,6 @@ def run_all() -> bool:
     d99.buf = "abc def"
     d99.last = 7
     r_show = dspch_dispatch(m99, 3)                 # SHOW
-    px_show = _pixel_on = (m99.screen[528 * RASTER + 16 // 16] >> 15) & 1
     r_scrol = dspch_dispatch(m99, 2)                # SCROL
     d99.buf = "abc def"                             # restore content
     d99.buf = "abc def\nl2"

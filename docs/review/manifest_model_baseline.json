@@ -4,24 +4,22 @@
   "tool": "tools/baseline_manifest.py",
   "schema": 1,
   "phase": "Phase 0 of docs/PLAN_model_architecture.md",
-  "generated_utc": "2026-12-20T15:28:36Z",
+  "generated_utc": "2026-12-20T15:41:36Z",
   "generator_sha256": "9ebe5df3fea9b46806188cf1ad062a0a214ff515cdd1d58f6e5c1e8a3092668c",
   "runtime_python": "3.13.5"
  },
  "repo": {
   "root": "/home/alain/smalltalk72-nova-sources",
-  "head": "21977b198943cf7958837c44b4f80fc0bb67a5d3",
+  "head": "caf0b701ed93df06010fa8a52528756a076e01d1",
   "branch": "docs/image-recovery",
-  "describe": "st72-model-v1.0-3-g21977b1-dirty",
+  "describe": "st72-model-v1.0-4-gcaf0b70-dirty",
   "tags_at_head": [],
   "dirty_files": [
-   "M docs/review/manifest_model_baseline.json",
-   " M tools/baseline_manifest.py",
-   " M tools/quality.py",
+   "M tools/quality.py",
+   " M tools/st72_checks.py",
    " M tools/st72_handlers.py",
-   "?? tests/",
-   "?? tools/__pycache__/",
-   "?? tools/st72_checks.py"
+   "?? tests/__pycache__/",
+   "?? tools/__pycache__/"
   ]
  },
  "inputs": {
@@ -66,15 +64,15 @@
   "model_files": {
    "st72_handlers.py": {
     "path": "tools/st72_handlers.py",
-    "sha256": "4d54b22d0ca120a73605d02929eea73fe5e87eb13fb089268750d86e35608306",
-    "bytes": 150350,
-    "lines": 3735
+    "sha256": "37edaf66c347fabc146f3326c441b0dcee15393ff6e67cd13fbe66b0dae86e4a",
+    "bytes": 150857,
+    "lines": 3740
    },
    "st72_checks.py": {
     "path": "tools/st72_checks.py",
-    "sha256": "57260208690aff659af1fb4b4893b04e58cacd2a83c7618032c88d0031339a7c",
-    "bytes": 73283,
-    "lines": 1658
+    "sha256": "a2a71fbb211b1c22afe4e6a84cf3d90499547c13e706136f164afd397dc5a6de",
+    "bytes": 73201,
+    "lines": 1657
    },
    "st72_font.py": {
     "path": "tools/st72_font.py",
@@ -128,7 +126,7 @@
  "checks": {
   "command": "/usr/bin/python3 tools/st72_handlers.py --verify",
   "returncode": 0,
-  "duration_s": 1.66,
+  "duration_s": 1.49,
   "summary_line": "99/99 st72-handlers checks passed",
   "total": 99,
   "passed": 99,
@@ -1038,7 +1036,7 @@
     "classification": "model",
     "source_evidence": "none",
     "result_at_baseline": "pass",
-    "source_line": 1642,
+    "source_line": 1641,
     "source_based_model_check": true,
     "parity_note": "source-based model check, not image parity (docs/NEGATIVES.md: MKINSC/Instance allocator; DSPCH modes 1-8)"
    }
@@ -1812,7 +1810,7 @@
   "complete": true,
   "cases_total": 35,
   "cases_recorded": 35,
-  "duration_s": 98.1,
+  "duration_s": 100.7,
   "display_parity_point": {
    "source": "tools/display_parity.py (mirrored through the same helpers: st72_pygame.ModelDisplay vs eval_parity.emu_screen)",
    "keys": "3+4\\ (do-it = backslash)",
@@ -2170,12 +2168,12 @@
   ]
  },
  "timings_s": {
-  "inputs": 2.07,
+  "inputs": 2.0,
   "code_table": 0.0,
-  "checks": 1.9,
+  "checks": 1.71,
   "slots": 0.01,
   "font": 0.0,
-  "framebuffer": 100.44,
-  "total": 104.45
+  "framebuffer": 102.98,
+  "total": 106.73
  }
 }

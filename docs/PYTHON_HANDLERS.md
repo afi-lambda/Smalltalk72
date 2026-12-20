@@ -273,7 +273,9 @@ live `3+4\` trace and `st72_font.py` at generation time):
 The checks themselves live in `tools/st72_checks.py` (`run_all()`), extracted from the CLI
 module in Phase 1 of `docs/PLAN_model_architecture.md`; the handler module keeps the model
 and a compatibility `--verify`. `python3 -m pytest tests/ -q` runs the same code (one pytest
-case per check + a count and verdict case) and is not needed by `--verify`.
+case per check + a count and verdict case) and is not needed by `--verify`. Phase 2 left
+the pinned lint/type gates clean: `ruff check tools/st72_handlers.py tools/st72_checks.py`
+= 0 and `mypy` on the same two modules = 0, with no check text or outcome changed.
 
 Items 98 and 99 are **source-based model checks, not image-parity checks**: no framebuffer
 comparison can confirm them (`docs/NEGATIVES.md`: the allocator overflow table and exact

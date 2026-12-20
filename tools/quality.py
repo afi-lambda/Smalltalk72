@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Quality gate for the Python Smalltalk-72 model — Phase 0 of the plan.
+"""Quality gate for the Python Smalltalk-72 model.
 
 Runs every gate the model has today and reports one status line per gate:
 
-  ruff          tools/st72_handlers.py (pinned scope)
-  mypy          tools/st72_handlers.py (pinned scope)
+  ruff          tools/st72_handlers.py + tools/st72_checks.py (pinned scope)
+  mypy          tools/st72_handlers.py + tools/st72_checks.py (pinned scope)
   py_compile    every module under tools/
   handlers      python3 tools/st72_handlers.py --verify      (99/99)
   pygame        python3 tools/st72_pygame.py --verify       (6/6, real pygame)
@@ -14,17 +14,15 @@ Runs every gate the model has today and reports one status line per gate:
   svg           parse every docs/img/*.svg
   manifest      docs/review/manifest_model_baseline.json still describes HEAD
 
-Policy for lint and typing (Phase 0 -> Phase 1 only).  The model currently has
-5 ruff findings and 61 mypy errors.  This gate does **not** call that green: the
-findings are recorded as known baseline debt in `BASELINE` below, printed as
-"BASELINE DEBT", and the final line says NOT GREEN.  Any *new* finding (a rule
-or error code not in the baseline, or a higher count than the baseline) is a
-regression and fails the run with exit 1.  `--strict-lint` makes the debt itself
-fatal, which is the Phase 2 acceptance mode.
+Policy for lint and typing: the Phase 2 debt is cleared, so the recorded floor is
+zero findings for both tools.  Any ruff finding or mypy error in the pinned scope is
+a regression and fails the run with exit 1 (the baseline structure is kept so the
+tolerance can be tightened, never silently loosened, if debt ever has to be recorded
+again).  `--strict-lint` remains accepted: it makes any recorded debt fatal, which is
+now the default behaviour.
 
-Exit status: 1 if any gate fails, any new lint/type finding appears, the
-manifest drifts from the tree, or (with --strict-lint) baseline debt remains;
-0 otherwise.  Debt alone does not set exit 1, but it is never reported as green.
+Exit status: 1 if any gate fails, any new lint/type finding appears, the manifest
+drifts from the tree, or (with --strict-lint) baseline debt remains; 0 otherwise.
 
 Usage:
     python3 tools/quality.py --verify              # everything, ~2 min
@@ -52,9 +50,9 @@ PY = sys.executable
 
 # ---------------------------------------------------------------- baselines
 
-# Pinned at HEAD 52a76d2 (Phase 0), scope extended in Phase 1 when the 99 checks moved
-# out of st72_handlers.py into st72_checks.py.  Totals and by-rule counts are unchanged
-# by that move: the debt travelled with the code.  Phase 2 fixes it.
+# Pinned scope: the two model modules.  Phase 0 recorded the debt that travelled with
+# the Phase 1 check extraction (5 ruff / 61 mypy); Phase 2 fixed it, so the tolerated
+# counts are zero and any finding in this scope is a regression.
 
 
 class RuffBaseline(TypedDict):
@@ -80,23 +78,21 @@ class Baseline(TypedDict):
 
 
 BASELINE: Baseline = {
-    "head": "52a76d2",
+    "head": "caf0b70",
     "ruff": {
         "version": "0.15.14",
         "scope": ["tools/st72_handlers.py", "tools/st72_checks.py"],
-        "total": 5,
-        "by_rule": {"E731": 2, "F841": 3},
-        "note": ("E731 lambda assignments in the model's dsp table (st72_handlers.py); "
-                 "F841 unused checker locals r_put, r77c, px_show (st72_checks.py)"),
+        "total": 0,
+        "by_rule": {},
+        "note": "Phase 2 cleared the 2 E731 dsp-table lambdas and 3 F841 checker locals",
     },
     "mypy": {
         "version": "1.15.0",
         "scope": ["tools/st72_handlers.py", "tools/st72_checks.py"],
-        "total": 61,
-        "by_code": {"assignment": 56, "operator": 2, "no-redef": 1,
-                    "return-value": 1, "index": 1},
-        "note": ("mostly None-initialised checker variables that are later assigned a "
-                 "list/str: 35 in st72_checks.py (check code), 26 in st72_handlers.py"),
+        "total": 0,
+        "by_code": {},
+        "note": ("Phase 2 annotated the model registers/optional state and narrowed "
+                 "the checker locals; both modules are clean"),
     },
 }
 
@@ -412,8 +408,8 @@ def main() -> int:
     ap.add_argument("--fast", action="store_true",
                     help="skip eval_parity (the slow framebuffer differential)")
     ap.add_argument("--strict-lint", action="store_true",
-                    help="treat the recorded lint/type debt as a failure "
-                         "(Phase 2 acceptance mode)")
+                    help="treat any recorded lint/type debt as a failure "
+                         "(the current baseline is zero, so this is the default)")
     ap.add_argument("--json", metavar="PATH", default=None,
                     help="also write the report as JSON")
     args = ap.parse_args()
@@ -442,7 +438,7 @@ def main() -> int:
               + (f"  [{dur}s]" if dur is not None else ""))
 
     if debt:
-        print("lint/type baseline debt (recorded, not fixed in Phase 0/1):")
+        print("lint/type baseline debt (recorded; the Phase 2 floor is zero):")
         lint: dict[str, RuffBaseline | MypyBaseline] = {
             "ruff": BASELINE["ruff"], "mypy": BASELINE["mypy"]}
         for s in debt:
@@ -465,8 +461,8 @@ def main() -> int:
         rc = 1
     elif debt:
         total = sum(s["findings"] for s in debt)
-        print(f"status: NOT GREEN — gates pass, but {total} known lint/type "
-              f"findings remain (Phase 2 clears them)")
+        print(f"status: NOT GREEN — gates pass, but {total} recorded lint/type "
+              f"findings remain")
         rc = 0
     elif skipped:
         print("status: PARTIAL — gates green, but part of the suite was skipped")
