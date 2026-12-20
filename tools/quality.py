@@ -3,8 +3,8 @@
 
 Runs every gate the model has today and reports one status line per gate:
 
-  ruff          tools/st72_handlers.py + tools/st72_checks.py (pinned scope)
-  mypy          tools/st72_handlers.py + tools/st72_checks.py (pinned scope)
+  ruff          the model package + facade + checks (pinned scope)
+  mypy          the model package + facade + checks (pinned scope)
   py_compile    every module under tools/
   handlers      python3 tools/st72_handlers.py --verify      (99/99)
   pygame        python3 tools/st72_pygame.py --verify       (6/6, real pygame)
@@ -50,9 +50,19 @@ PY = sys.executable
 
 # ---------------------------------------------------------------- baselines
 
-# Pinned scope: the two model modules.  Phase 0 recorded the debt that travelled with
-# the Phase 1 check extraction (5 ruff / 61 mypy); Phase 2 fixed it, so the tolerated
-# counts are zero and any finding in this scope is a regression.
+# Pinned scope: the model package (Phase 3 split the production code out of the
+# single module), its compatibility facade and the authoritative check module.
+# Phase 0 recorded the debt that travelled with the Phase 1 check extraction
+# (5 ruff / 61 mypy); Phase 2 fixed it, so the tolerated counts are zero and any
+# finding in this scope is a regression.
+SCOPE = [
+    "tools/st72/__init__.py",
+    "tools/st72/constants.py",
+    "tools/st72/model.py",
+    "tools/st72/display.py",
+    "tools/st72_handlers.py",
+    "tools/st72_checks.py",
+]
 
 
 class RuffBaseline(TypedDict):
@@ -81,14 +91,14 @@ BASELINE: Baseline = {
     "head": "caf0b70",
     "ruff": {
         "version": "0.15.14",
-        "scope": ["tools/st72_handlers.py", "tools/st72_checks.py"],
+        "scope": SCOPE,
         "total": 0,
         "by_rule": {},
         "note": "Phase 2 cleared the 2 E731 dsp-table lambdas and 3 F841 checker locals",
     },
     "mypy": {
         "version": "1.15.0",
-        "scope": ["tools/st72_handlers.py", "tools/st72_checks.py"],
+        "scope": SCOPE,
         "total": 0,
         "by_code": {},
         "note": ("Phase 2 annotated the model registers/optional state and narrowed "

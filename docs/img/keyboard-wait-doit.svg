@@ -72,7 +72,7 @@
 <text x="42" y="537" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">ESC (27) is not queued: put_kb writes .ATRAP into .EVAL; the 0o26042 test</text>
 <text x="42" y="550.2" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">branches to KBINTC 0o26016, which clears the trap and pops to top level.</text>
 <rect x="650" y="100" width="500" height="60" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
-<text x="662" y="121" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">Python model — tools/st72_handlers.py</text>
+<text x="662" y="121" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">Python model — tools/st72/model.py</text>
 <text x="662" y="139" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10" fill="#1b1b1b" text-anchor="start" font-weight="normal">put_kb(m, ch): m.kbq[m.kbpw] = code; m.kbpw = (m.kbpw + 1) mod 0o100</text>
 <rect x="650" y="174" width="500" height="66" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
 <text x="662" y="195" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">keyboard_loop(m):  r = KYBD(m)  — CODE 20</text>

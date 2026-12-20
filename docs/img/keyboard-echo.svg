@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1180" height="840"
      viewBox="0 0 1180 840" role="img" aria-label="Keyboard loop: ordinary character (r != 10)">
 <title>Keyboard loop: ordinary character (r != 10)</title>
-<desc>What keyboard_loop does when a character other than the do-it key is typed: KYBD pops the code, m.buf appends chr(r), DSPCH(echo=True) blits the glyph via CONVERT at (scr_x, scr_y), press adds it to m.cur and compose_screen recomposes the bitmap; the loop returns to KYBD. Model: tools/st72_handlers.py keyboard_loop/DSPCH/press; trace in keyboard-wait-doit.svg.</desc>
+<desc>What keyboard_loop does when a character other than the do-it key is typed: KYBD pops the code, m.buf appends chr(r), DSPCH(echo=True) blits the glyph via CONVERT at (scr_x, scr_y), press adds it to m.cur and compose_screen recomposes the bitmap; the loop returns to KYBD. Model: tools/st72/model.py keyboard_loop/DSPCH/press; trace in keyboard-wait-doit.svg.</desc>
 <defs>
   <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
           orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b1b"/></marker>
@@ -9,7 +9,7 @@
 <rect x="0" y="0" width="1180" height="840" fill="#fbfbfa"/>
 <text x="30" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="bold">Keyboard loop: ordinary character (r != 10)</text>
 <text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">What keyboard_loop does when a character other than the do-it key is typed: KYBD pops the code, m.buf appends chr(r), DSPCH(echo=True) blits the glyph via CONVERT at</text>
-<text x="30" y="79.875" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">(scr_x, scr_y), press adds it to m.cur and compose_screen recomposes the bitmap; the loop returns to KYBD. Model: tools/st72_handlers.py keyboard_loop/DSPCH/press;</text>
+<text x="30" y="79.875" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">(scr_x, scr_y), press adds it to m.cur and compose_screen recomposes the bitmap; the loop returns to KYBD. Model: tools/st72/model.py keyboard_loop/DSPCH/press;</text>
 <text x="30" y="96.75" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">trace in keyboard-wait-doit.svg.</text>
 <text x="30" y="112" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="13" fill="#2f6f9f" text-anchor="start" font-weight="bold">keyboard_loop: ordinary character (r != 10, i.e. anything except '\')</text>
 <rect x="30" y="142" width="200" height="128" rx="6" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>

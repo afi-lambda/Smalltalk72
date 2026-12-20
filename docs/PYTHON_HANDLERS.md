@@ -2,10 +2,12 @@
 
 Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (99/99 checks pass).
 
-`tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
+`tools/st72/model.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
 code number: `HANDLERS = {0: X1, 1: RPT1, 2: READ1, 3: STRVE, 4: NUM1, …}` (56 slots).
-`dispatch(code, m)` is the image's `JMP @0,3`.
+`dispatch(code, m)` is the image's `JMP @0,3`. The module lives in the `tools/st72/`
+package (Phase 3 of `docs/PLAN_model_architecture.md`); `tools/st72_handlers.py` is the
+compatibility facade that re-exports every name and keeps the `--verify` CLI.
 
 The state object `Interp` holds what the Nova routine works on: the four ACs
 (`a0`..`a3`), the value cell, the input text (message stream) and a call trace.
@@ -271,11 +273,13 @@ live `3+4\` trace and `st72_font.py` at generation time):
 `python3 tools/st72_handlers.py --verify` → 99/99:
 
 The checks themselves live in `tools/st72_checks.py` (`run_all()`), extracted from the CLI
-module in Phase 1 of `docs/PLAN_model_architecture.md`; the handler module keeps the model
-and a compatibility `--verify`. `python3 -m pytest tests/ -q` runs the same code (one pytest
-case per check + a count and verdict case) and is not needed by `--verify`. Phase 2 left
-the pinned lint/type gates clean: `ruff check tools/st72_handlers.py tools/st72_checks.py`
-= 0 and `mypy` on the same two modules = 0, with no check text or outcome changed.
+module in Phase 1 of `docs/PLAN_model_architecture.md`; Phase 3 then moved the model into
+`tools/st72/` (`constants.py`, `model.py`, `display.py`) and left `tools/st72_handlers.py`
+as the re-export facade and `--verify` CLI. `python3 -m pytest tests/ -q` runs the same
+code (one pytest case per check + a count and verdict case) and is not needed by
+`--verify`. The pinned lint/type gates stay clean over `tools/st72/*.py`,
+`tools/st72_handlers.py` and `tools/st72_checks.py` (ruff 0, mypy 0), with no check text or
+outcome changed.
 
 Items 98 and 99 are **source-based model checks, not image-parity checks**: no framebuffer
 comparison can confirm them (`docs/NEGATIVES.md`: the allocator overflow table and exact

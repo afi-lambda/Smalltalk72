@@ -155,6 +155,14 @@ def inputs_section(emu_repo: str) -> dict[str, Any]:
         path = os.path.join(HERE, name)
         if os.path.exists(path):
             model_files[name] = file_facts(path)
+    # Phase 3 moved the production code into tools/st72/; pin every package module
+    # (sorted, so the manifest stays deterministic as modules are added).
+    pkg = os.path.join(HERE, "st72")
+    if os.path.isdir(pkg):
+        for name in sorted(os.listdir(pkg)):
+            path = os.path.join(pkg, name)
+            if name.endswith(".py") and os.path.isfile(path):
+                model_files[f"st72/{name}"] = file_facts(path)
     return {
         "python": {
             "version": ".".join(str(n) for n in sys.version_info[:3]),
@@ -203,8 +211,8 @@ EVIDENCE_RULE = ("source_evidence = 'mentions-measurement' when the lines "
 SOURCE_BASED_ONLY = {98, 99}
 CLASSIFICATION_RULE = (
     "model-level: no check boots nova_emulator or reads docs/img; the suite "
-    "asserts in-process model state only (verified: tools/st72_checks.py and "
-    "tools/st72_handlers.py never import the emulator). Image parity lives in "
+    "asserts in-process model state only (verified: tools/st72_checks.py and the "
+    "tools/st72/ model package never import the emulator). Image parity lives in "
     "tools/eval_parity.py (framebuffer words) and tools/display_parity.py, not in "
     "these checks."
 )

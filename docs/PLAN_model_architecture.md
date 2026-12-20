@@ -4,9 +4,12 @@ Hand-written; source: `docs/review/advice_model_architecture.md` (openai/gpt-6.2
 effort) and its corrections in `docs/review/NOTES_model_architecture.md`. Status: Phase 0
 **done** at `52a76d2` (baseline manifest, `tools/quality.py`, `docs/ARCHITECTURE.md` §13);
 Phase 1 **done and committed** at `caf0b70` (the 99 checks are in `tools/st72_checks.py`,
-the pytest adapter is under `tests/`); Phase 2 **done in the working tree above `caf0b70`**
-(ruff 0, mypy clean on both model modules, `quality.py --verify` GREEN); Phases 3–6 not
-started. The plan was written against `7eb2d49` (tag `st72-model-v1.0` is `bdf4ec3`).
+the pytest adapter is under `tests/`); Phase 2 **done and committed** at `62486c9`
+(ruff 0, mypy clean, `quality.py --verify` GREEN); Phase 3 **done in the working tree
+above `62486c9`** (production code in the `tools/st72/` package, `tools/st72_handlers.py`
+kept as an explicit compatibility facade + CLI, manifest and every gate unchanged);
+Phases 4–6 not started. The plan was written against `7eb2d49` (tag `st72-model-v1.0` is
+`bdf4ec3`).
 
 Ground rules: the image / `nova_emulator` framebuffer is the parity target and does not
 change; every phase keeps all gates green (99/99 checks, 6/6 pygame, display parity PASS,
@@ -181,6 +184,68 @@ distinctions; do not change historical citations on a file move.
 Acceptance: every gate + Phase 0 manifest unchanged; script invocations in supported
 forms work; baseline dispatch/font digests identical; import check proves no duplicate
 type identities.
+
+**Done (working tree above `62486c9`).** `tools/st72/` now holds the production code at
+the three boundaries the review allowed; the façade stayed in place:
+
+- `tools/st72/model.py` (3,384 lines) — `ST72Error`, `FalsVal`, `Atom`, `Template`,
+  `Instance`, `DspFrame`, `Msg`, `Frame`, `Interp`, the tokenizer/read helpers, `EVAL`,
+  `press`/`_read_list`, every handler with its provenance docstring, the 56-slot registry
+  (`OPS`, `IMPLEMENTED`, `_load_table`, `build_registry`, `HANDLERS`, `dispatch`), plus
+  the handler-local tables (`TAB1`, `X8`, `X4`, `CTYP`, `FP_OPS`).
+- `tools/st72/display.py` (364 lines) — `_set_pixel`, `_draw_glyph_at`, `_draw_out_text`,
+  `compose_screen`, `_draw_error_frame`, `_rect_apply`/`_rect_move`,
+  `_turtle_setpix`/`_turtle_line`, `_glyph_width`, `CONVERT`, `_draw_text`.
+- `tools/st72/constants.py` (26 lines) — `SCREEN_W/H/RASTER`, the box/window/line layout,
+  `PROMPT_BOX`, `FRAME_LEFT/RIGHT/H`, `ERR_CURSOR`.
+- `tools/st72_handlers.py` (246 lines) — the explicit façade: re-exports every name the
+  old module defined from those modules (no class defined twice; checked
+  `st72_handlers.Interp is st72.model.Interp`) and keeps the `--verify` CLI and the
+  `sys.modules.setdefault("st72_handlers", __main__)` guard for script runs.
+
+No `ports.py` was added. Nothing in this phase needs a new input/display contract, and a
+`Protocol` over the current framebuffer access would settle a Phase 4 question early.
+The runtime dependency is deliberately still `model -> display`: the handlers call the
+renderer synchronously, and `display.py` refers to `Interp` only under `TYPE_CHECKING`
+(no import cycle). Inverting that direction is Phase 4 and is stated as not done in
+ARCHITECTURE §13.7 rather than half-implemented here.
+
+The move was checked mechanically: an AST comparison of all 169 top-level definitions
+between `62486c9`'s `tools/st72_handlers.py` and the package + façade (`ast.unparse` then
+`ast.dump`, docstrings included) found every moved definition identical; the only
+intentional difference is `ROOT` (two levels up from `tools/st72/`, so `_load_table()`
+still reads `docs/code_table.json`). `--verify` is 99/99 with the same stdout except the
+two log lines that print a `Template` repr: they now show
+`<st72.model.Template object at 0x…>` instead of `<__main__.Template object at 0x…>`
+(the address already varied between runs).
+
+Consumers and generators: `tools/st72_checks.py` and every other importer still import
+the façade, so all supported invocations are unchanged (`python3 tools/st72_handlers.py`,
+`--verify`, `import st72_handlers` from `tools/` on `sys.path`, pytest from the root).
+`tools/quality.py` pins the lint/type scope to `tools/st72/__init__.py`,
+`constants.py`, `model.py`, `display.py`, `tools/st72_handlers.py` and
+`tools/st72_checks.py` (ruff 0, mypy 0), and `tests/test_st72_package.py` pins the
+façade identity (every package name re-exported, no type defined in the façade).
+`tools/baseline_manifest.py` gained the package
+modules under `inputs.model_files["st72/*.py"]` and its `checks.classification_rule` text
+now names the package instead of the old module; schema, semantics and every digest
+input are unchanged. `tools/diagrams_handlers.py` labels the model `tools/st72/model.py`
+(command strings such as `st72_handlers.py --verify` unchanged) and the six SVGs were
+regenerated: text-only diff (5 files, 10 changed lines), no coordinate change.
+
+Manifest regenerated with `--write` and re-checked: all 99 IDs, descriptions, order,
+results and `checks.digest` (`c7de98cddc751a12…`), `slots.digest`
+(`fd7c280def83373f…`), the code-table/font/banner digests, all 35 framebuffer case
+digests and the display-parity point are identical to the committed artifact. What moved:
+`repo.head` (`caf0b70` → `62486c9`, plus the dirty working tree), `inputs.model_files`
+(new package entries and new hashes), `generator_sha256`, `generated_utc`, timings.
+
+Gates at the time of writing: `--verify` 99/99 (~1.6 s), pytest 104 passed (101 checks +
+3 façade-identity tests), pygame 6/6,
+display parity 0 differing words, eval-parity 35/35 (~100 s), recovery closure 7/7,
+manifest `--check` matches, `quality.py --verify` GREEN (10/10). Residual, outside the
+pinned scope: tree-wide `ruff check tools/` still reports the 13 pre-existing findings in
+unrelated generator tools noted under Phase 2.
 
 ## Phase 4 — synchronous display boundary (D)
 

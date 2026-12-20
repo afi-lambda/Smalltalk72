@@ -3,7 +3,7 @@
 
 For each typed line, boot the real image in nova_emulator, type the characters at
 the keyboard queue and the do-it key, capture its 512x684 framebuffer; run the same
-keys through the Python model (tools/st72_handlers.py press: put_kb + keyboard_loop
+keys through the Python model (st72.model.press: put_kb + keyboard_loop
 + compose_screen) and compare the two bitmaps word for word.
 
 Lines probed are the ones the image's keyboard loop accepts as a smalltalk message.

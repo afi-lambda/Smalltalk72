@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1180" height="880"
      viewBox="0 0 1180 880" role="img" aria-label="NUM1 — the number class: TAB1 lookup and the 16-entry operator jump table">
 <title>NUM1 — the number class: TAB1 lookup and the 16-entry operator jump table</title>
-<desc>tools/st72_handlers.py NUM1 with NUM20..NUM33 and RFALSE, transliterated from CODE.SR; results checked by --verify and, for the ✓ rows, against the running image in nova_emulator.</desc>
+<desc>tools/st72/model.py NUM1 with NUM20..NUM33 and RFALSE, transliterated from CODE.SR; results checked by --verify and, for the ✓ rows, against the running image in nova_emulator.</desc>
 <defs>
   <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
           orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b1b"/></marker>
 </defs>
 <rect x="0" y="0" width="1180" height="880" fill="#fbfbfa"/>
 <text x="30" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="bold">NUM1 — the number class: TAB1 lookup and the 16-entry operator jump table</text>
-<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">tools/st72_handlers.py NUM1 with NUM20..NUM33 and RFALSE, transliterated from CODE.SR; results checked by --verify and, for the ✓ rows, against the running image in</text>
+<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">tools/st72/model.py NUM1 with NUM20..NUM33 and RFALSE, transliterated from CODE.SR; results checked by --verify and, for the ✓ rows, against the running image in</text>
 <text x="30" y="79.875" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">nova_emulator.</text>
 <rect x="30" y="100" width="250" height="66" rx="6" fill="#e8f0f6" stroke="#2f6f9f" stroke-width="1.4"/>
 <text x="42" y="121" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="12.5" fill="#1b1b1b" text-anchor="start" font-weight="bold">NUM1(m) — CODE 4, entry 0o1154</text>

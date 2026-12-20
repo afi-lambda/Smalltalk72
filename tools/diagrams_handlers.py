@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the SVGs for the Python handler model (tools/st72_handlers.py, st72_pygame.py).
+"""Generate the SVGs for the Python handler model (tools/st72/model.py, st72_pygame.py).
 
 Same primitives as tools/diagrams.py (imported from it).  Everything that is a count,
 a name or a trace comes from the code at generation time:
 
-  * docs/code_table.json + st72_handlers.IMPLEMENTED -> implemented vs stub slots
-  * st72_handlers.Interp() + keyboard_loop() on "3+4\\" -> the real call trace
+  * docs/code_table.json + IMPLEMENTED (st72.model, re-exported by st72_handlers) ->
+    implemented vs stub slots
+  * st72.model.Interp() + keyboard_loop() on "3+4\\" -> the real call trace
   * st72_font.BANNER / FONT / screen layout constants of st72_pygame.py
 
 Writes docs/img/handlers-loop.svg, num1-dispatch.svg, handler-status.svg,
@@ -161,8 +162,9 @@ def handlers_loop(trace: list[str], m: H.Interp) -> None:
 
     open_svg(os.path.join(OUT, "handlers-loop.svg"), frame(
         "The Python handler model: the keyboard loop and the dispatch table",
-        "tools/st72_handlers.py. A key goes into a queue, keyboard_loop() calls the CODE "
-        "handlers by number, doit() runs NUM1. Counts and the trace are read from the "
+        "tools/st72/model.py (CLI facade: tools/st72_handlers.py). A key goes into a "
+        "queue, keyboard_loop() calls the CODE handlers by number, doit() runs NUM1. "
+        "Counts and the trace are read from the "
         "code when this SVG is generated.",
         W, Hh, b))
 
@@ -276,7 +278,7 @@ def num1_dispatch() -> None:
 
     open_svg(os.path.join(OUT, "num1-dispatch.svg"), frame(
         "NUM1 — the number class: TAB1 lookup and the 16-entry operator jump table",
-        "tools/st72_handlers.py NUM1 with NUM20..NUM33 and RFALSE, transliterated from "
+        "tools/st72/model.py NUM1 with NUM20..NUM33 and RFALSE, transliterated from "
         "CODE.SR; results checked by --verify and, for the ✓ rows, against the running "
         "image in nova_emulator.",
         W, Hh, b))
@@ -336,7 +338,7 @@ def handler_status() -> None:
     open_svg(os.path.join(OUT, "handler-status.svg"), frame(
         "The 56 CODE slots: which handlers exist in the Python model",
         "One cell per CODE slot (number, handler name, owning source file). Green = a "
-        "transliterated function in tools/st72_handlers.py; grey = the stub that raises "
+        "transliterated function in tools/st72/model.py; grey = the stub that raises "
         "NotImplementedError. Read from docs/code_table.json + IMPLEMENTED at generation.",
         W, int(y1 + 80), b))
 
@@ -489,7 +491,7 @@ def keyboard_doit(trace: list[str], m: H.Interp) -> None:
 
     # ---- model column
     rx, rw = 650, 500
-    boxes(b, rx, 100, rw, 60, BLUE_F, BLUE, "Python model — tools/st72_handlers.py",
+    boxes(b, rx, 100, rw, 60, BLUE_F, BLUE, "Python model — tools/st72/model.py",
           ["put_kb(m, ch): m.kbq[m.kbpw] = code; m.kbpw = (m.kbpw + 1) mod 0o100"], size=10)
     arrow(rx + rw // 2, 160, rx + rw // 2, 174)
     boxes(b, rx, 174, rw, 66, BLUE_F, BLUE, "keyboard_loop(m):  r = KYBD(m)  — CODE 20",
@@ -699,7 +701,7 @@ def keyboard_echo() -> None:
         "What keyboard_loop does when a character other than the do-it key is typed: "
         "KYBD pops the code, m.buf appends chr(r), DSPCH(echo=True) blits the glyph via "
         "CONVERT at (scr_x, scr_y), press adds it to m.cur and compose_screen recomposes "
-        "the bitmap; the loop returns to KYBD. Model: tools/st72_handlers.py "
+        "the bitmap; the loop returns to KYBD. Model: tools/st72/model.py "
         "keyboard_loop/DSPCH/press; trace in keyboard-wait-doit.svg.",
         W, Hh, b))
 

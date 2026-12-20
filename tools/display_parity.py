@@ -3,8 +3,8 @@
 
 Boots the real emulator to the keyboard wait loop, types "3+4" and the do-it key,
 and compares its 512x684 framebuffer (nova memory at 0o124200) word for word with
-the bitmap the Python CODE-handler model itself composes (tools/st72_handlers.py
-compose_screen -> Interp.screen) for the same key sequence, reached through
+the bitmap the Python CODE-handler model itself composes
+(st72.display.compose_screen -> Interp.screen) for the same key sequence, reached through
 tools/st72_pygame.py ModelDisplay.press().
 
 Usage:

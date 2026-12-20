@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1180" height="840"
      viewBox="0 0 1180 840" role="img" aria-label="The 56 CODE slots: which handlers exist in the Python model">
 <title>The 56 CODE slots: which handlers exist in the Python model</title>
-<desc>One cell per CODE slot (number, handler name, owning source file). Green = a transliterated function in tools/st72_handlers.py; grey = the stub that raises NotImplementedError. Read from docs/code_table.json + IMPLEMENTED at generation.</desc>
+<desc>One cell per CODE slot (number, handler name, owning source file). Green = a transliterated function in tools/st72/model.py; grey = the stub that raises NotImplementedError. Read from docs/code_table.json + IMPLEMENTED at generation.</desc>
 <defs>
   <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
           orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1b1b1b"/></marker>
 </defs>
 <rect x="0" y="0" width="1180" height="840" fill="#fbfbfa"/>
 <text x="30" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="21" fill="#1b1b1b" text-anchor="start" font-weight="bold">The 56 CODE slots: which handlers exist in the Python model</text>
-<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">One cell per CODE slot (number, handler name, owning source file). Green = a transliterated function in tools/st72_handlers.py; grey = the stub that raises</text>
+<text x="30" y="63.0" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">One cell per CODE slot (number, handler name, owning source file). Green = a transliterated function in tools/st72/model.py; grey = the stub that raises</text>
 <text x="30" y="79.875" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5b5b5b" text-anchor="start" font-weight="normal">NotImplementedError. Read from docs/code_table.json + IMPLEMENTED at generation.</text>
 <rect x="880" y="86" width="18" height="18" rx="3" fill="#e6f2ea" stroke="#2f7d4f" stroke-width="1.4"/>
 <text x="904" y="100" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#1b1b1b" text-anchor="start" font-weight="normal">implemented (55)</text>
