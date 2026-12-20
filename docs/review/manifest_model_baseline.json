@@ -4,39 +4,17 @@
   "tool": "tools/baseline_manifest.py",
   "schema": 1,
   "phase": "Phase 0 of docs/PLAN_model_architecture.md",
-  "generated_utc": "2026-12-20T16:43:10Z",
+  "generated_utc": "2026-12-20T16:51:06Z",
   "generator_sha256": "3279e8c6546cdf5fcdf6ddde484c66a1404e7616a8adf0fb8bbf1f2f596c6772",
   "runtime_python": "3.13.5"
  },
  "repo": {
   "root": "/home/alain/smalltalk72-nova-sources",
-  "head": "283204d7717038548f19ab74536afefb0bb0b68f",
+  "head": "1f5d09c76fad67c7c6858718f834a9c5a8da1837",
   "branch": "docs/image-recovery",
-  "describe": "st72-model-v1.0-7-g283204d-dirty",
+  "describe": "st72-model-v1.0-8-g1f5d09c",
   "tags_at_head": [],
-  "dirty_files": [
-   "M docs/ARCHITECTURE.md",
-   " M docs/PLAN_model_architecture.md",
-   " M docs/PYTHON_HANDLERS.md",
-   " M docs/README.md",
-   " M docs/img/keyboard-echo.svg",
-   " M docs/img/keyboard-wait-doit.svg",
-   " M docs/img/screen-and-trace.svg",
-   " M docs/review/manifest_model_baseline.json",
-   " M tests/test_st72_package.py",
-   " M tools/baseline_manifest.py",
-   " M tools/diagrams_handlers.py",
-   " M tools/display_parity.py",
-   " M tools/eval_parity.py",
-   " M tools/quality.py",
-   " M tools/st72/__init__.py",
-   " M tools/st72/display.py",
-   " M tools/st72/model.py",
-   " M tools/st72_checks.py",
-   " M tools/st72_handlers.py",
-   " M tools/st72_pygame.py",
-   "?? tests/test_display_ordering.py"
-  ]
+  "dirty_files": []
  },
  "inputs": {
   "python": {
@@ -166,7 +144,7 @@
  "checks": {
   "command": "/usr/bin/python3 tools/st72_handlers.py --verify",
   "returncode": 0,
-  "duration_s": 1.49,
+  "duration_s": 1.41,
   "summary_line": "99/99 st72-handlers checks passed",
   "total": 99,
   "passed": 99,
@@ -1850,7 +1828,7 @@
   "complete": true,
   "cases_total": 35,
   "cases_recorded": 35,
-  "duration_s": 86.1,
+  "duration_s": 78.6,
   "display_parity_point": {
    "source": "tools/display_parity.py (mirrored through the same helpers: st72_pygame.ModelDisplay vs eval_parity.emu_screen)",
    "keys": "3+4\\ (do-it = backslash)",
@@ -2208,12 +2186,12 @@
   ]
  },
  "timings_s": {
-  "inputs": 1.71,
+  "inputs": 1.61,
   "code_table": 0.0,
-  "checks": 1.69,
+  "checks": 1.59,
   "slots": 0.01,
   "font": 0.0,
-  "framebuffer": 88.1,
-  "total": 91.55
+  "framebuffer": 80.59,
+  "total": 83.83
  }
 }
