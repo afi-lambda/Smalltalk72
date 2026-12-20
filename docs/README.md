@@ -35,7 +35,8 @@ additions.
 | `BOOT.md` | hand-written | reset stub to keyboard loop: 51,813 instructions, 20 CODE dispatches, `LOADE` 1954 times; `tools/boot_trace.py --verify` |
 | `GLYPH_RENDER.md` | hand-written | how a typed `3` reaches the framebuffer: font glyph at `0o73123` copied to scratch, two `CONVERT` blits; `tools/glyph_trace.py --verify` |
 | `NUM1_ASM.md` | hand-written | the `NUM1` 3+4 path as a Nova assembly listing assembled in Python; 22/22 words equal the image, run gives 7; `tools/num1_nova.py --verify` |
-| `PYTHON_HANDLERS.md` | hand-written | one Python function per CODE handler (55/56 slots; `SPLOT` not linked), EVAL with a mutable `Msg` stream (bind/quote/`%` match/`?` splice/`!`/`@DO` activations), keyboard wait loop + do-it 3+4 -> 7, model-composed screen and pygame front-end (bit-identical to nova_emulator's screen); `tools/st72_handlers.py --verify` 79/79, `tools/st72_pygame.py --verify` 6/6, `tools/extract_font.py --verify` 4/4, `tools/display_parity.py` |
+| `PYTHON_HANDLERS.md` | hand-written | one Python function per CODE handler (55/56 slots; `SPLOT` not linked), EVAL with a mutable `Msg` stream (bind/quote/`%` match/`?` splice/`!`/`@DO` activations), keyboard wait loop + do-it through EVAL (3+4 -> 7, `4 = 5` -> `EMPTY`), model-composed screen and pygame front-end (bit-identical to nova_emulator's screen); `tools/st72_handlers.py --verify` 81/81, `tools/st72_pygame.py --verify` 6/6, `tools/extract_font.py --verify` 4/4, `tools/display_parity.py`, `tools/eval_parity.py` |
+| `EVAL_PARITY.md` | hand-written | typed-line differential check against nova_emulator: `3+4`/`2*3` match word for word; measured divergences recorded (`7 # 3`, `4 = 5`, `0 - 1`, `x _ 5`, `x`); `tools/eval_parity.py --verify` |
 | `BINDINGS.md` | generated | symbol bindings recovered by aligning source instructions with image words; cross-file and known-column flags |
 | `review/REASSEMBLY_TEST.md` | hand-written | frozen-bindings reassembly test: 49/50 words exact, 0 mismatches, 1 unsupported |
 | `EXTERNAL_SITES.md` | generated | census of external-reference sites in the 22 display-editor files (289 sites, 103 names) |
@@ -52,6 +53,7 @@ python3 tools/sources_inventory.py --print-summary
 python3 tools/code_table.py          # add --python-repo DIR to change the cross-map target
 python3 tools/diagrams.py            # rewrites docs/img/*.svg
 python3 tools/diagrams_handlers.py   # rewrites the 5 handler-model SVGs
+python3 tools/eval_parity.py          # typed-line differential check against nova_emulator (2/2 parity lines)
 python3 tools/analyse_image.py       # reads bkupmem.js, rewrites docs/IMAGE_MAP.md
 python3 tools/cfg.py                 # code/data map; run before derive_cell_names
 python3 tools/derive_cell_names.py   # aligns sources with disassembly -> docs/CELL_NAMES.md

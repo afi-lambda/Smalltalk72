@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (79/79 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (81/81 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -37,8 +37,8 @@ docstring:
 | `MEM1(m)` | CODE 26, `0o1666`, CODE.SR `MEM1C` | core value: no `_` → read `m.mem[ARG0]` (absent = 0), `INTN`, `SVLI`, `ERET`; `_ next` → fetch value token (number or GLOB name), store at `m.mem[ARG0]` |
 | `APLY1(m)` | CODE 10, `0o2765`, CODE2.SR `APLY1C` | APPLY: ARG1 is the new message stream (`m.src`); NIL ARG1 → apply to list (MODE = apply, `m.inst = self_val`); receiver ARG0 → value (`SVAL`), `ARET` |
 | `FCODE(m)` | CODE 50, SMFCODE.SR `FCODEC` | the file-function escape (FTAB 1..24): model store `m.files` {name: `words`, `pos`, `ro`}, handle dict `m.inst`; modelled: 1 LKENT, 2 LOOK, 3/19 ENTR/ENTD, 4/5 SETRB/SETWB (page*256+char), 6 GETW, 7 PUTW, 10 FEOF, 11 REWIND, 12 FLUSH, 13 SETEOF, 14 FSHORT, 15 FDEL, 18 RELSET, 21/22 FRSEQ/FWSEQ (file ↔ `m.mem`), 23 RENM, 24 FEXIST, 8 FLODM / 9 FSAVM (`m.mem` snapshot as `[count, addr, val…]`, load returns `FALS`), 16 GETS / 17 PUTS (char words ↔ str/list); only 20 FPAGE (page I/O) raises "not modelled" |
-| `TURTL(m)` | CODE 21, TURTL.SR `TURTLC` | turtle graphics: instance dict in `m.inst` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`); tokens `go <len>`, `goto <x> <y>`, `turn <deg>` drawn into `m.screen` (Bresenham, width 1..8); `.`/end → value = instance; pen up only moves |
-| `MOUSE(m)` | CODE 35, ALTINIT.SR `MOUSEC` | arg 0..7 → `(~m.mouse_btn) & arg` (word 0o177030 active low, default 0o177777), 8 → `m.mouse_x`, 9 → `m.mouse_y`; negative/>9 → "Mouse arg not in range 0-9." (DCB tab adjustment not modelled) |
+| `TURTL(m)` | CODE 21, TURTL.SR `TURTLC` | turtle graphics: instance dict in `m.inst` (`PENDN`, `COLOR`, `WIDTH`, `DIREC`, `X/FX`, `Y/FY`, optional `FRM` = `(xmin, xmax, ymin, ymax)` clipping frame); tokens `go <len>`, `goto <x> <y>`, `turn <deg>` drawn into `m.screen` (Bresenham, width 1..8, clipped to `FRM`); `.`/end → value = instance; pen up only moves |
+| `MOUSE(m)` | CODE 35, ALTINIT.SR `MOUSEC` | arg 0..7 → `(~m.mouse_btn) & arg` (word 0o177030 active low, default 0o177777), 8 → `m.mouse_x - _mouse_x_adjust(m.mouse_tab)` (DCB tab word 0o1040 → 32, as `MOUSEC XTAB`), 9 → `m.mouse_y`; negative/>9 → "Mouse arg not in range 0-9." |
 | `ONEWAY(m)` | CODE 33, BLAST.SR `ONEC` | transmit one Ethernet packet → model has no device: packet not sent, post code 0 |
 | `TWOWAY(m)` | CODE 34, BLAST.SR `TWOC` | send + start receiver → model: nothing sent/received, post code 0 |
 | `X1(m)` | CODE 0/23/41/44–49, COMM.SR `X1C` | unused CODE slots + out-of-range code numbers: `JSR @.QERR` "INVALID CODE ESCAPE." → raises `ST72Error` |
@@ -128,6 +128,11 @@ a `RPT1` loop (`AGAIN` twice, `DONE1` on the third pass → value 30) and `EMPT1
 | `_fmode(m)` | EVAL.SR FMODE/BIND | after `:`: `:" tok` quotes the token, `:# name` looks it up in GLOB without evaluation, `: tok` FETCHes it; `_bind` runs the value on the rest (number → `_num_apply`; template → activation) or leaves it as the result when the message is void |
 | `_mach(m)` | EVAL.SR MACH/MACHLP/MACH1/MACH2 | `% pattern`: matches the next token (consumes it); otherwise scans ahead for a `?` clause containing a `%` whose token matches; no `?` → value FALS (-1); `?` with no `%` → resumes after the `?` |
 | `_tori` / `_activate(m, body)` | EVAL.SR TORI/ACTIV | runs a value: nil → nil; `Template` with a `do` body or a dict whose `@DO` is a token list → `ACTIV` (the body runs as a nested message through EVAL, caller's stream restored); number with operator next → `_num_apply`; else the value |
+
+`doit(m, line)` (the do-it key) evaluates the typed line through `EVAL` (numbers go
+`NUM1`, names and messages work too); `FALS` is a `FalsVal` (still `== -1`) and
+`DSPCH` writes `EMPTY` for it, as the running image does
+(`docs/EVAL_PARITY.md`, `tools/eval_parity.py --verify`).
 
 Run: `EVAL("x _ 3+4")` → `GLOB = {'x': 7}` (trace `ATOM1 -> NUM1 -> NUM20 -> INTNR -> ERET
 -> ERET`); `5 = 5` → 5, `5 = 6` → FALS; `MAT1("x x")` → `x`, `MAT1("x y")` → FALS;
@@ -337,4 +342,6 @@ live `3+4\` trace and `st72_font.py` at generation time):
 76. EVAL `?` (CONDS) splices the list into the message stream
 77. EVAL TORI/ACTIV runs `Template` and `@DO` bodies; `@CODE` dispatches
 78. RDSCAN reads the Msg text: letters mask, remainder token kept
-79. RDSCAN digits mask; EVAL `@CODE 14` scans a token then continues
+79. `RDSCAN` digits mask; EVAL `@CODE 14` scans a token then continues
+80. FALS displays `EMPTY`; `doit` runs EVAL (`x _ 5` binds `GLOB[x]` = 5)
+81. `TURTL` FRM frame clips the line at xmax

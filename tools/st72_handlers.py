@@ -47,6 +47,20 @@ class ST72Error(Exception):
     """Kernel error (the image's .ERR path)."""
 
 
+class FalsVal(int):
+    """The image's false value: the EMPTY object (RFALSE cell 0o170).  The model's
+    marker compares equal to -1 (as before) but DSPCH shows the image's word
+    "EMPTY" for it (measured in nova_emulator: typing `4 = 5` shows EMPTY)."""
+
+    __slots__ = ()
+
+    def __new__(cls):
+        return int.__new__(cls, -1)
+
+    def __repr__(self) -> str:
+        return "EMPTY"
+
+
 class Template:
     """A class template in the model: name, instance size, instance slot, and an
     optional `do` body — the token list of the class's @DO vector, run by EVAL's
@@ -124,7 +138,7 @@ class Interp:
                  "frames", "glob", "self_val", "inst", "seqpos", "last_result", "mem",
                  "halted", "tget", "file_in", "screen", "scr_x", "scr_y",
                  "lines", "cur", "dhite", "mouse_x", "mouse_y", "mouse_btn", "files",
-                 "pc", "xeq_next", "msg")
+                 "pc", "xeq_next", "msg", "mouse_tab")
 
     def __init__(self, src: str = "") -> None:
         self.a0: Any = 0
@@ -161,6 +175,7 @@ class Interp:
         self.mouse_x = 0                       # Alto mouse X (emulator MOUSE_X_ADDR 0o424)
         self.mouse_y = 0                       # Alto mouse Y (emulator MOUSE_Y_ADDR 0o425)
         self.mouse_btn = 0o177777              # button word 0o177030, active low (no button)
+        self.mouse_tab = 0o1040                # DCB tab word: image DCB 0o72 word 1 = 0o1040
         self.files: dict[str, dict] = {}       # FCODE model file store: name -> file
         self.pc = 0                            # XEQ: address of the instruction word
         self.xeq_next = None                   # XEQ: next PC returned by the word
@@ -330,7 +345,7 @@ def MEM1(m: Interp):
 def FALS(m: Interp):
     """JMP @.FALS (cell 0o170 -> 0o1443 RFALSE): the false value."""
     m.trace.append("FALS")
-    m.value = -1                               # the model's false marker
+    m.value = FalsVal()                        # the model's false marker (== -1)
     return ERET(m)
 
 
@@ -1568,7 +1583,15 @@ def _rect_move(m: Interp, sx: int, w: int, sy: int, dx: int, dy: int, h: int,
 
 
 # ------------------------------------------------------------ turtle + mouse + ether
-def _turtle_setpix(m: Interp, x: int, y: int, color: int) -> None:
+def _turtle_setpix(m: Interp, x: int, y: int, color: int,
+                   frame: tuple | list | None = None) -> None:
+    """TURTL.SR G1: the frame FRM (XMIN, XMAX, YMIN, YMAX) is intersected with the
+    screen; the model takes the turtle state's "FRM" as (xmin, xmax, ymin, ymax)
+    inclusive bounds (None = no frame)."""
+    if frame is not None and len(frame) == 4:
+        xmin, xmax, ymin, ymax = frame
+        if not (xmin <= x <= xmax and ymin <= y <= ymax):
+            return
     if not (0 <= x < SCREEN_W and 0 <= y < SCREEN_H):
         return
     i = y * RASTER + x // 16
@@ -1582,9 +1605,9 @@ def _turtle_setpix(m: Interp, x: int, y: int, color: int) -> None:
 
 
 def _turtle_line(m: Interp, x0: float, y0: float, x1: float, y1: float,
-                 color: int, width: int) -> None:
+                 color: int, width: int, frame: tuple | list | None = None) -> None:
     """Rasterise a turtle vector into m.screen (Bresenham; width 1..8 thickened by a
-    square of half-size (w-1)//2 around each point)."""
+    square of half-size (w-1)//2 around each point), clipped to the FRM frame."""
     x0i, y0i, x1i, y1i = int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))
     w = max(1, min(8, int(width or 1)))
     dx, dy = abs(x1i - x0i), abs(y1i - y0i)
@@ -1595,7 +1618,7 @@ def _turtle_line(m: Interp, x0: float, y0: float, x1: float, y1: float,
     while True:
         for ox in range(-off, off + 1):
             for oy in range(-off, off + 1):
-                _turtle_setpix(m, x0i + ox, y0i + oy, color)
+                _turtle_setpix(m, x0i + ox, y0i + oy, color, frame)
         if x0i == x1i and y0i == y1i:
             break
         e2 = 2 * err
@@ -1877,7 +1900,8 @@ def TURTL(m: Interp):
             y0 = st["Y"] + st["FY"]
             ddx, ddy = math.cos(rad) * dist, math.sin(rad) * dist
             if st["PENDN"] != 0:
-                _turtle_line(m, x0, y0, x0 + ddx, y0 + ddy, st["COLOR"], st["WIDTH"])
+                _turtle_line(m, x0, y0, x0 + ddx, y0 + ddy, st["COLOR"], st["WIDTH"],
+                             st.get("FRM"))
             tot = x0 + ddx
             st["X"] = math.floor(tot)
             st["FX"] = tot - st["X"]
@@ -1891,7 +1915,8 @@ def TURTL(m: Interp):
             x0 = st["X"] + st["FX"]
             y0 = st["Y"] + st["FY"]
             if st["PENDN"] != 0:
-                _turtle_line(m, x0, y0, nx, ny, st["COLOR"], st["WIDTH"])
+                _turtle_line(m, x0, y0, nx, ny, st["COLOR"], st["WIDTH"],
+                             st.get("FRM"))
             st["X"], st["FX"], st["Y"], st["FY"] = nx, 0, ny, 0   # GFINX/GFINY
             continue
         if tok == "turn":
@@ -1900,6 +1925,18 @@ def TURTL(m: Interp):
             st["DIREC"] = (st["DIREC"] + deg) % 360
             continue
         return ERET(m)                           # JMP @.EVAL (out to Smalltalk)
+
+
+def _mouse_x_adjust(tab: int) -> int:
+    """MOUSEC XTAB (ALTINIT.SR): adjust mouse X by the DCB tab word:
+       SP 1,1 (skip if tab >= 0) ; MOVR 1,1 (one-bit right shift when tab < 0) ;
+       LDA 2,TMASK (0o17400) ; AND 2,1 ; MOVS 1,1 (swap bytes) ; LEF2, LEF2 (*16) ;
+       SUB 1,0.  With the image's DCB word 0o1040 this is 32."""
+    if tab & 0x8000:
+        tab = (tab >> 1) & 0x7FFF
+    v = tab & 0o17400
+    v = ((v & 0xFF) << 8) | ((v >> 8) & 0xFF)
+    return (v << 4) & 0xFFFF
 
 
 def MOUSE(m: Interp):
@@ -1915,9 +1952,9 @@ def MOUSE(m: Interp):
                else     -> Y: LDA 0,1,2
        MERR:   JSR @.QERR ; .TXT "Mouse arg not in range 0-9."
     Model: arg 0..7 -> (~m.mouse_btn) & arg (button word 0o177030 is active low;
-    m.mouse_btn defaults to 0o177777 = no button down); arg 8 -> m.mouse_x, arg 9 ->
-    m.mouse_y; the DCB tab-word centering adjustment of X is not modelled; other args
-    (negative or > 9) raise the QERR text."""
+    m.mouse_btn defaults to 0o177777 = no button down); arg 8 -> m.mouse_x minus the
+    DCB tab-word adjustment _mouse_x_adjust(m.mouse_tab) (image DCB word 1); arg 9 ->
+    m.mouse_y; other args (negative or > 9) raise the QERR text."""
     m.trace.append("MOUSE")
     a = cur(m).args
     if not a:
@@ -1928,7 +1965,7 @@ def MOUSE(m: Interp):
     if arg < 8:
         res = (~m.mouse_btn) & arg & 0xFFFF      # COM 1,1 ; AND 1,0
     elif arg == 8:
-        res = m.mouse_x & 0xFFFF
+        res = (m.mouse_x - _mouse_x_adjust(m.mouse_tab)) & 0xFFFF
     else:
         res = m.mouse_y & 0xFFFF
     m.a0 = res
@@ -2819,6 +2856,10 @@ def DSPCH(m: Interp, echo: bool = False):
     echo=True is the model's typed-character echo path (keyboard_loop): the key code
     is shown as its character ('A' stays 'A', not the number 65)."""
     m.trace.append("DSPCH")
+    if not echo and isinstance(m.a0, FalsVal):
+        m.out.append("EMPTY")
+        _draw_text(m, "EMPTY")
+        return m.value
     v = m.a0 & 0xFFFF
     if echo:
         text = chr(v)
@@ -2838,14 +2879,14 @@ def DSPCH(m: Interp, echo: bool = False):
 
 def doit(m: Interp, line: str):
     """The do-it character (ASCII 10 — what the emulator UI sends for a backslash):
-    evaluate the typed line through NUM1 (number class -> operator table -> INTNR) and
-    display the result with DSPCH; the line buffer is cleared."""
+    evaluate the typed line through EVAL (numbers go NUM1 -> operator table -> INTNR, as
+    before; names and messages now work too) and display the result with DSPCH."""
     m.src = line
     m.pos = 0
     m.msg = None
     m.a0 = 0
     m.value = 0
-    NUM1(m)                                     # m.value <- result
+    EVAL(m)                                     # m.value <- result (NUM1 for numbers)
     m.last_result = m.value
     m.a0 = m.value if isinstance(m.value, int) else 0
     DSPCH(m)
@@ -3746,6 +3787,7 @@ def main() -> int:
     # 61. MOUSE: arg 0..7 buttons (word 0o177030 active low), 8 = X, 9 = Y, else MERR
     mm1 = Interp()
     mm1.frames.append(Frame("eval", [2]))
+    adj = _mouse_x_adjust(mm1.mouse_tab)
     b_up = MOUSE(mm1)                                 # no button down -> 0
     mm1.mouse_btn = 0o177776                          # button 1 down (bit 0 low)
     mm1.frames[-1].args = [1]
@@ -3765,9 +3807,11 @@ def main() -> int:
         except ST72Error as e:
             bad_m.append("Mouse arg not in range 0-9." in str(e))
     print(f"MOUSE: buttons up->{b_up}, btn1(a=1)->{b1}, btn1(a=2)->{b2}; "
-          f"X->{mx}, Y->{my}; bad args raise {bad_m}")
-    checks.append(("MOUSE: buttons active-low AND arg, X/Y for 8/9, MERR for bad arg",
-                   b_up == 0 and b1 == 1 and b2 == 0 and mx == 123 and my == 45
+          f"X->{mx} (tab adj {adj}), Y->{my}; bad args raise {bad_m}")
+    checks.append(("MOUSE: buttons active-low AND arg, X minus DCB tab adjust, "
+                   "Y for 9, MERR for bad arg",
+                   b_up == 0 and b1 == 1 and b2 == 0 and adj == 32
+                   and mx == 123 - 32 and my == 45
                    and bad_m == [True, True] and "MOUSE" in mm1.trace))
 
     # 62. TURTL: go / turn / goto on the model display bitmap
@@ -4132,6 +4176,34 @@ def main() -> int:
     checks.append(("RDSCAN digits mask; EVAL @CODE 14 scans a token then continues",
                    v79 == "42" and p79 == "abc" and v79e == 7
                    and "RDSCAN" in e79.trace))
+
+    # 80. FALS displays as EMPTY (image: `4 = 5` shows EMPTY), and doit evaluates
+    #     through EVAL so typed names work (`x _ 5` binds x and shows 5)
+    m80 = Interp()
+    for ch in "4 = 5\\":
+        press(m80, ch)
+    m80b = Interp()
+    for ch in "x _ 5\\":
+        press(m80b, ch)
+    print(f"press '4 = 5\\' -> {m80.lines[-1]}, 'x _ 5\\' -> {m80b.lines[-1]} "
+          f"GLOB={m80b.glob}")
+    checks.append(("FALS displays EMPTY; doit runs EVAL (x _ 5 binds GLOB[x] = 5)",
+                   m80.lines[-1] == ("out", "EMPTY", False)
+                   and m80b.lines[-1] == ("out", "5", False)
+                   and m80b.glob.get("x") == 5))
+
+    # 81. TURTL FRM frame clips drawn pixels
+    st81 = {"PENDN": 1, "COLOR": 1, "WIDTH": 1, "DIREC": 0, "X": 10, "FX": 0,
+            "Y": 10, "FY": 0, "FRM": (10, 20, 0, 100)}
+    m81 = Interp("go 30 .")
+    m81.inst = st81
+    TURTL(m81)
+    def px81(x, y):
+        return bool(m81.screen[y * RASTER + x // 16] & (1 << (15 - x % 16)))
+    print(f"TURTL FRM (10..20): drawn at 15={px81(15, 10)}, outside at 25={px81(25, 10)}")
+    checks.append(("TURTL FRM frame clips the line at xmax",
+                   px81(15, 10) and not px81(25, 10)
+                   and st81["X"] == 40))
 
     ok = all(v for _, v in checks)
     for n, v in checks:
