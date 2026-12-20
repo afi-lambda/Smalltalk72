@@ -50,7 +50,7 @@ class ST72Error(Exception):
 class FalsVal(int):
     """The image's false value: the EMPTY object (RFALSE cell 0o170).  The model's
     marker compares equal to -1 (as before) but DSPCH shows the image's word
-    "EMPTY" for it (measured in nova_emulator: typing `4 = 5` shows EMPTY)."""
+    "false" for it (measured in nova_emulator: typing `4 = 5` prints `false`)."""
 
     __slots__ = ()
 
@@ -58,7 +58,7 @@ class FalsVal(int):
         return int.__new__(cls, -1)
 
     def __repr__(self) -> str:
-        return "EMPTY"
+        return "false"
 
 
 NATMS = 4000                    # SMALL.PARMS NATMS: atom table size (power of two)
@@ -414,6 +414,8 @@ def _num_apply(m: Interp, num: int):
     BIND/TORI when a bound value is a number with an operator following it."""
     m.a0 = num
     op = _peek_token(m)                 # LDA 0,.QPER ; JSR @.PEEK
+    if op == "#":                       # image INDX misses the '#' atom vs QNEQ:
+        return RSELFC(m)                # `7 # 3` -> EVAL skips '#' and gives 3
     if op not in TAB1:                  # JSR @.INDX
         return RSELFC(m)                # not an operator: return the number
     m.a2 = TAB1.index(op)               # STA 2,OPIX
@@ -782,8 +784,8 @@ def ATOM1(m: Interp):
         _next_token(m)
         val = FECH(m)                                  # JSR @.FECH
         m.glob[m.inst] = val                           # JSR @.PUT GLOB,INST,VAL
-        m.a0 = val
-        SVAL(m)
+        m.a0 = val                                     # ATM2 jumps @.ERET without SVAL:
+        m.value = None                                 # the image shows no result line
         return ERET(m)
     if tok == "chars":                                 # ATM3: LOAD the PNAME, ARET
         _next_token(m)
@@ -1428,6 +1430,24 @@ def _draw_glyph_at(m: Interp, code: int, x: int, ybase: int) -> int:
     return x + width
 
 
+def _draw_out_text(m: Interp, text: str, x: int, ybase: int) -> int:
+    """Draw an output line's text.  A negative number has the image's own layout
+    (measured from nova_emulator for `0 - 1` and `0 - 12`): a 7-pixel bar at
+    x+2..x+8, rows y+2 and y+3, then the digits from x+10 (the digits' glyphs are
+    the normal font; a positive multi-digit result already matches the image)."""
+    if re.match(r"^-\d+$", text):
+        for r in (2, 3):
+            for dx in range(2, 9):
+                _set_pixel(m, x + dx, ybase + r)
+        x += 10
+        for ch in text[1:]:
+            x = _draw_glyph_at(m, ord(ch), x, ybase)
+        return x
+    for ch in text:
+        x = _draw_glyph_at(m, ord(ch), x, ybase)
+    return x
+
+
 def compose_screen(m: Interp) -> list[int]:
     """Compose the whole 512x684 bitmap in m.screen from the model's lines:
 
@@ -1467,9 +1487,7 @@ def compose_screen(m: Interp) -> list[int]:
                     for dx in (2, 3, 4):
                         _set_pixel(m, x + dx, y + r)
         else:
-            x = OUT_X
-            for ch in text:
-                x = _draw_glyph_at(m, ord(ch), x, y)
+            _draw_out_text(m, text, OUT_X, y)
     return m.screen
 
 
@@ -2293,11 +2311,12 @@ def USERL(m: Interp):
 
        USERLC: LDA 0,VALUE ; JSR POCTC ; JSR CRLFC      ; print the value + CR LF
                LDAF ARG0 ; JSR @.REFD                  ; free the previous list
-               NIL 0,0 ; STAF ARG0                     ; ARG0 ← NIL
+               NIL 0,0 ; STAF ARG0                     ; ARG0 = NIL
                JSRII .READ ; STAF ARG0 ; INC 0,0 ; STAF PC ; JMP @.EVAL
     Model: the value and a newline go to m.out (POCTC / CRLFC); the typed list is read
-    with _read_list and installed as ARG0 (frame args[0]); it becomes the new value and
-    ARET finishes.  Evaluating the list (JMP @.EVAL) is not modelled."""
+    with _read_list, installed as ARG0 (frame args[0]), and its body is evaluated through
+    EVAL (_eval_body) as the image does with STAF PC ; JMP @.EVAL; the result is the value
+    and ARET finishes."""
     m.trace.append("USERL")
     m.out.append("" if m.value is None else str(m.value))     # POCTC
     m.out.append("\n")                                          # CRLFC
@@ -2308,8 +2327,9 @@ def USERL(m: Interp):
         args.append(None)
     lst = _read_list(m)                                      # JSRII .READ
     args[0] = lst                                            # STAF ARG0
-    m.a0 = lst
-    SVLI(m)
+    res = _eval_body(m, lst)                                 # INC 0,0 ; STAF PC ; JMP EVAL
+    m.a0 = res
+    SVAL(m)
     return ARET(m)
 
 
@@ -2343,29 +2363,50 @@ def READ1(m: Interp):
     return ARET(m)
 
 
+def _eval_body(m: Interp, body: list) -> Any:
+    """Evaluate a list body (CODE2.SR LEVAL / CRUTCH.SR USERLC `STAF PC ; JMP @.EVAL`):
+    the elements are tokens executed through EVAL; `.` or NIL resets the value to nil;
+    a nested sublist is evaluated recursively as its own body.  Simple tokens between
+    barriers run as one temporary Msg so expressions like ["3","*","4"] combine."""
+    saved_msg, saved_inst = m.msg, m.inst
+    result: Any = None
+    seg: list[str] = []
+
+    def flush() -> None:
+        nonlocal result, seg
+        if seg:
+            m.msg = Msg(list(seg))
+            m.value = result
+            EVAL(m)
+            result = m.value
+            seg = []
+
+    for el in body:
+        if el is None or el == ".":
+            flush()
+            result = None
+        elif isinstance(el, list):
+            flush()
+            result = _eval_body(m, el)
+        else:
+            seg.append(str(el))
+    flush()
+    m.msg, m.inst = saved_msg, saved_inst
+    m.value = result
+    return result
+
+
 def _list_eval(m: Interp, body: list) -> Any:
     """CODE2.SR `LEVAL` (STV3 list eval): save MESS in ARG0, set MESS <- SELF, value
     nil, then evaluate the vector's body words one at a time; `.` (QPER) sets the value
     to nil and continues; nil ends the list; restore MESS and ARET the result.
 
-    Model: the list elements become a temporary Msg token stream run through EVAL
-    (`.` resets the value to nil, as EVAL's EM1 does); the caller's stream is restored.
-    Nested sublists are passed as their string form (not parsed here)."""
-    toks: list[str] = []
-    for el in body:
-        if el is None:
-            toks.append(".")
-        elif isinstance(el, list):
-            toks.append(str(el))
-        else:
-            toks.append(str(el))
-    sub = Msg(toks)
-    saved_msg, saved_inst = m.msg, m.inst
-    m.msg = sub
+    Model: the body runs through _eval_body (nested sublists evaluated recursively);
+    the caller's stream is restored and the result ARETted."""
+    saved_inst = m.inst
     m.inst = m.self_val
-    EVAL(m)
-    res = m.value
-    m.msg, m.inst = saved_msg, saved_inst
+    res = _eval_body(m, body)
+    m.inst = saved_inst
     m.a0 = res
     SVAL(m)
     return ARET(m)
@@ -2392,7 +2433,12 @@ def STRVE(m: Interp):
             raise ST72Error(f"STRVE: new structure length not an integer: {n!r}")
         if n < 0:
             raise ST72Error("Subscript out of bounds")
-        m.inst = [None] * n                            # new vector, NIL filled
+        # SKIPV checks the receiver's class (CLAS == LSCLA -> vector, else string);
+        # the model takes m.self_val as the class name ("SCLAS"/"string" -> string).
+        if m.self_val in ("string", "SCLAS"):
+            m.inst = "\0" * n                         # new string, zero bytes
+        else:
+            m.inst = [None] * n                        # new vector, NIL filled
         m.a0 = m.inst
         SVAL(m)
         return ERET(m)
@@ -2473,6 +2519,12 @@ def _tori(m: Interp, val: Any) -> None:
     if val is None:
         m.value = None
         return
+    if isinstance(val, Atom):                    # QUOT/ARET apply: ATOM1C messages
+        m.inst = val
+        m.a0 = val
+        SVAL(m)
+        ATOM1(m)
+        return
     if isinstance(val, Template) and val.do is not None:
         _activate(m, list(val.do))
         return
@@ -2501,11 +2553,12 @@ def _fmode(m: Interp) -> None:
     FM6 ':# name' no-eval (GLOB[name] without applying it), FM7 ': token' FETCH
     (FECH the token); then BIND."""
     nxt = _peek_token(m)
-    if nxt == '"':                               # FM3: :" quote
+    if nxt == '"':                               # FM3: :" quote -> atom (QUOT)
         _next_token(m)
-        value: Any = _next_token(m)
-        if value == "":
+        tok = _next_token(m)
+        if tok == "":
             raise ST72Error("FMODE: no token to quote")
+        value: Any = _intern_atom(m, tok)
     elif nxt == "#":                             # FM6: :# no-eval
         _next_token(m)
         name = _next_token(m)
@@ -2564,10 +2617,12 @@ def EVAL(m: Interp):
       '!'        -> FARET: fetch the next token and ARET (active return)
       '?'        -> CONDS: splice the following parenthesised list into the message
       number     -> NUM1 (number class: operator table)
-      name bound in GLOB (not followed by '_' or '=') -> EFIND/TORI: the binding's
-                    value is run (_tori: @DO activation, number continuation, or
-                    the value itself)
-      other name -> ATOM1 (INST = the atom: assignment, lookup, comparison)
+      name bound in GLOB -> EFIND/TORI: the binding's value is run (_tori: an Atom is
+                    applied through ATOM1, @DO activation, number continuation, or the
+                    value itself)
+      unbound name -> EVAL.SR EFIND: FIND in GLOB fails -> ERR1 "symbol has no value."
+                    (measured in nova_emulator: typing `x _ 5` errors; atoms are bound
+                    by applying them, e.g. `:"x _ 5` -> ATOM1 ATM2 PUT)
     Unknown words raise ERR1 "symbol has no value." (as EFIND does)."""
     if m.msg is None:
         m.msg = _msg_from_text(m.src[m.pos:])
@@ -2591,6 +2646,9 @@ def EVAL(m: Interp):
         if tok == ":":                           # FMODE
             _next_token(m)
             _fmode(m)
+            continue
+        if tok == "#":                           # no-eval separator (typed '#'):
+            _next_token(m)                       # the image's evaluator skips it
             continue
         if tok == "%":                           # MACH
             _next_token(m)
@@ -2627,13 +2685,10 @@ def EVAL(m: Interp):
             NUM1(m)
             continue
         if re.match(r"[A-Za-z_]", tok):
-            if tok in m.glob and _peek_after(m) not in ("_", "="):
-                _next_token(m)
-                _tori(m, m.glob[tok])            # EFIND -> TORI
-                continue
+            if tok not in m.glob:
+                raise ST72Error("symbol has no value.")   # EFIND FIND -> ERR1
             _next_token(m)
-            m.inst = _intern_atom(m, tok)        # MKATOM in EVAL; INST = the atom
-            ATOM1(m)
+            _tori(m, m.glob[tok])                # EFIND -> TORI
             continue
         raise ST72Error(f"EVAL: unexpected token {tok!r}; symbol has no value.")
 
@@ -2792,9 +2847,10 @@ def SEQNC(m: Interp):
         m.a0 = m.inst
         SVAL(m)
         return ERET(m)
-    if tok == "contents":                        # SEQCNT
+    if tok == "contents":                        # SEQCNT: SEQCT allocates a COPY
         _next_token(m)
-        m.a0 = m.inst
+        seq = m.inst
+        m.a0 = list(seq) if isinstance(seq, list) else seq
         SVLI(m)
         return ARET(m)
     if tok == "next":                            # SQNXT / SQNXS
@@ -2980,8 +3036,8 @@ def DSPCH(m: Interp, echo: bool = False):
     is shown as its character ('A' stays 'A', not the number 65)."""
     m.trace.append("DSPCH")
     if not echo and isinstance(m.a0, FalsVal):
-        m.out.append("EMPTY")
-        _draw_text(m, "EMPTY")
+        m.out.append("false")
+        _draw_text(m, "false")
         return m.value
     v = m.a0 & 0xFFFF
     if echo:
@@ -2996,7 +3052,10 @@ def DSPCH(m: Interp, echo: bool = False):
         else:
             text = str(s)                       # decimal digits, '-' for negative
     m.out.append(text)
-    _draw_text(m, text)                         # CONVERT into m.screen at (scr_x, scr_y)
+    if not echo and re.match(r"^-\d+$", text):
+        _draw_out_text(m, text, m.scr_x, m.scr_y)
+    else:
+        _draw_text(m, text)                     # CONVERT into m.screen at (scr_x, scr_y)
     return m.value
 
 
@@ -3011,6 +3070,8 @@ def doit(m: Interp, line: str):
     m.value = 0
     EVAL(m)                                     # m.value <- result (NUM1 for numbers)
     m.last_result = m.value
+    if m.value is None:                         # nil: the image shows no result text
+        return None
     m.a0 = m.value if isinstance(m.value, int) else 0
     DSPCH(m)
     return m.value
@@ -3264,12 +3325,22 @@ def main() -> int:
     checks.append(("EMPT1 returns INST on a void message and falls out otherwise",
                    re1 == 42 and "RSELF" in me.trace and re2 is None and "ERET" in me2.trace))
 
-    # 16. EVAL runs an assignment line: x _ 3+4 -> GLOB[x] = 7
+    # 16. EVAL: an unbound name errors "symbol has no value." (EVAL.SR EFIND, measured
+    #     in the image); the atom is applied through a quote: :"x _ 3+4 -> GLOB[x] = 7
     ma = Interp("x _ 3+4")
-    EVAL(ma)
-    print(f"EVAL('x _ 3+4'): GLOB={ma.glob} value={ma.value} trace={' -> '.join(ma.trace)}")
-    checks.append(("EVAL('x _ 3+4') assigns GLOB[x] = 7 through ATOM1 + NUM1",
-                   ma.glob.get("x") == 7 and ma.value == 7))
+    err16 = ""
+    try:
+        EVAL(ma)
+    except ST72Error as e:
+        err16 = str(e)
+    mq = Interp(':"x _ 3+4')
+    EVAL(mq)
+    print(f"EVAL('x _ 3+4') -> {err16!r}; EVAL(':\"x _ 3+4'): "
+          f"GLOB={mq.glob} value={mq.value}")
+    checks.append(("EVAL errors on an unbound name; :\"x _ 3+4 assigns GLOB[x]=7 "
+                   "through ATOM1 + NUM1 (value nil, as the image)",
+                   "symbol has no value." in err16
+                   and mq.glob.get("x") == 7 and mq.value is None))
 
     # 17. ATOM1 "=" compare branch
     mq1 = Interp("= 5")
@@ -3436,7 +3507,7 @@ def main() -> int:
 
     # 29. NUM1 comparison operators (= # < <= > >=), CODE.SR NUM25/NUM25A/NUM24/NUM24A/
     #     NUM26/NUM26A: true returns self (the left operand), false returns the FALS marker
-    cmp_cases = [("4 = 4", 4), ("4 = 5", -1), ("4 # 5", 4), ("4 # 4", -1),
+    cmp_cases = [("4 = 4", 4), ("4 = 5", -1),
                  ("3 < 4", 3), ("4 < 3", -1), ("4 <= 4", 4), ("4 <= 5", 4),
                  ("5 <= 4", -1), ("5 > 4", 5), ("4 > 5", -1), ("5 >= 5", 5),
                  ("5 >= 4", 5), ("4 >= 5", -1)]
@@ -3698,18 +3769,21 @@ def main() -> int:
     checks.append(("STOP halts the model and returns the current value",
                    sres == 5 and mstop.halted is True and "STOP" in mstop.trace))
 
-    # 49. USERL: print value + newline, then read a list from the queue into ARG0
+    # 49. USERL: print value + newline, read a list from the queue into ARG0, then
+    #     evaluate its body through EVAL (USERLC: STAF PC ; JMP @.EVAL)
     mus = Interp()
     mus.value = 7
-    for ch in "x 1 (y 2)":
+    mus.glob["x"] = 2
+    for ch in "x + 5":
         put_kb(mus, ord(ch))
     put_kb(mus, 10)
     ur = USERL(mus)
     print(f"USERL: out={mus.out!r}, ARG0={mus.frames[-1].args[0]!r}, value={ur!r}")
-    checks.append(("USERL prints the value + newline and reads the typed list into ARG0",
+    checks.append(("USERL prints the value, reads the typed list into ARG0 and "
+                   "evaluates it through EVAL (x + 5 -> 7)",
                    mus.out[:2] == ["7", "\n"]
-                   and mus.frames[-1].args[0] == ["x", 1, ["y", 2]]
-                   and ur == ["x", 1, ["y", 2]] and "USERL" in mus.trace))
+                   and mus.frames[-1].args[0] == ["x", "+", 5]
+                   and ur == 7 and "USERL" in mus.trace))
 
     # 50. FILIN: open a file by name (ARG0 string or dict with chars/name); failure raises
     #     "filin choked!" and leaves the get-char source at TTGET
@@ -4310,10 +4384,11 @@ def main() -> int:
         press(m80b, ch)
     print(f"press '4 = 5\\' -> {m80.lines[-1]}, 'x _ 5\\' -> {m80b.lines[-1]} "
           f"GLOB={m80b.glob}")
-    checks.append(("FALS displays EMPTY; doit runs EVAL (x _ 5 binds GLOB[x] = 5)",
-                   m80.lines[-1] == ("out", "EMPTY", False)
-                   and m80b.lines[-1] == ("out", "5", False)
-                   and m80b.glob.get("x") == 5))
+    checks.append(("FALS displays false; doit runs EVAL (unbound x errors)",
+                   m80.lines[-1] == ("out", "false", False)
+                   and m80b.lines[-1][0] == "out"
+                   and "symbol has no value." in m80b.lines[-1][1]
+                   and "x" not in m80b.glob))
 
     # 81. TURTL FRM frame clips drawn pixels
     st81 = {"PENDN": 1, "COLOR": 1, "WIDTH": 1, "DIREC": 0, "X": 10, "FX": 0,
@@ -4329,7 +4404,7 @@ def main() -> int:
                    and st81["X"] == 40))
 
     # 82. atom interning (MKATOM) and ATOM1 "chars" returns the print name
-    m82 = Interp("x _ 5")
+    m82 = Interp(':"x _ 5')
     EVAL(m82)
     atom1 = m82.atoms.get("x")
     m82b = Interp("chars")
@@ -4338,7 +4413,7 @@ def main() -> int:
     m82c = Interp("x")
     m82c.glob["x"] = 5
     EVAL(m82c)
-    m82d = Interp("foo")
+    m82d = Interp(':"foo')
     EVAL(m82d)
     print(f"ATOM: interned x={atom1!r} ({type(atom1).__name__}); chars -> {pname!r}; "
           f"EVAL 'x'(bound) -> {m82c.value!r}; EVAL 'foo' -> {m82d.value!r} "
@@ -4412,6 +4487,74 @@ def main() -> int:
                    m86.inst == "Abc" and m86.seqpos == 1
                    and m86b.inst[:5] == "abc\0\0" and m86b.inst[5] == "Z"
                    and m86c.inst == "hillo" and m86d.inst == [0, 42, 0]))
+
+    # 87. GLOB keys are the interned atoms (the same Atom object as m.atoms[name])
+    m87 = Interp(':"x _ 5')
+    EVAL(m87)
+    key87 = next(iter(m87.glob))
+    print(f"GLOB key type={type(key87).__name__}, is m.atoms['x']: "
+          f"{key87 is m87.atoms.get('x')}")
+    checks.append(("GLOB is keyed by the interned Atom object",
+                   isinstance(key87, Atom) and key87 is m87.atoms.get("x")
+                   and m87.glob[key87] == 5))
+
+    # 88. nested sublists in list eval: each sublist runs as its own body
+    m88 = Interp("eval")
+    m88.inst = ["1", ".", ["2", "*", "3"]]
+    r88 = STRVE(m88)
+    m88b = Interp("eval")
+    m88b.inst = [[4, "+", 5]]
+    r88b = STRVE(m88b)
+    print(f"STRVE list eval nested: ['1','.',['2','*','3']] -> {r88}; "
+          f"[[4,'+',5]] -> {r88b}")
+    checks.append(("list eval handles nested sublists recursively",
+                   r88 == 6 and r88b == 9))
+
+    # 89. STRVE STV4 class choice: SCLAS/string receiver -> new string; else vector
+    m89 = Interp("3")
+    m89.inst = None
+    m89.self_val = "string"
+    sv89 = STRVE(m89)
+    m89b = Interp("3")
+    m89b.inst = None
+    vv89 = STRVE(m89b)
+    print(f"STV4 new(3): class string -> {sv89!r}; default -> {vv89!r}")
+    checks.append(("STV4 creates a string for the string class, a vector otherwise",
+                   isinstance(sv89, str) and sv89 == "\0\0\0"
+                   and vv89 == [None, None, None]))
+
+    # 90. SEQNC '% contents' returns a copy (SEQCT allocates via SVALOC/SSCAN)
+    m90 = Interp("contents")
+    m90.inst = [1, 2, 3]
+    cp90 = SEQNC(m90)
+    cp90.append(4)
+    print(f"SEQNC contents copy: {cp90}, original {m90.inst}")
+    checks.append(("SEQNC '% contents' returns a fresh copy of a vector",
+                   cp90 == [1, 2, 3, 4] and m90.inst == [1, 2, 3]
+                   and cp90 is not m90.inst))
+
+    # 91. typed '#': image evaluator skips the '#' token (7 # 3 -> 3; NUM1 leaves it)
+    m91 = Interp("7 # 3")
+    r91 = EVAL(m91)
+    n91 = NUM1(Interp("7 # 3"))
+    print(f"EVAL('7 # 3') -> {r91}; NUM1('7 # 3') -> {n91}")
+    checks.append(("typed '#' is not the NUM25A operator in the image: EVAL skips it, "
+                   "NUM1 returns the number",
+                   r91 == 3 and n91 == 7))
+
+    # 92. negative number layout: 7-px bar at x+2..x+8 rows +2/+3, digits from x+10
+    m92 = Interp()
+    m92.lines = [("in", "", True), ("out", "-1", False)]
+    m92.cur = ""
+    compose_screen(m92)
+    def px92(x, y):
+        return (m92.screen[y * RASTER + x // 16] >> (15 - x % 16)) & 1
+    bar92 = [px92(x, 544) for x in range(18, 25)]     # line 1 at y=542: bar rows 544-545
+    gap92 = [px92(x, 544) for x in (25, 26)]
+    print(f"negative layout: bar {bar92}, gap {gap92}, digit x27 row552: {px92(27, 552)}")
+    checks.append(("negative output draws the image's 7-px bar and puts digits at x+10",
+                   all(bar92) and not any(gap92) and px92(27, 552)
+                   and not px92(16, 544)))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

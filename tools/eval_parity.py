@@ -26,18 +26,15 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 # PARITY: typed lines whose full screen bitmap matches the emulator word for word.
-PARITY = ["3+4", "2*3"]
+PARITY = ["3+4", "2*3", "7*7", "4 = 4", "4 = 5", "0 - 1", "0 - 12", "7 # 3",
+          ':"x _ 5']
 # DIVERGENT: measured, understood differences (see docs/EVAL_PARITY.md).  These do
 # not fail --verify; the tool reports their current diff counts so drift is visible.
 DIVERGENT = {
-    "7 # 3": "image keyboard path yields 3 for '7 # 3' (the '#' operator is not "
-             "reached by typed '#'; model follows CODE.SR TAB1 NUM25A)",
-    "4 = 5": "image shows the false object as EMPTY (11 raster rows); model shows "
-             "EMPTY with the normal 10-row glyph (DSPCH FalsVal)",
-    "0 - 1": "negative result: image lays the '-' sign out differently; value matches",
-    "x _ 5": "image treats typed names as a message (binds x = 5) and scrolls its "
-             "screen; model binds through EVAL but composes lines statically",
-    "x": "same typed-name screen layout difference as 'x _ 5'",
+    "x _ 5": "image EVAL errors 'symbol has no value.' for the unbound name and draws "
+             "a nested 'vector:' frame; model EVAL also errors but its screen shows "
+             "an error line (no frame machinery)",
+    "x": "same unbound-name error/frame difference as 'x _ 5'",
 }
 
 RASTER, H = 32, 684

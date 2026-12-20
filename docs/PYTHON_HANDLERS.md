@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (86/86 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (92/92 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -51,7 +51,7 @@ docstring:
 | `STBLT(m)` | CODE 54, BLKMV.SR `STBLTC` | move a block (7 args: sx, w, sy, h, dx, dy, mode; mode 0 clears dest, mode 1 overlay) |
 | `STBCL(m)` | CODE 55, BLKMV.SR `STBCLC` | move block and clear the source pixels outside the destination overlap |
 | `FILIN(m)` | CODE 16, `0o35460`, CRUTCH.SR `FILINC` | FILIN: ARG0 is a file name (string or dict `chars`/`name`); opens it, stores the text in `m.file_in`, `m.tget = "FGET"`; failure / non-atom → restores `TTGET` and raises "filin choked!" |
-| `USERL(m)` | CODE 7, `0o36053`, CRUTCH.SR `USERLC` | USER LOOP: print the value + newline to `m.out` (`POCTC`/`CRLFC`), read the typed list (`_read_list`) into ARG0, value = list, `ARET` |
+| `USERL(m)` | CODE 7, `0o36053`, CRUTCH.SR `USERLC` | USER LOOP: print the value + newline to `m.out` (`POCTC`/`CRLFC`), read the typed list (`_read_list`) into ARG0, evaluate its body through EVAL (`_eval_body`, as `STAF PC ; JMP @.EVAL`), result = value, `ARET` |
 | `STOP(m)` | CODE 8, `0o35426`, CRUTCH.SR `STOPC` | STOP: halt the model (`m.halted = True`), return the current value (no BCPL return stack / page save in the model) |
 | `XEQ(m)` | CODE 30, `0o3233`, CODE2.SR `XEQC` | execute one Nova word from FECH on the frame ACs (args[0..3] = AC0..AC3, `m.pc`, carry `m.cry`, skip `m.skip`, next PC `m.xeq_next`): ALU, LDA/STA, JMP/JSR/ISZ/DSZ, JSRII/MUL/DIV/BLT/BLKS/CYCLE/CONVERT/EIR; other I/O raises ST72Error |
 | `TO1(m)` | CODE 19, `0o2033`, CODE.SR `TO1C` | TO — define a class table: name, declared atoms split into sections by `:`, template dict in GLOB (`@TITL`, `@DO`, `@SIZE`, `act`/`ins`/`cls`, atom `table` with offsets) |
@@ -119,23 +119,24 @@ a `RPT1` loop (`AGAIN` twice, `DONE1` on the third pass → value 30) and `EMPT1
 |---|---|---|
 | `FECH(m)` | JSR @.FECH, EVAL.SR `FETCH` | evaluate the next token: number → `NUM1` (number + operator + operand); atom → its `GLOB` binding |
 | `ARET(m)` | JMP @.ARET, `0o7704` | after a value: peek next token; `.`/end → `ERET` (passive); else MODE ← `apply` |
-| `ATOM1(m)` | CODE 29, `0o1506`, CODE.SR `ATOM1C` | INST nil → NEWAT (MKATOM intern in `m.atoms`, `Atom(str)`, NATMS=4000); peek next: `_` → FECH value, PUT in GLOB; `chars` → LOAD the print name (PNAME) and ARET; `eval` → FIND binding; `=` → FECH and compare (equal → value, else FALS); end → `RSELFC` |
+| `ATOM1(m)` | CODE 29, `0o1506`, CODE.SR `ATOM1C` | INST nil → NEWAT (MKATOM intern in `m.atoms`, `Atom(str)`, NATMS=4000); peek next: `_` → FECH value, PUT in GLOB (value nil after ATM2's `JMP @.ERET`, as the image shows no result); `chars` → LOAD the print name (PNAME) and ARET; `eval` → FIND binding; `=` → FECH and compare (equal → value, else FALS); end → `RSELFC`. Reached by applying an atom value (`:"x _ 5` → quote yields the atom, TORI applies ATOM1) |
 | `MAT1(m)` | CODE 17, `0o2014`, CODE.SR `MAT1C` | read a token name, peek the next message token: equal → ERET (the name), else FALS |
 | `FET1(m)` | CODE 18, `0o1732`, CODE.SR `FET1C` | read a name, look it up in GLOB (trailing `#` = no-eval form); unbound → error "symbol has no value" |
-| `STRVE(m)` | CODE 3, `0o2463`, CODE2.SR `STRVEC` | strings (Python `str`, byte elements) and vectors (Python `list`, NIL=`None`): INST nil → STV4 new structure of the FECH'd length; `[` subscript (bounds check, `_` → store, else load; string byte as integer, vector word), `length` → INRET, `eval` on a vector → STV3/LEVAL list eval (body tokens through EVAL, `.` resets value), `.`/nil/`?` → passive return of INST; strings with `eval`/other tokens fall out to EVAL |
+| `STRVE(m)` | CODE 3, `0o2463`, CODE2.SR `STRVEC` | strings (Python `str`, byte elements) and vectors (Python `list`, NIL=`None`): INST nil → STV4 new structure of the FECH'd length (class `SCLAS`/`string` in `m.self_val` → zero-byte string, else NIL vector); `[` subscript (bounds check, `_` → store, else load; string byte as integer, vector word), `length` → INRET, `eval` on a vector → STV3/LEVAL list eval (`_eval_body`: tokens through EVAL, `.` resets value, nested sublists recursive), `.`/nil/`?` → passive return of INST; strings with `eval`/other tokens fall out to EVAL |
 | `Msg` | EVAL.SR MESS | the mutable message stream (`toks`, `pos`; `find`, `splice`); EVAL builds one from the text and handlers read it through `_peek_token`/`_next_token` |
-| `EVAL(m)` | EVAL.SR `EVAL`/`EL1`/`EMODE`/`EFIND`/`TORI`/`AMODE` | the model evaluator loop: `.` → nil (EM1); `@CODE n` → `dispatch(n, m)` (CODESC); `:` → `_fmode` + `_bind`; `%` → `_mach`; `!` → FARET (FECH then ARET); `?` → `_conds` splice (CONDS); number → `NUM1`; name bound in GLOB (not followed by `_`/`=`) → EFIND/TORI (`_tori`: `@DO` activation, number continuation, else the value); other name → `ATOM1`; unknown punctuation → ERR1 "symbol has no value." |
+| `EVAL(m)` | EVAL.SR `EVAL`/`EL1`/`EMODE`/`EFIND`/`TORI`/`AMODE` | the model evaluator loop: `.` → nil (EM1); `@CODE n` → `dispatch(n, m)` (CODESC); `:` → `_fmode` + `_bind`; `%` → `_mach`; `!` → FARET (FECH then ARET); `?` → `_conds` splice (CONDS); `#` → no-eval separator skipped; number → `NUM1`; name bound in GLOB → EFIND/TORI (`_tori`: Atom applied through ATOM1, `@DO` activation, number continuation, else the value); **unbound name → ERR1 "symbol has no value."** (EFIND FIND fails, as the image errors on typed `x _ 5`); unknown punctuation → same ERR1 |
 | `_fmode(m)` | EVAL.SR FMODE/BIND | after `:`: `:" tok` quotes the token, `:# name` looks it up in GLOB without evaluation, `: tok` FETCHes it; `_bind` runs the value on the rest (number → `_num_apply`; template → activation) or leaves it as the result when the message is void |
 | `_mach(m)` | EVAL.SR MACH/MACHLP/MACH1/MACH2 | `% pattern`: matches the next token (consumes it); otherwise scans ahead for a `?` clause containing a `%` whose token matches; no `?` → value FALS (-1); `?` with no `%` → resumes after the `?` |
 | `_tori` / `_activate(m, body)` | EVAL.SR TORI/ACTIV | runs a value: nil → nil; `Template` with a `do` body or a dict whose `@DO` is a token list → `ACTIV` (the body runs as a nested message through EVAL, caller's stream restored); number with operator next → `_num_apply`; else the value |
 
 `doit(m, line)` (the do-it key) evaluates the typed line through `EVAL` (numbers go
-`NUM1`, names and messages work too); `FALS` is a `FalsVal` (still `== -1`) and
-`DSPCH` writes `EMPTY` for it, as the running image does
+`NUM1`, unbound names raise "symbol has no value.", nil shows no result line); atoms
+are bound by applying them: `:"x _ 5` binds `GLOB[x] = 5`; `FALS` is a `FalsVal`
+(still `== -1`) and `DSPCH` writes `false` for it, as the running image does
 (`docs/EVAL_PARITY.md`, `tools/eval_parity.py --verify`).
 
-Run: `EVAL("x _ 3+4")` → `GLOB = {'x': 7}` (trace `ATOM1 -> NUM1 -> NUM20 -> INTNR -> ERET
--> ERET`); `5 = 5` → 5, `5 = 6` → FALS; `MAT1("x x")` → `x`, `MAT1("x y")` → FALS;
+Run: `EVAL(':"x _ 3+4')` → `GLOB = {'x': 7}` (trace `ATOM1 -> NUM1 -> NUM20 -> INTNR ->
+ERET -> ERET`); `EVAL("x _ 3+4")` → ERR1 "symbol has no value."; `5 = 5` → 5, `5 = 6` → FALS; `MAT1("x x")` → `x`, `MAT1("x y")` → FALS;
 `FET1("total")` → 42; `STRVE` on `"hello"`: `length` → 5, `[1` → 101 (`'e'`), `[1 _ 90` →
 `"hZllo"`.
 
@@ -146,7 +147,7 @@ Run: `EVAL("x _ 3+4")` → `GLOB = {'x': 7}` (trace `ATOM1 -> NUM1 -> NUM20 -> I
 | `ISNEW(m)` | CODE 5, `0o2265`, CODE.SR `ISNEWC` | the instance slot of `GLOB[INST]` (a `Template(size)`): if filled → FALS; else allocate the instance dict (class, size, nil fields) and return it |
 | `APRET(m)` | CODE 13, `0o2252`, CODE.SR `APRETC` | `FECH` the value, unwind frames (`SRET`) back to the global frame, then `ARET` (apply) |
 | `FPCOD(m)` | CODE 42, `0o13150`, FPCLAS.SR `FPCODC` | dispatch on `VALUE`: 0 = ISNW — INST set → fetch and return the float; INST nil → operator dispatch (`+ - * / < = <= > # >=`; `.`/`)` passive return; comparisons give self or FALS); 1 = IPART; 2 = FPART |
-| `SEQNC(m)` | CODE 22, `0o3621`, READ.SR `SEQCOD` | sequence `%` messages: `contents` → the sequence (SEQCNT); `next` → step the pointer, return the next element as an integer (nil at the end, SQNXS); `_` (SEQLA) → store a byte at the pointer (growing the string ×3/2 via GROW), copy a string argument char by char (SEQLA1/SMF), store vector words (VSEQ); else out to EVAL |
+| `SEQNC(m)` | CODE 22, `0o3621`, READ.SR `SEQCOD` | sequence `%` messages: `contents` → a copy of the sequence (SEQCNT/SEQCT allocates via SVALOC/SSCAN); `next` → step the pointer, return the next element as an integer (nil at the end, SQNXS); `_` (SEQLA) → store a byte at the pointer (growing the string ×3/2 via GROW), copy a string argument char by char (SEQLA1/SMF), store vector words (VSEQ); else out to EVAL |
 | `FOR1(m)` | CODE 24, `0o3124`, CODE2.SR `FOR1C` | `FOR` loop with induction variable: frame args `(var, start, stop, step, body)`; val ← start − step; loop val += step, store in `GLOB[var]`, stop when the normalised val passes stop, else run the body (`EVTK`) |
 | `RDSCAN(m)` | CODE 14, `0o3271`, READ.SR `RDSCC` | read a token by class mask: `FECH` the `:mask`; keep chars while `mask & CTYP[char] != 0` (mask 0 → one char), stop at the first non-matching char (not consumed), return the string. On a `Msg` (inside EVAL) it scans the raw text at the current token's offset and advances `Msg.pos`, keeping the remainder of a partially scanned token; outside EVAL it reads `m.src` from `m.pos` |
 
@@ -350,3 +351,9 @@ live `3+4\` trace and `st72_font.py` at generation time):
 84. `STRVE` list eval runs the body tokens; `.` resets the value
 85. `EMPT1` operators: `or` returns the evaluated argument, `?` RSELF
 86. `SEQNC` `% _` stores a byte (growing the string), copies a string argument, stores vector words
+87. GLOB is keyed by the interned `Atom` object
+88. list eval handles nested sublists recursively
+89. STV4 creates a string for the string class, a vector otherwise
+90. SEQNC `% contents` returns a fresh copy of a vector
+91. typed `#` is not the NUM25A operator in the image: EVAL skips it, NUM1 returns the number
+92. negative output draws the image's 7-px bar and puts digits at x+10
