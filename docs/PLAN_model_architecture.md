@@ -1,8 +1,10 @@
 # Plan — quality and architecture of the Python Smalltalk-72 model
 
 Hand-written; source: `docs/review/advice_model_architecture.md` (openai/gpt-6.2-sol, high
-effort) and its corrections in `docs/review/NOTES_model_architecture.md`. Status: **not
-started** at `7eb2d49` (tag `st72-model-v1.0` is `bdf4ec3`).
+effort) and its corrections in `docs/review/NOTES_model_architecture.md`. Status: Phase 0
+**done** at `52a76d2` (baseline manifest, `tools/quality.py`, `docs/ARCHITECTURE.md` §13);
+Phases 1–6 not started. The plan was written against `7eb2d49` (tag `st72-model-v1.0` is
+`bdf4ec3`).
 
 Ground rules: the image / `nova_emulator` framebuffer is the parity target and does not
 change; every phase keeps all gates green (99/99 checks, 6/6 pygame, display parity PASS,
@@ -37,8 +39,15 @@ Goal: pin what `bdf4ec3` actually produces before any move.
    failures rather than claim green**; output distinguishes known baseline debt from new
    regressions until Phase 2 clears them.
 
+Artifacts: `docs/review/manifest_model_baseline.json` — **generated** by
+`python3 tools/baseline_manifest.py --write` (do not hand-edit; `--check` reports drift) —
+and the gate runner `python3 tools/quality.py --verify`. The proposed dependency rules
+live in `docs/ARCHITECTURE.md` §13.
+
 Acceptance: baseline manifest committed; `tools/quality.py --verify` lists current gates
-and the known lint/type debt explicitly; no behaviour or output changes.
+and the known lint/type debt explicitly; no behaviour or output changes. (Phase 0 is left
+uncommitted on `docs/image-recovery` on purpose: only `docs/` + `tools/` files are added or
+extended.)
 
 ## Phase 1 — extract the 99 checks (C-lite)
 

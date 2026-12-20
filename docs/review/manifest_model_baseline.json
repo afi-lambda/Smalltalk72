@@ -1,0 +1,2173 @@
+{
+ "_generated": {
+  "do_not_edit": "generated file \u2014 regenerate with `python3 tools/baseline_manifest.py --write`; never hand-edit",
+  "tool": "tools/baseline_manifest.py",
+  "schema": 1,
+  "phase": "Phase 0 of docs/PLAN_model_architecture.md",
+  "generated_utc": "2026-12-20T15:13:50Z",
+  "generator_sha256": "7a20f6235faa787cbde2102e98b0521766fd0f03d5bf65244653d8347f7dd26a",
+  "runtime_python": "3.13.5"
+ },
+ "repo": {
+  "root": "/home/alain/smalltalk72-nova-sources",
+  "head": "52a76d2cf86a8dd22e36b314ccd9cc47e90a3fac",
+  "branch": "docs/image-recovery",
+  "describe": "st72-model-v1.0-2-g52a76d2-dirty",
+  "tags_at_head": [],
+  "dirty_files": [
+   "M docs/ARCHITECTURE.md",
+   " M docs/PLAN_model_architecture.md",
+   "?? docs/review/manifest_model_baseline.json",
+   "?? tools/baseline_manifest.py",
+   "?? tools/quality.py"
+  ]
+ },
+ "inputs": {
+  "python": {
+   "version": "3.13.5",
+   "platform": "3.13.5 Linux-6.12.75+rpt-rpi-v8-aarch64-with-glibc2.41",
+   "executable": "/usr/bin/python3"
+  },
+  "tools": {
+   "ruff": "ruff 0.15.14",
+   "mypy": "mypy 1.15.0 (compiled: yes)",
+   "pygame": "pygame 2.6.1 (SDL 2.32.4, Python 3.13.5)",
+   "git": "git version 2.47.3"
+  },
+  "emulator": {
+   "repo": "/home/alain/nova-emulator-st72",
+   "head": "4aed9b2f4e1bab3102a9e975974f8191f88f91d2",
+   "describe": "4aed9b2",
+   "dirty_files": [],
+   "files": {
+    "bkupmem.js": {
+     "path": "/home/alain/nova-emulator-st72/bkupmem.js",
+     "sha256": "76bab0bc8ae25f975f1501ce8151c1ba3dd810b68bb566ef93b7c1f77aef7b2a",
+     "bytes": 236710,
+     "lines": 1,
+     "mtime_utc": "2026-05-13T16:29:03Z"
+    },
+    "nova_emulator.py": {
+     "path": "/home/alain/nova-emulator-st72/nova_emulator.py",
+     "sha256": "61fc8af69c564d091b7dc9dd04b33fcb78c00ff016261bdf8cb7f1c2d71c4592",
+     "bytes": 28022,
+     "lines": 703,
+     "mtime_utc": "2026-05-13T17:01:22Z"
+    }
+   },
+   "framebuffer": {
+    "base": "0o124200",
+    "raster_words": 32,
+    "rows": 684
+   }
+  },
+  "model_files": {
+   "st72_handlers.py": {
+    "path": "tools/st72_handlers.py",
+    "sha256": "0cea57cc721791920854e50c6112f7f70ddc04da8c9501dee6d6e4bacef591d4",
+    "bytes": 218336,
+    "lines": 5241
+   },
+   "st72_font.py": {
+    "path": "tools/st72_font.py",
+    "sha256": "e82dcae6a37ec904f67b153aa8ebb85091c3c42e570310cad41967930a0e122b",
+    "bytes": 14278,
+    "lines": 124
+   },
+   "eval_parity.py": {
+    "path": "tools/eval_parity.py",
+    "sha256": "b5d457643bee2d38a7f35118650005c26cb5cbe7cbad9474acbc9dfc45421f53",
+    "bytes": 5737,
+    "lines": 135
+   },
+   "display_parity.py": {
+    "path": "tools/display_parity.py",
+    "sha256": "598645f683c7081acca4e97425202df3a943bd17b049ccd10e20a38231bb8e4b",
+    "bytes": 2631,
+    "lines": 78
+   },
+   "st72_pygame.py": {
+    "path": "tools/st72_pygame.py",
+    "sha256": "d06462d12af4213e21e4dd1d251793f80598ea8ad962407b02a7074784a3209f",
+    "bytes": 13971,
+    "lines": 318
+   },
+   "extract_font.py": {
+    "path": "tools/extract_font.py",
+    "sha256": "93cc1d386c920784f23eb7aa1dabcb92ec8d1871a0b8b490014cfe8e970cb8ea",
+    "bytes": 6599,
+    "lines": 161
+   },
+   "code_table.py": {
+    "path": "tools/code_table.py",
+    "sha256": "2ad477239c97051b69e7fdcbd7b8e3ea293ec75deba8e3465faa5a91adba6227",
+    "bytes": 5172,
+    "lines": 123
+   }
+  }
+ },
+ "code_table": {
+  "file": {
+   "path": "docs/code_table.json",
+   "sha256": "4315a99da444398ccf4e50550f559f39f455554e5efbd3f5bd3bc546f74faef2",
+   "bytes": 7097,
+   "lines": 559
+  },
+  "entries": 56,
+  "entries_digest": "abe2d76c60ee7f8e0b15fb5c1e38463dfbcbdae53276ee95c2674a71c06a81ea",
+  "entries_digest_method": "sha256 of the canonical JSON of [code, handler, defined_in] per slot"
+ },
+ "checks": {
+  "command": "/usr/bin/python3 tools/st72_handlers.py --verify",
+  "returncode": 0,
+  "duration_s": 1.48,
+  "summary_line": "99/99 st72-handlers checks passed",
+  "total": 99,
+  "passed": 99,
+  "failed": 0,
+  "source_runtime_order_matches": true,
+  "id_rule": "id = printf('%03d', 1-based order) + '-' + slug(description): lowercase, runs of non-alphanumerics -> '-', truncated to 52 chars; duplicates get '-2', '-3'. The description text is preserved by Phase 1, so IDs survive the move.",
+  "classification_rule": "model-level: no check boots nova_emulator or reads docs/img; the suite asserts in-process model state only (verified: tools/st72_handlers.py never imports the emulator). Image parity lives in tools/eval_parity.py (framebuffer words) and tools/display_parity.py, not in these checks.",
+  "classification_counts": {
+   "model": 99,
+   "parity": 0
+  },
+  "source_evidence_rule": "source_evidence = 'mentions-measurement' when the lines between the previous check and this one match measured|nova_emulator|in the image|image's (ignore case), else 'none'; the check still runs against the model, not against the emulator",
+  "source_evidence_counts": {
+   "mentions-measurement": 8,
+   "none": 91
+  },
+  "digest": "c7de98cddc751a12527a02bdd52f25b5e8f24253a1a96969e1632c2b717d623f",
+  "items": [
+   {
+    "index": 1,
+    "id": "001-56-handlers-registered-named-after-the-code-table",
+    "description": "56 handlers registered, named after the CODE table",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3727
+   },
+   {
+    "index": 2,
+    "id": "002-each-slot-is-a-callable-function-num1-implemented",
+    "description": "each slot is a callable function; NUM1 implemented",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3732
+   },
+   {
+    "index": 3,
+    "id": "003-3-4-7-via-num1-num20-intnr-eret",
+    "description": "3+4 = 7 via NUM1 -> NUM20 -> INTNR -> ERET",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3738
+   },
+   {
+    "index": 4,
+    "id": "004-3-4-1-0o177777-via-num22",
+    "description": "3-4 = -1 (0o177777) via NUM22",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3744
+   },
+   {
+    "index": 5,
+    "id": "005-6-7-42-via-num21-and-9-2-4-via-num23",
+    "description": "6*7 = 42 via NUM21 and 9/2 = 4 via NUM23",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3750
+   },
+   {
+    "index": 6,
+    "id": "006-a-bare-number-returns-self-via-rselfc",
+    "description": "a bare number returns self via RSELFC",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3756
+   },
+   {
+    "index": 7,
+    "id": "007-kbckc-pops-from-the-0o100-byte-queue-and-pw-wraps-at",
+    "description": "KBCKC pops from the 0o100-byte queue and PW wraps at 0o100",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3771
+   },
+   {
+    "index": 8,
+    "id": "008-wait-loop-echoes-3-4-do-it-computes-7-and-displays-i",
+    "description": "wait loop echoes 3 + 4, do-it computes 7 and displays it, back to waiting",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3781
+   },
+   {
+    "index": 9,
+    "id": "009-loop-trace-is-kybd-dspch-x3-kybd-num1-num20-intnr-er",
+    "description": "loop trace is (KYBD,DSPCH)x3, KYBD, NUM1,NUM20,INTNR,ERET, DSPCH, KYBD",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3785
+   },
+   {
+    "index": 10,
+    "id": "010-displaying-a-digit-uses-the-48-digit-branch-48-7-7",
+    "description": "displaying a digit uses the 48+digit '+' branch (48+7 -> '7')",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3795
+   },
+   {
+    "index": 11,
+    "id": "011-null-returns-fals-for-a-nil-arg0-and-the-value-other",
+    "description": "NULL returns FALS for a nil ARG0 and the value otherwise",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3806
+   },
+   {
+    "index": 12,
+    "id": "012-done1-unwinds-to-the-repeat-mark-and-leaves-with-arg",
+    "description": "DONE1 unwinds to the repeat mark and leaves with ARG0 = 42",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3817
+   },
+   {
+    "index": 13,
+    "id": "013-again-unwinds-to-the-repeat-frame-and-signals-the-lo",
+    "description": "AGAIN unwinds to the repeat frame and signals the loop",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3829
+   },
+   {
+    "index": 14,
+    "id": "014-rpt1-loops-the-body-with-again-and-leaves-on-done1-w",
+    "description": "RPT1 loops the body with AGAIN and leaves on DONE1 with the value",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3845
+   },
+   {
+    "index": 15,
+    "id": "015-empt1-returns-inst-on-a-void-message-and-falls-out-o",
+    "description": "EMPT1 returns INST on a void message and falls out otherwise",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3857
+   },
+   {
+    "index": 16,
+    "id": "016-eval-errors-on-an-unbound-name-x-3-4-assigns-glob-x",
+    "description": "EVAL errors on an unbound name; :\"x _ 3+4 assigns GLOB[x]=7 through ATOM1 + NUM1 (value nil, as the image)",
+    "classification": "model",
+    "source_evidence": "mentions-measurement",
+    "result_at_baseline": "pass",
+    "source_line": 3872
+   },
+   {
+    "index": 17,
+    "id": "017-atom1-returns-the-value-when-equal-fals-otherwise",
+    "description": "ATOM1 '=' returns the value when equal, FALS otherwise",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3885
+   },
+   {
+    "index": 18,
+    "id": "018-mat1-matches-the-next-token-and-returns-fals-otherwi",
+    "description": "MAT1 matches the next token and returns FALS otherwise",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3896
+   },
+   {
+    "index": 19,
+    "id": "019-fet1-fetches-a-name-from-glob-with-and-without-the-n",
+    "description": "FET1 fetches a name from GLOB (with and without the no-eval #)",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3907
+   },
+   {
+    "index": 20,
+    "id": "020-strve-length-subscript-load-and-byte-store",
+    "description": "STRVE length, subscript load and byte store",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3922
+   },
+   {
+    "index": 21,
+    "id": "021-strve-returns-the-string-inst-on-a-void-message",
+    "description": "STRVE returns the string (INST) on a void message",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3930
+   },
+   {
+    "index": 22,
+    "id": "022-isnew-allocates-size-class-size-1-via-mkinsc-word-0",
+    "description": "ISNEW allocates SIZE=class size+1 via MKINSC (word 0 class, rest nil) and returns FALS when the instance exists",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3941
+   },
+   {
+    "index": 23,
+    "id": "023-apret-fetches-3-4-7-and-unwinds-the-frames-to-the-gl",
+    "description": "APRET fetches 3+4 = 7 and unwinds the frames to the global frame",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3952
+   },
+   {
+    "index": 24,
+    "id": "024-fpcod-load-comparison-fals-ipart-fpart",
+    "description": "FPCOD: load, +, comparison -> FALS, IPART, FPART",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 3982
+   },
+   {
+    "index": 25,
+    "id": "025-seqnc-next-walks-the-string-contents-returns-it-nil",
+    "description": "SEQNC: % next walks the string, % contents returns it, nil at the end",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4001
+   },
+   {
+    "index": 26,
+    "id": "026-for1-loops-the-induction-variable-with-step-1-and-1",
+    "description": "FOR1 loops the induction variable with step +1 and -1",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4019
+   },
+   {
+    "index": 27,
+    "id": "027-all-17-handlers-of-the-3-4-burst-are-implemented",
+    "description": "all 17 handlers of the 3+4 burst are implemented",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4028
+   },
+   {
+    "index": 28,
+    "id": "028-rdscan-reads-a-digit-run-a-letter-run-one-char-for-m",
+    "description": "RDSCAN reads a digit run, a letter run, one char for mask 0, digits+ops for mask 3",
+    "classification": "model",
+    "source_evidence": "mentions-measurement",
+    "result_at_baseline": "pass",
+    "source_line": 4041
+   },
+   {
+    "index": 29,
+    "id": "029-comparisons-return-self-on-true-fals-1-on-false",
+    "description": "comparisons = # < <= > >= return self on true, FALS (-1) on false",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4053
+   },
+   {
+    "index": 30,
+    "id": "030-mod-7-mod-3-1-9-mod-4-1-7-mod-3-2-mod-0-0-division-b",
+    "description": "mod: 7 mod 3 = 1, 9 mod 4 = 1, -7 mod 3 = 2, mod 0 -> 0; division by 0 -> numerator (image DIV overflow)",
+    "classification": "model",
+    "source_evidence": "mentions-measurement",
+    "result_at_baseline": "pass",
+    "source_line": 4070
+   },
+   {
+    "index": 31,
+    "id": "031-logical-ops-shift-left-right-or-and-xor",
+    "description": "logical ops: &/ shift (left/right), &+ or, &* and, &- xor",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4085
+   },
+   {
+    "index": 32,
+    "id": "032-followed-by-a-bad-token-is-the-choke-error",
+    "description": "'&' followed by a bad token is the CHOKE error",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4095
+   },
+   {
+    "index": 33,
+    "id": "033-quot1-takes-the-next-token-as-the-value",
+    "description": "QUOT1 takes the next token as the value",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4101
+   },
+   {
+    "index": 34,
+    "id": "034-peekr-returns-the-next-token-and-leaves-the-message",
+    "description": "PEEKR returns the next token and leaves the message pointer",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4108
+   },
+   {
+    "index": 35,
+    "id": "035-qfet-consumes-and-returns-the-next-token-nil-at-the",
+    "description": "QFET consumes and returns the next token, NIL at the end",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4117
+   },
+   {
+    "index": 36,
+    "id": "036-put1-stores-arg2-under-arg1-in-the-arg0-table",
+    "description": "PUT1 stores ARG2 under ARG1 in the ARG0 table",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4126
+   },
+   {
+    "index": 37,
+    "id": "037-get1-returns-the-entry-nil-when-absent-or-arg0-is-no",
+    "description": "GET1 returns the entry, NIL when absent or ARG0 is not a table",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4140
+   },
+   {
+    "index": 38,
+    "id": "038-dspch-numbers-in-decimal-7-7-49-65-65-48-7-55-1-20-1",
+    "description": "DSPCH numbers in decimal: 7*7->49, 65->65, 48+7->55, 1-20->-19",
+    "classification": "model",
+    "source_evidence": "mentions-measurement",
+    "result_at_baseline": "pass",
+    "source_line": 4151
+   },
+   {
+    "index": 39,
+    "id": "039-echo-of-a-typed-key-shows-the-character-result-65-sh",
+    "description": "echo of a typed key shows the character; result 65 shows '65'",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4163
+   },
+   {
+    "index": 40,
+    "id": "040-mem1-reads-core-arg0-and-interning-it-unset-word-rea",
+    "description": "MEM1 reads core[ARG0] and interning it; unset word reads 0",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4175
+   },
+   {
+    "index": 41,
+    "id": "041-mem1-value-stores-the-value-at-core-arg0-number-or-g",
+    "description": "MEM1 '_ value' stores the value at core[ARG0] (number or GLOB name)",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4188
+   },
+   {
+    "index": 42,
+    "id": "042-aply1-sets-mess-to-arg1-and-receiver-as-value-nil-ap",
+    "description": "APLY1 sets MESS to ARG1 and receiver as value; NIL -> apply to list",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4204
+   },
+   {
+    "index": 43,
+    "id": "043-leech-reads-list-dict-subscripts-stores-on-value-err",
+    "description": "LEECH reads list/dict subscripts, stores on '_ value', errors on ']'",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4230
+   },
+   {
+    "index": 44,
+    "id": "044-eq1-returns-equal-operands-via-eret-fals-1-when-diff",
+    "description": "EQ1 returns equal operands via ERET, FALS (-1) when different",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4242
+   },
+   {
+    "index": 45,
+    "id": "045-read1-reads-a-typed-list-from-the-queue-with-nested",
+    "description": "READ1 reads a typed list from the queue with nested sublists",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4256
+   },
+   {
+    "index": 46,
+    "id": "046-to1-builds-the-template-table-act-ins-cls-sections-o",
+    "description": "TO1 builds the template table: act/ins/cls sections, offsets, @SIZE",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4274
+   },
+   {
+    "index": 47,
+    "id": "047-xeq-executes-nova-alu-words-add-sub-neg-and-sets-ski",
+    "description": "XEQ executes Nova ALU words (ADD, SUB, NEG) and sets skip flags",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4299
+   },
+   {
+    "index": 48,
+    "id": "048-stop-halts-the-model-and-returns-the-current-value",
+    "description": "STOP halts the model and returns the current value",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4308
+   },
+   {
+    "index": 49,
+    "id": "049-userl-prints-the-value-reads-the-typed-list-into-arg",
+    "description": "USERL prints the value, reads the typed list into ARG0 and evaluates it through EVAL (x + 5 -> 7)",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4321
+   },
+   {
+    "index": 50,
+    "id": "050-filin-opens-a-file-m-file-in-tget-fget-else-filin-ch",
+    "description": "FILIN opens a file (m.file_in, tget=FGET), else 'filin choked!'",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4354
+   },
+   {
+    "index": 51,
+    "id": "051-stclr-fills-black-clears-stcmp-complements-clipped-t",
+    "description": "STCLR fills (black) / clears, STCMP complements, clipped to display",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4374
+   },
+   {
+    "index": 52,
+    "id": "052-stblt-moves-pixels-overlay-stbcl-clears-the-source-o",
+    "description": "STBLT moves pixels (overlay), STBCL clears the source outside dest",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4389
+   },
+   {
+    "index": 53,
+    "id": "053-convert-blits-the-image-glyph-rows-into-m-screen-at",
+    "description": "CONVERT blits the image glyph rows into m.screen at (x, y)",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4400
+   },
+   {
+    "index": 54,
+    "id": "054-dspch-draws-its-text-into-m-screen-with-convert-and",
+    "description": "DSPCH draws its text into m.screen with CONVERT and advances x",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4417
+   },
+   {
+    "index": 55,
+    "id": "055-sscod-find-first-last-byte-and-non-byte-fill-copy-bo",
+    "description": "SSCOD find first/last byte and non-byte, fill, copy both ways",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4449
+   },
+   {
+    "index": 56,
+    "id": "056-the-model-composes-its-own-screen-press-3-4-do-it-la",
+    "description": "the model composes its own screen (press: 3+4 + do-it -> layout)",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4473
+   },
+   {
+    "index": 57,
+    "id": "057-x1-raises-invalid-code-escape-for-the-unlinked-code",
+    "description": "X1 raises INVALID CODE ESCAPE for the unlinked CODE slots",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4485
+   },
+   {
+    "index": 58,
+    "id": "058-vflush-flushc-dummy-leaves-the-value-untouched",
+    "description": "VFLUSH (FLUSHC dummy) leaves the value untouched",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4494
+   },
+   {
+    "index": 59,
+    "id": "059-junta-clears-the-model-display-m-screen-all-zero",
+    "description": "JUNTA clears the model display (m.screen all zero)",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4503
+   },
+   {
+    "index": 60,
+    "id": "060-xpand-clamps-dhite-at-minht-56-and-reduces-by-the-ar",
+    "description": "XPAND clamps DHITE at MINHT=56 and reduces by the arg",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4519
+   },
+   {
+    "index": 61,
+    "id": "061-mouse-buttons-active-low-and-arg-x-minus-dcb-tab-adj",
+    "description": "MOUSE: buttons active-low AND arg, X minus DCB tab adjust, Y for 9, MERR for bad arg",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4547
+   },
+   {
+    "index": 62,
+    "id": "062-turtl-go-turn-goto-draw-into-m-screen-pen-up-only-mo",
+    "description": "TURTL go/turn/goto draw into m.screen; pen up only moves",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4572
+   },
+   {
+    "index": 63,
+    "id": "063-oneway-twoway-return-post-code-0-no-ethernet-device",
+    "description": "ONEWAY/TWOWAY return post code 0 (no Ethernet device in the model)",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4580
+   },
+   {
+    "index": 64,
+    "id": "064-fcode-1-2-3-15-23-24-enter-lookup-lkent-rename-delet",
+    "description": "FCODE 1/2/3/15/23/24: enter, lookup, lkent, rename, delete, exists",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4620
+   },
+   {
+    "index": 65,
+    "id": "065-fcode-4-7-10-14-18-setwb-putw-getw-feof-rewind-relse",
+    "description": "FCODE 4-7/10-14/18: SETWB/PUTW/GETW/FEOF/REWIND/RELSET/SETEOF/FSHORT",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4657
+   },
+   {
+    "index": 66,
+    "id": "066-fcode-21-22-frseq-fwseq-copy-words-between-m-mem-and",
+    "description": "FCODE 21/22 FRSEQ/FWSEQ copy words between m.mem and the file",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4685
+   },
+   {
+    "index": 67,
+    "id": "067-fcode-8-9-fsavm-flodm-save-and-reload-m-mem-20-fpage",
+    "description": "FCODE 8/9 FSAVM/FLODM save and reload m.mem; 20 FPAGE still raises",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4711
+   },
+   {
+    "index": 68,
+    "id": "068-fcode-16-17-puts-gets-move-char-words-to-and-from-st",
+    "description": "FCODE 16/17 PUTS/GETS move char words to and from str/list",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4736
+   },
+   {
+    "index": 69,
+    "id": "069-xeq-memory-refs-lda-sta-isz-dsz-with-wrap-skip-pc-re",
+    "description": "XEQ memory refs: LDA/STA/ISZ/DSZ with wrap skip, PC-rel and @",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4761
+   },
+   {
+    "index": 70,
+    "id": "070-xeq-control-specials-jmp-jsr-jsrii-mul-div-cycle",
+    "description": "XEQ control/specials: JMP, JSR, JSRII, MUL, DIV, CYCLE",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4783
+   },
+   {
+    "index": 71,
+    "id": "071-xeq-blt-blks-eir-convert-work-unknown-i-o-raises-st7",
+    "description": "XEQ BLT/BLKS/EIR/CONVERT work; unknown I/O raises ST72Error",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4809
+   },
+   {
+    "index": 72,
+    "id": "072-eval-fmode-bind-x-2-7-and-x-5",
+    "description": "EVAL FMODE/BIND: ':x + 2' -> 7 and ':x' -> 5",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4824
+   },
+   {
+    "index": 73,
+    "id": "073-eval-tok-quotes-the-token-name-looks-up-without-eval",
+    "description": "EVAL ':\"tok' quotes the token; ':#name' looks up without eval",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4834
+   },
+   {
+    "index": 74,
+    "id": "074-eval-faret-fetches-the-next-token-and-returns-it",
+    "description": "EVAL '!' (FARET) fetches the next token and returns it",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4842
+   },
+   {
+    "index": 75,
+    "id": "075-eval-mach-peek-match-clause-resume-false-resume",
+    "description": "EVAL '%' MACH: peek match, ?-clause resume, false, ? resume",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4855
+   },
+   {
+    "index": 76,
+    "id": "076-eval-conds-splices-the-list-into-the-message-stream",
+    "description": "EVAL '?' (CONDS) splices the list into the message stream",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4864
+   },
+   {
+    "index": 77,
+    "id": "077-eval-tori-activ-runs-template-and-do-bodies-code-dis",
+    "description": "EVAL TORI/ACTIV runs Template and @DO bodies; @CODE dispatches",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4884
+   },
+   {
+    "index": 78,
+    "id": "078-rdscan-reads-the-msg-text-letters-mask-remainder-tok",
+    "description": "RDSCAN reads the Msg text: letters mask, remainder token kept",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4900
+   },
+   {
+    "index": 79,
+    "id": "079-rdscan-digits-mask-eval-code-14-scans-a-token-then-c",
+    "description": "RDSCAN digits mask; EVAL @CODE 14 scans a token then continues",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4912
+   },
+   {
+    "index": 80,
+    "id": "080-fals-displays-false-doit-runs-eval-unbound-x-opens-t",
+    "description": "FALS displays false; doit runs EVAL (unbound x opens the error frame with the message content)",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4926
+   },
+   {
+    "index": 81,
+    "id": "081-turtl-frm-frame-clips-the-line-at-xmax",
+    "description": "TURTL FRM frame clips the line at xmax",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4943
+   },
+   {
+    "index": 82,
+    "id": "082-atoms-are-interned-atom-and-atom1-chars-returns-the",
+    "description": "atoms are interned (Atom) and ATOM1 'chars' returns the PNAME",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4962
+   },
+   {
+    "index": 83,
+    "id": "083-strve-stv4-makes-a-new-nil-vector-vector-load-store",
+    "description": "STRVE STV4 makes a new NIL vector; vector [load/store work",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4979
+   },
+   {
+    "index": 84,
+    "id": "084-strve-list-eval-runs-the-body-tokens-resets-the-valu",
+    "description": "STRVE list eval runs the body tokens; '.' resets the value",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 4991
+   },
+   {
+    "index": 85,
+    "id": "085-empt1-operators-or-returns-the-evaluated-argument-rs",
+    "description": "EMPT1 operators: 'or' returns the evaluated argument, '?' RSELF",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5003
+   },
+   {
+    "index": 86,
+    "id": "086-seqnc-stores-a-byte-growing-the-string-copies-a-stri",
+    "description": "SEQNC '% _' stores a byte (growing the string), copies a string argument, stores vector words",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5026
+   },
+   {
+    "index": 87,
+    "id": "087-glob-is-keyed-by-the-interned-atom-object",
+    "description": "GLOB is keyed by the interned Atom object",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5038
+   },
+   {
+    "index": 88,
+    "id": "088-list-eval-handles-nested-sublists-recursively",
+    "description": "list eval handles nested sublists recursively",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5051
+   },
+   {
+    "index": 89,
+    "id": "089-stv4-creates-a-string-for-the-string-class-a-vector",
+    "description": "STV4 creates a string for the string class, a vector otherwise",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5063
+   },
+   {
+    "index": 90,
+    "id": "090-seqnc-contents-returns-a-fresh-copy-of-a-vector",
+    "description": "SEQNC '% contents' returns a fresh copy of a vector",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5073
+   },
+   {
+    "index": 91,
+    "id": "091-typed-is-not-the-num25a-operator-in-the-image-eval-s",
+    "description": "typed '#' is not the NUM25A operator in the image: EVAL skips it, NUM1 returns the number",
+    "classification": "model",
+    "source_evidence": "mentions-measurement",
+    "result_at_baseline": "pass",
+    "source_line": 5082
+   },
+   {
+    "index": 92,
+    "id": "092-negative-output-draws-the-image-s-7-px-bar-and-puts",
+    "description": "negative output draws the image's 7-px bar and puts digits at x+10",
+    "classification": "model",
+    "source_evidence": "mentions-measurement",
+    "result_at_baseline": "pass",
+    "source_line": 5096
+   },
+   {
+    "index": 93,
+    "id": "093-mouse-dcb-tab-adjust-handles-the-negative-tab-movr-b",
+    "description": "MOUSE DCB tab adjust handles the negative-tab MOVR branch",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5105
+   },
+   {
+    "index": 94,
+    "id": "094-scroll-window-banner-scrolls-away-oldest-visible-lin",
+    "description": "scroll window: banner scrolls away, oldest visible line at y=514",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5122
+   },
+   {
+    "index": 95,
+    "id": "095-error-frame-draws-the-measured-border-title-line-cur",
+    "description": "error frame draws the measured border, title line, cursor arrow and inner prompt",
+    "classification": "model",
+    "source_evidence": "mentions-measurement",
+    "result_at_baseline": "pass",
+    "source_line": 5138
+   },
+   {
+    "index": 96,
+    "id": "096-error-frame-continues-next-input-result-append-insid",
+    "description": "error frame continues: next input/result append inside the frame",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5151
+   },
+   {
+    "index": 97,
+    "id": "097-float-literals-ops-ipart-fpart-with-the-image-s-9-di",
+    "description": "FLOAT literals/ops/ipart/fpart with the image's 9-digit display",
+    "classification": "model",
+    "source_evidence": "mentions-measurement",
+    "result_at_baseline": "pass",
+    "source_line": 5169
+   },
+   {
+    "index": 98,
+    "id": "098-mkinsc-lays-out-word-0-class-pointer-words-1-nil-siz",
+    "description": "MKINSC lays out word 0 = class pointer, words 1.. nil; size 0 rejected",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5188,
+    "source_based_model_check": true,
+    "parity_note": "source-based model check, not image parity (docs/NEGATIVES.md: MKINSC/Instance allocator; DSPCH modes 1-8)"
+   },
+   {
+    "index": 99,
+    "id": "099-dspch-modes-1-8-show-scrol-clears-and-fcler-wcler-re",
+    "description": "DSPCH modes 1-8: SHOW/SCROL/CLEARS and FCLER/WCLER replies; FDTOK/FDCHR/FDWRD return the four-word vector",
+    "classification": "model",
+    "source_evidence": "none",
+    "result_at_baseline": "pass",
+    "source_line": 5223,
+    "source_based_model_check": true,
+    "parity_note": "source-based model check, not image parity (docs/NEGATIVES.md: MKINSC/Instance allocator; DSPCH modes 1-8)"
+   }
+  ]
+ },
+ "slots": {
+  "source": "docs/code_table.json + tools/st72_handlers.build_registry()",
+  "total_slots": 56,
+  "implemented": 55,
+  "stubs": {
+   "count": 1,
+   "slots": [
+    43
+   ]
+  },
+  "unlinked": [
+   "SPLOT"
+  ],
+  "aliases": {
+   "rule": "slots whose registered function is the same object are aliases (the image's X1 error stub fills the unused slots)",
+   "shared_function_slots": [
+    {
+     "function": "X1",
+     "slots": [
+      0,
+      23,
+      41,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49
+     ]
+    }
+   ]
+  },
+  "operator_jump_table": {
+   "source": "CODE.SR TAB1 (lines 81-93) + the X8 forms in NUM1",
+   "entries": [
+    {
+     "opix": 0,
+     "token": "&",
+     "handler": "CHOKE"
+    },
+    {
+     "opix": 1,
+     "token": "+",
+     "handler": "NUM20"
+    },
+    {
+     "opix": 2,
+     "token": "*",
+     "handler": "NUM21"
+    },
+    {
+     "opix": 3,
+     "token": "-",
+     "handler": "NUM22"
+    },
+    {
+     "opix": 4,
+     "token": "/",
+     "handler": "NUM23"
+    },
+    {
+     "opix": 5,
+     "token": "=",
+     "handler": "NUM25"
+    },
+    {
+     "opix": 6,
+     "token": "#",
+     "handler": "NUM25A"
+    },
+    {
+     "opix": 7,
+     "token": "<",
+     "handler": "NUM24"
+    },
+    {
+     "opix": 8,
+     "token": "<=",
+     "handler": "NUM24A"
+    },
+    {
+     "opix": 9,
+     "token": ">=",
+     "handler": "NUM26A"
+    },
+    {
+     "opix": 10,
+     "token": ">",
+     "handler": "NUM26"
+    },
+    {
+     "opix": 11,
+     "token": "mod",
+     "handler": "NUM27"
+    }
+   ],
+   "x8_forms": [
+    {
+     "token": "/",
+     "opix": 12
+    },
+    {
+     "token": "+",
+     "opix": 13
+    },
+    {
+     "token": "*",
+     "opix": 14
+    },
+    {
+     "token": "-",
+     "opix": 15
+    }
+   ]
+  },
+  "digest": "fd7c280def83373f9845b612109da2d066601043432c3c7441c1f8d3b5ffe9ee",
+  "items": [
+   {
+    "slot": 0,
+    "handler": "X1",
+    "defined_in": [
+     "COMM.SR",
+     "CRUTCH.SR",
+     "FPCLAS.SR",
+     "acomm.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "X1",
+    "implemented": true
+   },
+   {
+    "slot": 1,
+    "handler": "RPT1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "RPT1",
+    "implemented": true
+   },
+   {
+    "slot": 2,
+    "handler": "READ1",
+    "defined_in": [
+     "CRUTCH.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "READ1",
+    "implemented": true
+   },
+   {
+    "slot": 3,
+    "handler": "STRVE",
+    "defined_in": [
+     "CODE2.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "STRVE",
+    "implemented": true
+   },
+   {
+    "slot": 4,
+    "handler": "NUM1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_number"
+    ],
+    "registered_function": "NUM1",
+    "implemented": true
+   },
+   {
+    "slot": 5,
+    "handler": "ISNEW",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_isnew"
+    ],
+    "registered_function": "ISNEW",
+    "implemented": true
+   },
+   {
+    "slot": 6,
+    "handler": "AGAIN",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "AGAIN",
+    "implemented": true
+   },
+   {
+    "slot": 7,
+    "handler": "USERL",
+    "defined_in": [
+     "CRUTCH.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "USERL",
+    "implemented": true
+   },
+   {
+    "slot": 8,
+    "handler": "STOP",
+    "defined_in": [
+     "CRUTCH.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "STOP",
+    "implemented": true
+   },
+   {
+    "slot": 9,
+    "handler": "QUOT1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_quot"
+    ],
+    "registered_function": "QUOT1",
+    "implemented": true
+   },
+   {
+    "slot": 10,
+    "handler": "APLY1",
+    "defined_in": [
+     "CODE2.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "APLY1",
+    "implemented": true
+   },
+   {
+    "slot": 11,
+    "handler": "EMPT1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_empty"
+    ],
+    "registered_function": "EMPT1",
+    "implemented": true
+   },
+   {
+    "slot": 12,
+    "handler": "PUT1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_put"
+    ],
+    "registered_function": "PUT1",
+    "implemented": true
+   },
+   {
+    "slot": 13,
+    "handler": "APRET",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_apret"
+    ],
+    "registered_function": "APRET",
+    "implemented": true
+   },
+   {
+    "slot": 14,
+    "handler": "RDSCAN",
+    "defined_in": [
+     "READ.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "RDSCAN",
+    "implemented": true
+   },
+   {
+    "slot": 15,
+    "handler": "EQ1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "EQ1",
+    "implemented": true
+   },
+   {
+    "slot": 16,
+    "handler": "FILIN",
+    "defined_in": [
+     "CRUTCH.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "FILIN",
+    "implemented": true
+   },
+   {
+    "slot": 17,
+    "handler": "MAT1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_match"
+    ],
+    "registered_function": "MAT1",
+    "implemented": true
+   },
+   {
+    "slot": 18,
+    "handler": "FET1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_fetch"
+    ],
+    "registered_function": "FET1",
+    "implemented": true
+   },
+   {
+    "slot": 19,
+    "handler": "TO1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_to"
+    ],
+    "registered_function": "TO1",
+    "implemented": true
+   },
+   {
+    "slot": 20,
+    "handler": "KYBD",
+    "defined_in": [
+     "CODE2.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "KYBD",
+    "implemented": true
+   },
+   {
+    "slot": 21,
+    "handler": "TURTL",
+    "defined_in": [
+     "TURTL.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "TURTL",
+    "implemented": true
+   },
+   {
+    "slot": 22,
+    "handler": "SEQNC",
+    "defined_in": [
+     "READ.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "SEQNC",
+    "implemented": true
+   },
+   {
+    "slot": 23,
+    "handler": "X1",
+    "defined_in": [
+     "COMM.SR",
+     "CRUTCH.SR",
+     "FPCLAS.SR",
+     "acomm.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "X1",
+    "implemented": true
+   },
+   {
+    "slot": 24,
+    "handler": "FOR1",
+    "defined_in": [
+     "CODE2.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "FOR1",
+    "implemented": true
+   },
+   {
+    "slot": 25,
+    "handler": "DONE1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "DONE1",
+    "implemented": true
+   },
+   {
+    "slot": 26,
+    "handler": "MEM1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_mem"
+    ],
+    "registered_function": "MEM1",
+    "implemented": true
+   },
+   {
+    "slot": 27,
+    "handler": "LEECH",
+    "defined_in": [
+     "CODE2.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "LEECH",
+    "implemented": true
+   },
+   {
+    "slot": 28,
+    "handler": "GET1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_get"
+    ],
+    "registered_function": "GET1",
+    "implemented": true
+   },
+   {
+    "slot": 29,
+    "handler": "ATOM1",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "ATOM1",
+    "implemented": true
+   },
+   {
+    "slot": 30,
+    "handler": "XEQ",
+    "defined_in": [
+     "CODE2.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "XEQ",
+    "implemented": true
+   },
+   {
+    "slot": 31,
+    "handler": "JUNTA",
+    "defined_in": [
+     "ALTINIT.SR",
+     "aaltinit.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "JUNTA",
+    "implemented": true
+   },
+   {
+    "slot": 32,
+    "handler": "VFLUSH",
+    "defined_in": [
+     "ALTINIT.SR",
+     "aaltinit.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "VFLUSH",
+    "implemented": true
+   },
+   {
+    "slot": 33,
+    "handler": "ONEWAY",
+    "defined_in": [
+     "BLAST.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "ONEWAY",
+    "implemented": true
+   },
+   {
+    "slot": 34,
+    "handler": "TWOWAY",
+    "defined_in": [
+     "BLAST.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "TWOWAY",
+    "implemented": true
+   },
+   {
+    "slot": 35,
+    "handler": "MOUSE",
+    "defined_in": [
+     "ALTINIT.SR",
+     "aaltinit.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "MOUSE",
+    "implemented": true
+   },
+   {
+    "slot": 36,
+    "handler": "QFET",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [
+     "st72_prims.py:prim_qfet"
+    ],
+    "registered_function": "QFET",
+    "implemented": true
+   },
+   {
+    "slot": 37,
+    "handler": "NULL",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "NULL",
+    "implemented": true
+   },
+   {
+    "slot": 38,
+    "handler": "XPAND",
+    "defined_in": [
+     "ALTINIT.SR",
+     "aaltinit.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "XPAND",
+    "implemented": true
+   },
+   {
+    "slot": 39,
+    "handler": "PEEKR",
+    "defined_in": [
+     "CODE.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "PEEKR",
+    "implemented": true
+   },
+   {
+    "slot": 40,
+    "handler": "SSCOD",
+    "defined_in": [
+     "SSCAN.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "SSCOD",
+    "implemented": true
+   },
+   {
+    "slot": 41,
+    "handler": "X1",
+    "defined_in": [
+     "COMM.SR",
+     "CRUTCH.SR",
+     "FPCLAS.SR",
+     "acomm.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "X1",
+    "implemented": true
+   },
+   {
+    "slot": 42,
+    "handler": "FPCOD",
+    "defined_in": [
+     "FPCLAS.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "FPCOD",
+    "implemented": true
+   },
+   {
+    "slot": 43,
+    "handler": "SPLOT",
+    "defined_in": [],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "SPLOT",
+    "implemented": false,
+    "stub": true,
+    "stub_message": "CODE.SR/CODE2.SR `SPLOT` \u2014 not transliterated yet (?).",
+    "unlinked": true,
+    "unlinked_note": "CODE 43: code-table cell at 0o13416+43 is 0 in this image, so the slot has no definer and no transliteration; registered as a stub (docs/NEGATIVES.md)."
+   },
+   {
+    "slot": 44,
+    "handler": "X1",
+    "defined_in": [
+     "COMM.SR",
+     "CRUTCH.SR",
+     "FPCLAS.SR",
+     "acomm.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "X1",
+    "implemented": true
+   },
+   {
+    "slot": 45,
+    "handler": "X1",
+    "defined_in": [
+     "COMM.SR",
+     "CRUTCH.SR",
+     "FPCLAS.SR",
+     "acomm.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "X1",
+    "implemented": true
+   },
+   {
+    "slot": 46,
+    "handler": "X1",
+    "defined_in": [
+     "COMM.SR",
+     "CRUTCH.SR",
+     "FPCLAS.SR",
+     "acomm.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "X1",
+    "implemented": true
+   },
+   {
+    "slot": 47,
+    "handler": "X1",
+    "defined_in": [
+     "COMM.SR",
+     "CRUTCH.SR",
+     "FPCLAS.SR",
+     "acomm.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "X1",
+    "implemented": true
+   },
+   {
+    "slot": 48,
+    "handler": "X1",
+    "defined_in": [
+     "COMM.SR",
+     "CRUTCH.SR",
+     "FPCLAS.SR",
+     "acomm.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "X1",
+    "implemented": true
+   },
+   {
+    "slot": 49,
+    "handler": "X1",
+    "defined_in": [
+     "COMM.SR",
+     "CRUTCH.SR",
+     "FPCLAS.SR",
+     "acomm.sr"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "X1",
+    "implemented": true
+   },
+   {
+    "slot": 50,
+    "handler": "FCODE",
+    "defined_in": [
+     "SMFCODE.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "FCODE",
+    "implemented": true
+   },
+   {
+    "slot": 51,
+    "handler": "DSPCH",
+    "defined_in": [
+     "DSPCH.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "DSPCH",
+    "implemented": true
+   },
+   {
+    "slot": 52,
+    "handler": "STCLR",
+    "defined_in": [
+     "CLEAR.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "STCLR",
+    "implemented": true
+   },
+   {
+    "slot": 53,
+    "handler": "STCMP",
+    "defined_in": [
+     "CLEAR.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "STCMP",
+    "implemented": true
+   },
+   {
+    "slot": 54,
+    "handler": "STBLT",
+    "defined_in": [
+     "BLKMV.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "STBLT",
+    "implemented": true
+   },
+   {
+    "slot": 55,
+    "handler": "STBCL",
+    "defined_in": [
+     "BLKMV.SR"
+    ],
+    "python_mirrors_in_code_table": [],
+    "registered_function": "STBCL",
+    "implemented": true
+   }
+  ]
+ },
+ "font": {
+  "file": "tools/st72_font.py",
+  "generated_by": "tools/extract_font.py (do not hand-edit)",
+  "font": {
+   "name": "FONT",
+   "glyphs": 94,
+   "first_code": 32,
+   "last_code": 126,
+   "glyph_rows": 873,
+   "width_total": 768,
+   "digest": "683c7eaadaad8c8cfea5781ecf03264237f56f8c61accc9b3f3dbb06c7019b79",
+   "digest_method": "sha256 of little-endian 16-bit words flattened from [code, hd, xh, width, *row_words] per glyph, sorted by code"
+  },
+  "banner": {
+   "name": "BANNER",
+   "rows": 16,
+   "words_per_row": 32,
+   "digest": "f33d02825d20cf38324c4b0a0a16fe16b5c4926cbbf64bb5f0c8f96662bcbd54",
+   "digest_method": "sha256 of little-endian 16-bit words, rows in order, left to right"
+  }
+ },
+ "framebuffer": {
+  "source": "tools/eval_parity.py PARITY + PARITY_SESSIONS",
+  "comparison_point": {
+   "model": "st72_handlers.press() sequence (Interp.screen)",
+   "emulator": "nova_emulator framebuffer words at 0o124200",
+   "words_per_case": 21888,
+   "digest_method": "sha256 of little-endian 16-bit words, row major (32 words per row, 684 rows)"
+  },
+  "complete": true,
+  "cases_total": 35,
+  "cases_recorded": 35,
+  "duration_s": 87.3,
+  "display_parity_point": {
+   "source": "tools/display_parity.py (mirrored through the same helpers: st72_pygame.ModelDisplay vs eval_parity.emu_screen)",
+   "keys": "3+4\\ (do-it = backslash)",
+   "words": 21888,
+   "differing_words": 0,
+   "frontend_digest": "d6de79b76cce7c7c0d55d578597308a476b97740c3049295a5b35d965a941628",
+   "emulator_digest": "d6de79b76cce7c7c0d55d578597308a476b97740c3049295a5b35d965a941628",
+   "match": true
+  },
+  "cases": [
+   {
+    "kind": "line",
+    "text": "3+4",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "d6de79b76cce7c7c0d55d578597308a476b97740c3049295a5b35d965a941628",
+    "emulator_digest": "d6de79b76cce7c7c0d55d578597308a476b97740c3049295a5b35d965a941628",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "2*3",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "2cf9c14f89d0ce4ab1888f3c4354d0c76cbdb08d862d5d7dd94fb58e09af46d3",
+    "emulator_digest": "2cf9c14f89d0ce4ab1888f3c4354d0c76cbdb08d862d5d7dd94fb58e09af46d3",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "7*7",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "873d4e424b2f5df3d1eb7564b09326b8d804ee470cc924bd81d9e9bacc3ce267",
+    "emulator_digest": "873d4e424b2f5df3d1eb7564b09326b8d804ee470cc924bd81d9e9bacc3ce267",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "4 = 4",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "8ee08aa6fc6c35535579db09c54cde4be92f5c81dac455c05be053d0698b2a97",
+    "emulator_digest": "8ee08aa6fc6c35535579db09c54cde4be92f5c81dac455c05be053d0698b2a97",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "4 = 5",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "cdf8d506d1209a222b05b2c9e514c0019899ceaf3dc80545a8062ff51c820264",
+    "emulator_digest": "cdf8d506d1209a222b05b2c9e514c0019899ceaf3dc80545a8062ff51c820264",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "0 - 1",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "0c563f13f4bfa59e7e91fc9e9138e02214aa13082412dfe65149c8ef0b3ecf07",
+    "emulator_digest": "0c563f13f4bfa59e7e91fc9e9138e02214aa13082412dfe65149c8ef0b3ecf07",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "0 - 12",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "cffe50667c4d3722999682830e563b47f9f875dd2a5ecc15d9a2ef329b5c457f",
+    "emulator_digest": "cffe50667c4d3722999682830e563b47f9f875dd2a5ecc15d9a2ef329b5c457f",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "7 # 3",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "ef63f83432a8d50025e6d0e109990b424c0676c71df94a3fbc0ef73db813fc86",
+    "emulator_digest": "ef63f83432a8d50025e6d0e109990b424c0676c71df94a3fbc0ef73db813fc86",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": ":\"x _ 5",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "86ab2e95ee63a7771d0c83a4a4390aea56751bb311205ac797ed163445592786",
+    "emulator_digest": "86ab2e95ee63a7771d0c83a4a4390aea56751bb311205ac797ed163445592786",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "4 < 5",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "641937da6517e891e65ae00b79bea106e05560edf0aba8663e4e041b64ba710d",
+    "emulator_digest": "641937da6517e891e65ae00b79bea106e05560edf0aba8663e4e041b64ba710d",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "7 mod 3",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "0473fd8275afd9b73b9612b8eb71d51c6bd496a3d8e065c72e3a67ccdb17c192",
+    "emulator_digest": "0473fd8275afd9b73b9612b8eb71d51c6bd496a3d8e065c72e3a67ccdb17c192",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "1 / 0",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "d3569872c90e3fa7f382c0c008d41093e8e1a803ee64276afd8dcac1debed232",
+    "emulator_digest": "d3569872c90e3fa7f382c0c008d41093e8e1a803ee64276afd8dcac1debed232",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "9 mod 0",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "5077457cfc29207260ab1522bf4c9333daf57354f20289cb5549186bbb965510",
+    "emulator_digest": "5077457cfc29207260ab1522bf4c9333daf57354f20289cb5549186bbb965510",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "x _ 5",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "ba9d9d718f9ff572eba6c49974d985e480ad4be9aa77296457a03754dc0a1a95",
+    "emulator_digest": "ba9d9d718f9ff572eba6c49974d985e480ad4be9aa77296457a03754dc0a1a95",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "x",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "947a40d95811417869913e0c4e477622f6e0be66dfbda30e9a5c6003126e6f46",
+    "emulator_digest": "947a40d95811417869913e0c4e477622f6e0be66dfbda30e9a5c6003126e6f46",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "1.5",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "a24745ce2950b097853acabf7073d966d70d86a442db58711578e591909843dc",
+    "emulator_digest": "a24745ce2950b097853acabf7073d966d70d86a442db58711578e591909843dc",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "1.5 + 2",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "57bc8bdb08cf0433ad67f69990abfb43ddee2d6343409b8d11b1bc5038a5bea9",
+    "emulator_digest": "57bc8bdb08cf0433ad67f69990abfb43ddee2d6343409b8d11b1bc5038a5bea9",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "4.0",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "d1f52e0d0fb232cf0f70f9d0a735df5192d9d72328990da35acbaf278c9006d5",
+    "emulator_digest": "d1f52e0d0fb232cf0f70f9d0a735df5192d9d72328990da35acbaf278c9006d5",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "0.5 * 4",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "e8704fa4aecef25891102b0a324d694bc504a45548b0499f81f71d7ccdd59a98",
+    "emulator_digest": "e8704fa4aecef25891102b0a324d694bc504a45548b0499f81f71d7ccdd59a98",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "1.5 < 2.5",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "bc64ffab338b148d064f21b2cb3f55ee46feeff1f805b49746aa8d9681f90176",
+    "emulator_digest": "bc64ffab338b148d064f21b2cb3f55ee46feeff1f805b49746aa8d9681f90176",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "10.0 / 4",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "0716b3410f7a2c127d40f721568bef092219ee9fa8fee064cf6d7ee18326f15f",
+    "emulator_digest": "0716b3410f7a2c127d40f721568bef092219ee9fa8fee064cf6d7ee18326f15f",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "1.0 / 3",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "286aab10543e9882be87d2b53a851e5039cb335d9194ff401563eb749212d6c5",
+    "emulator_digest": "286aab10543e9882be87d2b53a851e5039cb335d9194ff401563eb749212d6c5",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "0.1 + 0.2",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "50f8b2ca45cab1568d0df8a705158cb65adc1615639681c4f2dd8405546e0680",
+    "emulator_digest": "50f8b2ca45cab1568d0df8a705158cb65adc1615639681c4f2dd8405546e0680",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "1.5 < 1.4",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "bf5b5442bc8ad02332c9b40d1d41ab50ccf62571ea9f0133639feffccef87464",
+    "emulator_digest": "bf5b5442bc8ad02332c9b40d1d41ab50ccf62571ea9f0133639feffccef87464",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "1.5 + 2 + 3",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "89edeca973c2f2501e92b4404047814e3acb4d50b5a84bfc72af3ee54ab1b60b",
+    "emulator_digest": "89edeca973c2f2501e92b4404047814e3acb4d50b5a84bfc72af3ee54ab1b60b",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "2.5 * 2",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "61eeacbb2a8348f51b3bc74e3013ab5f4fe8de9db7b449a10306e32f288d15f0",
+    "emulator_digest": "61eeacbb2a8348f51b3bc74e3013ab5f4fe8de9db7b449a10306e32f288d15f0",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "2.75 fpart",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "e7df3bd26e33503e8d21071160531459d5bf264ea232a5fd04bffa5445b7bb8c",
+    "emulator_digest": "e7df3bd26e33503e8d21071160531459d5bf264ea232a5fd04bffa5445b7bb8c",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "2.75 ipart",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "47fe53e97067e9d51a56f4b9fe1151ecadb9da768409977d124cae42cb6147c7",
+    "emulator_digest": "47fe53e97067e9d51a56f4b9fe1151ecadb9da768409977d124cae42cb6147c7",
+    "match": true
+   },
+   {
+    "kind": "line",
+    "text": "1.5 ipart + 1",
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "db762884f37f594e909c031eeed26b957634a59518c98c5979af18f3b16c2149",
+    "emulator_digest": "db762884f37f594e909c031eeed26b957634a59518c98c5979af18f3b16c2149",
+    "match": true
+   },
+   {
+    "kind": "session",
+    "text": [
+     "3+4",
+     "2*3"
+    ],
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "75fa2c8bf683d33a1fb9b3314c76532a5f6d06e87c072c166b738a21f80d9352",
+    "emulator_digest": "75fa2c8bf683d33a1fb9b3314c76532a5f6d06e87c072c166b738a21f80d9352",
+    "match": true
+   },
+   {
+    "kind": "session",
+    "text": [
+     "3+4",
+     "2*3",
+     "7*7",
+     "4 = 4",
+     "0 - 1",
+     "5+5"
+    ],
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "7ee266feeb44f5217e74a82467d4f1a33856eb24298040ed11c8a30a0a728f18",
+    "emulator_digest": "7ee266feeb44f5217e74a82467d4f1a33856eb24298040ed11c8a30a0a728f18",
+    "match": true
+   },
+   {
+    "kind": "session",
+    "text": [
+     "3+4",
+     "2*3",
+     "7*7",
+     "4 = 4",
+     "0 - 1",
+     "5+5",
+     "1+2",
+     "6*7"
+    ],
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "27c07fdb1301be77388349f6553e901ec83a791738628acb057069db32a6c08a",
+    "emulator_digest": "27c07fdb1301be77388349f6553e901ec83a791738628acb057069db32a6c08a",
+    "match": true
+   },
+   {
+    "kind": "session",
+    "text": [
+     "x _ 5",
+     "4+5"
+    ],
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "c29f5f97f7ed593300f8be1e2f1c83361b8d0ad4f89878a32d4789fa5a357209",
+    "emulator_digest": "c29f5f97f7ed593300f8be1e2f1c83361b8d0ad4f89878a32d4789fa5a357209",
+    "match": true
+   },
+   {
+    "kind": "session",
+    "text": [
+     "x",
+     "6*7"
+    ],
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "33414eff114538aaac8ed7e3368b727a35007344e2b18e7cc65e76b587511c6a",
+    "emulator_digest": "33414eff114538aaac8ed7e3368b727a35007344e2b18e7cc65e76b587511c6a",
+    "match": true
+   },
+   {
+    "kind": "session",
+    "text": [
+     "x _ 5",
+     "4+5",
+     "2*3"
+    ],
+    "words": 21888,
+    "differing_words": 0,
+    "model_digest": "1767fd7fc72d53ca25b2d76bdb392e7876624eefb14c30298fb816b3e91813cf",
+    "emulator_digest": "1767fd7fc72d53ca25b2d76bdb392e7876624eefb14c30298fb816b3e91813cf",
+    "match": true
+   }
+  ]
+ },
+ "timings_s": {
+  "inputs": 2.05,
+  "code_table": 0.0,
+  "checks": 1.86,
+  "slots": 0.29,
+  "font": 0.0,
+  "framebuffer": 89.68,
+  "total": 93.93
+ }
+}
