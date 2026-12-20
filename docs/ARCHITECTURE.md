@@ -354,7 +354,7 @@ evidence in `EVAL_PARITY.md`; implementation boundaries in `NEGATIVES.md`.
 | `tools/st72_pygame.py` | real-pygame front end: event source + blitter over `display.framebuffer()` |
 | `tools/eval_parity.py`, `tools/display_parity.py` | framebuffer parity against `nova_emulator` |
 | `tools/baseline_manifest.py`, `tools/quality.py` | baseline pinning (manifest) and gate runner |
-| `tests/` | pytest adapter for the 99 checks plus identity, display-ordering and typed-record tests (117 total) |
+| `tests/` | pytest adapter for the 99 checks plus identity, display-ordering and typed-record tests (125 total) |
 
 `tools/st72/ports.py` does not exist: `Display` and `MouseInput` are already the
 narrow contracts. Generated model artifacts: `docs/review/manifest_model_baseline.json`,
@@ -408,8 +408,28 @@ tools/quality.py          -> subprocesses + manifest (no model import)
    `st72.display`, `st72.model`; `st72.session`, façade, checks and tools are typed
    at boundaries.
 
-`tools/quality.py` enforces rules 1, 3, 5 and the facade identity in a fresh process
-(AST/import/attribute/`Interp` slot probes) plus lint/type checks.
+Supported entry points: `press(m, ch)` in `st72.session` is the typed-line console
+transaction; `doit(m, line)` in `st72.model` is the image's do-it operation (assigns
+`last_result` and draws the result at the existing point). `Interp(src="", display=None)`
+intentionally constructs `Display()` when `display` is omitted — that constructor
+dependency is documented, not hidden in a lazy import or facade lookalike.
+
+**Ownership map — logical responsibility is not a slot move.** All 36 `Interp` slots
+stay where they are in this cut:
+
+| Responsibility | State today | Owner and contract |
+|---|---|---|
+| Machine/evaluator state | `a0`–`a3`, `value`, `src`, `pos`, `msg`, `frames`, `glob`, `self_val`, `inst`, `seqpos`, `atoms`, `mem`, `halted`, `pc`, `xeq_next`, `cry`, `skip`, `trace` | `model.Interp`; keep with `model.py`, including display-related uses |
+| Model-visible device state and result | `kbq`/`kbpr`/`kbpw`, `buf`, `waiting`, `tget`, `mouse`, `dhite`, `last_result` | `model.Interp`; host supplies input/samples, machine owns queue/input semantics (`dhite` is read/written by `XPAND`, not live geometry); `last_result` is assigned in `doit` before result display |
+| Console transcript | `lines`, `cur` | `model.Interp` today, written by `session.press`; presentation policy lives in `session.py` |
+| Model output | `out` | `model.Interp`; console consumer, but append/slice/clear/rebind semantics are preserved — not an event queue |
+| Synchronous display | framebuffer words, output cursor/window, `ErrFrame`, `DspFrame`, glyph/pixel writes, snapshots/aliases | `display.Display`; `Interp` holds only the `display` handle |
+| Modeled storage | `files` (`FileState`), `file_in` | `model.Interp`; machine storage/input selection, not host I/O or session services |
+
+`tools/quality.py` enforces rules 1, 2 (import edges), 3, 5, the facade
+identities/types and the retired screen-slot guard in fresh processes (AST
+import/attribute checks including function-body imports, subprocess import/API/identity
+probes, `Interp` slot probe) plus lint/type checks.
 
 ### 13.3 Data flow and observation timing
 
@@ -452,7 +472,7 @@ drawn, preserving the image's partially visible output.
 python3 tools/quality.py --verify        # all 11 gates, GREEN ~100 s; exit 1 on failure
 python3 tools/quality.py --verify --fast # skips eval_parity
 python3 tools/st72_handlers.py --verify  # 99/99 model checks (~1.3 s)
-python3 -m pytest tests/ -q              # 117 passed
+python3 -m pytest tests/ -q              # 125 passed
 python3 tools/st72_pygame.py --verify    # 6/6 (real pygame)
 python3 tools/display_parity.py          # 0 differing words
 python3 tools/eval_parity.py             # 35/35 (29 lines + 6 sessions)

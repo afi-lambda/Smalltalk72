@@ -7,7 +7,8 @@ Hand-written; numbers from `python3 tools/eval_parity.py` /
 then do-it key 10), waits for the keyboard wait loop (`0o26040`) after every
 key, captures the 512×684 framebuffer at `0o124200`, and compares it word for
 word with the model for the same keys through
-`tools/st72_handlers.press` (`put_kb` + `keyboard_loop` + `display.compose`).
+`tools/st72/session.press` (imported through the façade; `put_kb` + `keyboard_loop`
++ `display.compose`).
 Case counts and words are printed by the tool; the manifest pins all 35 points.
 
 ## Parity lines (29 lines + 6 sessions = 35/35; 0 differing words of 21,888)

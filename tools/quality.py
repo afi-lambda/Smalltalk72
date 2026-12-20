@@ -296,40 +296,105 @@ def py_compile_step() -> dict:
 
 
 def architecture_step() -> dict:
-    """Phase 4 enforcement: core imports, framebuffer ownership, retired Interp fields.
+    """Core import edges, framebuffer ownership, retired Interp fields, facade API.
 
-    Runs in a fresh interpreter: importing the model, display and checks must not pull
-    in pygame, the pygame front end or the emulator, and must build an Interp headless.
-    The AST checks run in that same process (no monkeypatching, no import shim).
+    Runs in fresh interpreters: importing `st72.model` alone must not pull in
+    `st72.session`, the facade, pygame, or a front end; importing `st72.session`, the
+    facade or `st72_checks` on the headless path must not load pygame.  Direct import
+    edges are checked with AST, including imports inside function bodies.  Facade
+    identities and "no type defined in the facade" are asserted in a fresh process;
+    the retired-screen-slot and headless-construction guards stay.  No monkeypatching,
+    no import shim.
     """
     probe = r'''
-import ast, os, sys
+import ast, os, subprocess, sys
 root = os.getcwd()
 sys.path.insert(0, os.path.join(root, "tools"))
 core = ["tools/st72/__init__.py", "tools/st72/constants.py",
         "tools/st72/model.py", "tools/st72/display.py",
-        "tools/st72_checks.py", "tools/st72_handlers.py"]
+        "tools/st72/session.py", "tools/st72_checks.py", "tools/st72_handlers.py"]
 forbidden = {"pygame", "st72_pygame", "nova_emulator"}
+model_forbidden = {"st72.session", "st72_handlers", "pygame", "st72_pygame",
+                   "nova_emulator", "eval_parity", "display_parity"}
 retired = {"screen", "scr_x", "scr_y", "err_frame", "dsp",
            "mouse_x", "mouse_y", "mouse_btn", "mouse_tab", "_words"}
 problems = []
+
+
+def imported_targets(node):
+    """Module paths an import statement loads (module body or nested function)."""
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            yield alias.name
+    elif isinstance(node, ast.ImportFrom):
+        mod = node.module or ""
+        if mod:
+            yield mod
+        for alias in node.names:
+            if alias.name != "*":
+                yield f"{mod}.{alias.name}" if mod else alias.name
+
+
+def blocked(name, names):
+    return any(name == bad or name.startswith(bad + ".") for bad in names)
+
+
 for rel in core:
     with open(os.path.join(root, rel), encoding="utf-8") as f:
         tree = ast.parse(f.read(), filename=rel)
     for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            names = [a.name for a in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            names = [node.module or ""]
-        else:
-            names = []
-        for name in names:
-            if name.split(".")[0] in forbidden:
+        for name in imported_targets(node):
+            if blocked(name, forbidden):
                 problems.append(f"{rel}: imports {name}")
+            if rel == "tools/st72/model.py" and blocked(name, model_forbidden):
+                problems.append(f"{rel}: forbidden edge to {name}")
     if rel != "tools/st72/display.py":
         for node in ast.walk(tree):
             if isinstance(node, ast.Attribute) and node.attr in retired:
                 problems.append(f"{rel}:{node.lineno}: uses retired .{node.attr}")
+
+preamble = ("import os, sys\n"
+            "sys.path.insert(0, os.path.join(os.getcwd(), 'tools'))\n")
+
+
+def fresh(label, body, absent=()):
+    check = ""
+    if absent:
+        check = ("bad = sorted(n for n in " + repr(tuple(absent)) +
+                 " if n in sys.modules)\n"
+                 "if bad:\n"
+                 "    print('loaded ' + ', '.join(bad))\n"
+                 "    raise SystemExit(1)\n")
+    code = preamble + body + "\n" + check + "print('OK')\n"
+    res = subprocess.run([sys.executable, "-c", code], cwd=root,
+                         capture_output=True, text=True)
+    if res.returncode != 0:
+        text = res.stdout.strip() or res.stderr.strip() or f"exit {res.returncode}"
+        problems.append(f"{label}: {text.splitlines()[-1]}")
+
+
+fresh("fresh st72.model import",
+      "import st72.model as M\nm = M.Interp()\nm.display.framebuffer()\n",
+      ("st72.session", "st72_handlers", "st72_checks", "pygame", "st72_pygame",
+       "nova_emulator", "eval_parity", "display_parity"))
+fresh("fresh st72.session headless",
+      "import st72.session as S\nimport st72.model as M\nm = M.Interp()\n"
+      "S.press(m, '3')\n",
+      ("pygame", "st72_pygame", "nova_emulator", "st72_handlers",
+       "eval_parity", "display_parity"))
+fresh("fresh st72_checks headless",
+      "import st72_checks\n",
+      ("pygame", "st72_pygame", "nova_emulator", "eval_parity", "display_parity"))
+fresh("facade identities",
+      "import st72_handlers as H\nimport st72.model as M\nimport st72.session as S\n"
+      "assert H.press is S.press, 'press identity'\n"
+      "assert H.doit is M.doit, 'doit identity'\n"
+      "assert H.Interp is M.Interp, 'Interp identity'\n"
+      "own = [n for n, v in vars(H).items() if isinstance(v, type) and "
+      "getattr(v, '__module__', '') == 'st72_handlers']\n"
+      "assert not own, 'types defined in facade: ' + ', '.join(own)\n",
+      ("pygame", "st72_pygame", "nova_emulator"))
+
 import st72.display, st72_checks, st72.model
 bad = sorted(set(getattr(st72.model.Interp, "__slots__", ())) & retired)
 if bad:
@@ -339,7 +404,8 @@ m.display.framebuffer()
 ui = [n for n in ("pygame", "st72_pygame", "nova_emulator") if n in sys.modules]
 if ui:
     problems.append("headless import pulled in " + ", ".join(ui))
-print("; ".join(problems) if problems else "zero forbidden imports, zero retired fields, zero external framebuffer writes")
+print("; ".join(problems) if problems else
+      "zero forbidden imports/edges, zero retired fields, no external framebuffer writes, facade identities intact")
 raise SystemExit(1 if problems else 0)
 '''
     res = run([PY, "-c", probe], 120)
@@ -348,7 +414,8 @@ raise SystemExit(1 if problems else 0)
     return {
         "name": "architecture",
         "label": "architecture rules",
-        "command": "fresh python3: AST import/attribute checks + Interp slots",
+        "command": ("fresh python3: AST import edges/attributes, subprocess "
+                    "import/API checks, Interp slots"),
         "duration_s": res["duration_s"],
         "status": "pass" if res["returncode"] == 0 else "fail",
         "detail": detail if res["returncode"] == 0 else tail(res["text"], 4),

@@ -4,30 +4,25 @@
   "tool": "tools/baseline_manifest.py",
   "schema": 1,
   "phase": "Phase 0 of docs/PLAN_model_architecture.md",
-  "generated_utc": "2026-12-20T19:59:16Z",
+  "generated_utc": "2026-12-20T20:16:26Z",
   "generator_sha256": "3279e8c6546cdf5fcdf6ddde484c66a1404e7616a8adf0fb8bbf1f2f596c6772",
   "runtime_python": "3.13.5"
  },
  "repo": {
   "root": "/home/alain/smalltalk72-nova-sources",
-  "head": "0e91efff99d74435155711579d8fec78397e7406",
+  "head": "c9369448a548f0c6380ab1793725c875b50bc344",
   "branch": "docs/image-recovery",
-  "describe": "st72-model-v1.0-16-g0e91eff-dirty",
+  "describe": "st72-model-v1.0-17-gc936944-dirty",
   "tags_at_head": [],
   "dirty_files": [
    "M docs/ARCHITECTURE.md",
+   " M docs/EVAL_PARITY.md",
+   " M docs/PLAN_model_architecture.md",
    " M docs/PLAN_ui_evaluation_separation.md",
    " M docs/PYTHON_HANDLERS.md",
    " M docs/README.md",
    " M docs/review/manifest_model_baseline.json",
-   " M tests/test_display_ordering.py",
-   " M tests/test_st72_package.py",
-   " M tools/eval_parity.py",
-   " M tools/quality.py",
-   " M tools/st72/__init__.py",
-   " M tools/st72/model.py",
-   " M tools/st72_handlers.py",
-   "?? tools/st72/session.py"
+   " M tools/quality.py"
   ]
  },
  "inputs": {
@@ -164,7 +159,7 @@
  "checks": {
   "command": "/usr/bin/python3 tools/st72_handlers.py --verify",
   "returncode": 0,
-  "duration_s": 2.37,
+  "duration_s": 2.2,
   "summary_line": "99/99 st72-handlers checks passed",
   "total": 99,
   "passed": 99,
@@ -1848,7 +1843,7 @@
   "complete": true,
   "cases_total": 35,
   "cases_recorded": 35,
-  "duration_s": 151.7,
+  "duration_s": 142.9,
   "display_parity_point": {
    "source": "tools/display_parity.py (mirrored through the same helpers: st72_pygame.ModelDisplay vs eval_parity.emu_screen)",
    "keys": "3+4\\ (do-it = backslash)",
@@ -2206,12 +2201,12 @@
   ]
  },
  "timings_s": {
-  "inputs": 2.78,
+  "inputs": 2.64,
   "code_table": 0.0,
-  "checks": 2.62,
-  "slots": 0.25,
+  "checks": 2.45,
+  "slots": 0.27,
   "font": 0.0,
-  "framebuffer": 154.73,
-  "total": 160.44
+  "framebuffer": 146.0,
+  "total": 151.41
  }
 }

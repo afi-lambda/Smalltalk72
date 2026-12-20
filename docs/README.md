@@ -11,7 +11,7 @@ contract) and `MISSING.md` (what the archive lacks).
 |---|---|
 | `ARCHITECTURE.md` | memory, activation record, evaluator, CODE dispatch, support libraries, Nova→Python map, gaps; §13 = Python model module map, rules, data flow, gates, parity-case recipe |
 | `PLAN_model_architecture.md` | the completed seven-phase architecture plan, decisions, deferred items, stop line |
-| `PLAN_ui_evaluation_separation.md` | Phase 0 and Phase 1 done (`press` moved to `tools/st72/session.py`, no behaviour change); Phase 2 pending: import-edge enforcement and ownership table; stop line |
+| `PLAN_ui_evaluation_separation.md` | Phase 0, Phase 1 and Phase 2 done (`press` in `tools/st72/session.py`; import-edge/facade checks; ownership table in `ARCHITECTURE.md` §13); stop line |
 | `PYTHON_HANDLERS.md` | how the CODE handlers are transliterated in `tools/st72/model.py` and how to verify them |
 | `EVAL_PARITY.md` | 35/35 typed-line/session parity cases against `nova_emulator`, word for word; error frame geometry |
 | `NEGATIVES.md` | what the model deliberately does not implement or simplifies, with evidence |
@@ -45,7 +45,7 @@ never the artifact. Hand-written files say `Hand-written` near the top.
 
 `tools/quality.py --verify` runs everything (~100 s; exits 1 on failure):
 ruff and mypy over the pinned scope, `compileall`, fresh-process architecture rules,
-99/99 model checks (`tools/st72_handlers.py --verify`), pytest 117 passed
+99/99 model checks (`tools/st72_handlers.py --verify`), pytest 125 passed
 (`python3 -m pytest tests/ -q`), pygame 6/6, display parity, eval parity 35/35,
 recovery closure 7/7, SVG parse and manifest drift — **GREEN 11/11**.
 Use `--fast` to skip `eval_parity`. `--strict-lint` is accepted and equivalent

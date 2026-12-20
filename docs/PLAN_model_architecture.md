@@ -78,3 +78,6 @@ sessions, changes repeatedly cross the same boundary, or parity failures become 
 localize because output ownership/timing is unclear. Monolithic-looking historical
 handler code alone is not a reason to keep refactoring: preserving source
 correspondence is part of the model's job.
+
+The follow-up console-orchestration cut (`press` moved to `st72.session`, `Interp`
+slots and synchronous `Display` kept) is `PLAN_ui_evaluation_separation.md`.

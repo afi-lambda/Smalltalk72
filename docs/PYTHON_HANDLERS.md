@@ -63,7 +63,7 @@ slot ownership.
 
 `python3 tools/st72_handlers.py --verify` → 99/99. The checks live in
 `tools/st72_checks.py` (`run_all()`); `python3 -m pytest tests/ -q` runs the same
-checks plus façade-identity, display-ordering and typed-record tests (117 passed).
+checks plus façade-identity, display-ordering and typed-record tests (125 passed).
 `tools/quality.py --verify` runs all gates (ruff/mypy 0, strict core typing via
 `mypy.ini`, architecture probe, pygame 6/6, parity 35/35, recovery 7/7, SVGs,
 manifest) → GREEN 11/11.

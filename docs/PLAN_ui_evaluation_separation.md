@@ -1,10 +1,11 @@
 # Plan — UI/session separation: extract the `press` console transaction
 
-Hand-written; **Phase 0 done** and **Phase 1 done** (2026-12-20): the transaction is
-audited below and pinned by 8 characterization tests; `press` now lives unchanged in
-`tools/st72/session.py` as an ordinary function, `tools/st72/model.py` no longer binds
-it, and no behaviour changed. Phase 2 (import-edge enforcement and ownership table) not
-started. Source:
+Hand-written; **Phase 0**, **Phase 1** and **Phase 2** done (2026-12-20): the
+transaction is audited below and pinned by 8 characterization tests; `press` now lives
+unchanged in `tools/st72/session.py` as an ordinary function, `tools/st72/model.py` no
+longer binds it, and no behaviour changed. Phase 2 added fresh-process/AST import-edge
+and façade checks to `tools/quality.py`, the §13 ownership table/entry points and
+stale-doc reconciliation. Source:
 `docs/review/advice_ui_evaluation_separation.md` (openai/gpt-6.2-sol, high
 effort) and corrections/evidence in
 `docs/review/NOTES_ui_evaluation_separation.md`; brief:
@@ -243,7 +244,17 @@ input entry changed; check IDs/order/results and all digests identical).
    GREEN 11/11. Regenerate manifest; expect only source lines/hashes/`repo.head`
    drift, same check IDs/order/results/digests.
 
-## Phase 2 — enforce direction and document ownership
+## Phase 2 — enforce direction and document ownership — **done**
+
+Done 2026-12-20 without behaviour change: `tools/quality.py`'s architecture step now
+runs AST import-edge checks (including function-body imports) plus fresh-process
+import/API probes (model alone loads no `st72.session`/façade/pygame/front ends;
+session, façade and checks load no pygame; façade identities and no façade types;
+retired-slot guard unchanged). `docs/ARCHITECTURE.md` §13 records the module map,
+dependency direction, entry points `press`/`doit`, constructor dependency and
+ownership table; stale 117-test counts and `press` references were reconciled
+(`ARCHITECTURE.md`, `PYTHON_HANDLERS.md`, `README.md`, `EVAL_PARITY.md`), and the
+baseline manifest was regenerated. `Interp.__slots__` has no diff vs pre-Phase-1.
 
 Add fresh-process import/API checks to `tools/quality.py`'s architecture step:
 
