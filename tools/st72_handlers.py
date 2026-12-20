@@ -1566,16 +1566,26 @@ def _draw_error_frame(m: Interp, y_input: int) -> None:
         else:
             x = _draw_glyph_at(m, ord(ch), x, y_title)
     y_prompt = y_input + 2 * LINE_H
-    for r, wd in enumerate(PROMPT_BOX):
-        if r >= LINE_H:
-            break
-        for bit in range(16):
-            if (wd >> (15 - bit)) & 1:
-                _set_pixel(m, 64 + bit, y_prompt + r)
-    if m.cur:
-        x = 80
-        for ch in m.cur:
-            x = _draw_glyph_at(m, ord(ch), x, y_prompt)
+    # frame body lines: start at y_input+28 (slot 0), 8 slots to the bottom border
+    f_lines = list(ef.get("lines", [])) + [("in", m.cur, False)]
+    for i, (kind, text, bar) in enumerate(f_lines[-8:]):
+        y = y_prompt + i * LINE_H
+        if kind == "in":
+            for r, wd in enumerate(PROMPT_BOX):
+                if r >= LINE_H:
+                    break
+                for bit in range(16):
+                    if (wd >> (15 - bit)) & 1:
+                        _set_pixel(m, 64 + bit, y + r)
+            x = 80
+            for ch in text:
+                x = _draw_glyph_at(m, ord(ch), x, y)
+            if bar:
+                for r in list(range(1, 9)) + [10, 11, 12]:
+                    for dx in (2, 3, 4):
+                        _set_pixel(m, x + dx, y + r)
+        else:
+            _draw_out_text(m, text, 64, y)
 
 
 def press(m: Interp, ch: str) -> Interp:
@@ -1594,11 +1604,26 @@ def press(m: Interp, ch: str) -> Interp:
     new = "".join(m.out[before:])
     if code == 10:                                   # do-it: echo line, result line, new line
         typed = m.cur
+        if m.err_frame is not None:
+            # inside the open error frame: lines continue at y=input+28 (slot 0)
+            if err is not None:
+                m.err_frame["lines"].append(("in", typed, True))
+                m.err_frame["lines"].append(("out", str(err), False))
+            else:
+                m.err_frame["lines"].append(("in", typed, True))
+                m.err_frame["lines"].append(("out", new, False))
+            m.buf = ""
+            m.cur = ""
+            m.out = []
+            m.msg = None
+            compose_screen(m)
+            return m
         m.lines.append(("in", typed, True))
         if err is not None:
             # the image prints the error at x=64 on the input row and opens the
             # "vector:" frame with the message content (no separate error line)
-            m.err_frame = {"err": str(err), "content": " ".join(_tokenize(typed))}
+            m.err_frame = {"err": str(err), "content": " ".join(_tokenize(typed)),
+                           "lines": []}
             m.buf = ""
             m.cur = ""
             m.value = None
@@ -4482,7 +4507,7 @@ def main() -> int:
                    "frame with the message content)",
                    m80.lines[-1] == ("out", "false", False)
                    and m80b.err_frame == {"err": "symbol has no value.",
-                                          "content": "x _ 5"}
+                                          "content": "x _ 5", "lines": []}
                    and m80b.lines[-1] == ("in", "x _ 5", True)
                    and "x" not in m80b.glob))
 
@@ -4694,6 +4719,20 @@ def main() -> int:
                    "and inner prompt",
                    bool(ok95) and m95.err_frame is not None
                    and m95.err_frame["err"] == "symbol has no value."))
+
+    # 96. error frame continuation: the next do-it lines (and results) go inside the
+    #     same frame, starting at y=input+28, and the main window is unchanged
+    m96 = Interp()
+    for ch in "x _ 5\\":
+        press(m96, ch)
+    for ch in "4+5\\":
+        press(m96, ch)
+    print(f"error frame continuation: lines={m96.err_frame['lines'] if m96.err_frame else None}")
+    checks.append(("error frame continues: next input/result append inside the frame",
+                   m96.err_frame is not None
+                   and m96.err_frame["lines"] == [("in", "4+5", True),
+                                                  ("out", "9", False)]
+                   and m96.lines == [("in", "x _ 5", True)]))
 
     ok = all(v for _, v in checks)
     for n, v in checks:

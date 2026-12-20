@@ -20,7 +20,6 @@ the image.
 
 | item | evidence | model behaviour |
 |---|---|---|
-| Error frame persistence across a following do-it | `nova_emulator`: after `x _ 5`, typing another line continues inside the frame / scrolls; the model keeps one error frame per do-it and clears it on the next do-it | single-error screens are word-for-word parity; error-then-next-line sessions are not claimed |
 | DSPCH window modes 1–8 (`FCLER`, `WCLER`, `FIND TOKEN/WORD/CHAR`) | `DSPCH.SR` header comment: modes 1..8; the model's `DSPCH` covers the append/clear/scroll path used by the REPL | not modelled |
 | Full instance / template memory beyond `Template` / dict | `ISNEW` model: instance slot is a Python dict; the image allocates instance words in VMEM with reference counts | model uses `Template` + dict instances |
 | Floating-point class beyond `FPCOD` | `FPCLAS.SR`, `FLOAT.SR` (`FTR` routine) | `FPCOD` covers isnew?/operator/IPART/FPART; the rest of the float class is not transcribed |

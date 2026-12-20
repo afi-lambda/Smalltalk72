@@ -1,6 +1,6 @@
 # CODE handlers as Python functions
 
-Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (95/95 checks pass).
+Hand-written; numbers from `python3 tools/st72_handlers.py --verify` (96/96 checks pass).
 
 `tools/st72_handlers.py` turns the CODE table into Python: one function per Nova handler,
 named exactly as in `docs/code_table.json` (`NUM1`, `STRVE`, `MAT1`, …), registered by
@@ -180,7 +180,7 @@ Also implemented in the model, with the same names as the routines:
 | `KYBD(m)` | CODE 20, `0o2743`, CODE2.SR `KYBDC` | VALUE=0 waits (`TTGETC`), VALUE=1 tests (`KBCKC`, false → `FALS`); the character is interned by `INRET` and returned |
 | `press(m, ch)` | model loop with display | one key: `put_kb` + `keyboard_loop`, line bookkeeping on do-it (`m.lines`, `m.cur`), then `compose_screen(m)`; `ST72Error` → `m.err_frame = {"err", "content"}` (no error line), idle state |
 | `compose_screen(m)` | the image screen layout | fills `m.screen`: box border, then the scrollable text window (12 slots of 14 rows from y=514, slot 0 initially the banner from `st72_font.BANNER`; `[banner] + m.lines + input` longer than 12 scrolls the oldest entry off the top), 14-row lines (prompt box at x=16, chars from x=32, do-it bar, results from x=16 with `_draw_out_text` for negative numbers), glyphs via `CONVERT`; if `m.err_frame` draws the error frame via `_draw_error_frame` |
-| `_draw_error_frame(m, y_input)` | measured error frame | clears x=62..481 rows y-2..y+141, 2-px border, error text at (64, y_input), `vector:` at (64, y+14), 16x9 cursor arrow at x=118, message content at x=134, prompt box at (64, y+28) with typed text at x=80 |
+| `_draw_error_frame(m, y_input)` | measured error frame | clears x=62..481 rows y-2..y+141, 2-px border, error text at (64, y_input), `vector:` at (64, y+14), 16x9 cursor arrow at x=118, message content at x=134; frame body lines (prompt box x=64, input text x=80, result x=64) from y+28, 8 slots; `err_frame["lines"]` continues across do-its |
 | `DSPCH(m, echo=False)` | CODE 51, `0o15532`, DSPCH.SR | displays AC0; a digit goes through the same `+` branch (`48 + digit`); other numbers in decimal with `-` for negatives (image results: `7*7` → `49`, `65` → `65`, `48+7` → `55`, `1-20` → `-19`); `echo=True` is the typed-character echo path (`'A'` shows `A`); the text is appended to `m.out` and drawn into `m.screen` through `CONVERT` at the glyph cursor (`m.scr_x`, `m.scr_y`, default result line x=16, row 543) |
 | `CONVERT(m, code, x, y)` | DSPCH.SR 0o15532 → 0o7110 → 0o15542; glyph table VMEM 0o41224 | blit the image glyph (`st72_font.FONT[code]`) into `m.screen` at pixel (x, y): row r, bit k (MSB leftmost) → pixel (x+k, y+r); `_draw_text` advances x by the glyph width |
 | `FALS`, `INRET` | cell `0o170`, CODE2.SR `INRET` | false value; `JSR @.INTN; JMP @.ERET` |
@@ -361,3 +361,4 @@ live `3+4\` trace and `st72_font.py` at generation time):
 93. MOUSE DCB tab adjust handles the negative-tab MOVR branch
 94. scroll window: banner scrolls away, oldest visible line at y=514
 95. error frame draws the measured border, title line, cursor arrow and inner prompt
+96. error frame continues: next input/result append inside the frame

@@ -34,6 +34,9 @@ PARITY_SESSIONS = [
     ["3+4", "2*3"],
     ["3+4", "2*3", "7*7", "4 = 4", "0 - 1", "5+5"],          # 6 entries: scroll 2 lines
     ["3+4", "2*3", "7*7", "4 = 4", "0 - 1", "5+5", "1+2", "6*7"],  # 8 entries: scroll 6
+    ["x _ 5", "4+5"],                                        # error frame continues
+    ["x", "6*7"],                                            # error frame + result
+    ["x _ 5", "4+5", "2*3"],                                 # two lines inside the frame
 ]
 # DIVERGENT: measured, understood differences (see docs/EVAL_PARITY.md).  These do
 # not fail --verify; the tool reports their current diff counts so drift is visible.

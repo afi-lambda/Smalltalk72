@@ -9,7 +9,7 @@ loop (0o26040) after every key, captures the 512x684 framebuffer at 0o124200,
 and compares it word for word with the Python model's screen for the same keys
 (`tools/st72_handlers.press`: `put_kb` + `keyboard_loop` + `compose_screen`).
 
-## Parity lines (full screen, word for word): 15 lines + 3 sessions = 18/18
+## Parity lines (full screen, word for word): 15 lines + 6 sessions = 21/21
 
 | line | differing words of 21,888 | note |
 |---|---:|---|
@@ -36,6 +36,9 @@ and compares it word for word with the Python model's screen for the same keys
 | `3+4`, `2*3` | 0 | line advance: input at 528, result at 542, next input at 556 |
 | 6 entries: `3+4`, `2*3`, `7*7`, `4 = 4`, `0 - 1`, `5+5` | 0 | overflow scrolls the 12-slot window: out1 at y=514, banner scrolled off |
 | 8 entries: the 6 above + `1+2`, `6*7` | 0 | two more scroll steps |
+| `x _ 5`, `4+5` | 0 | error frame continues: input/result go inside the frame at y=556/570, prompt at 584 |
+| `x`, `6*7` | 0 | error frame + result inside it |
+| `x _ 5`, `4+5`, `2*3` | 0 | two lines inside the error frame |
 
 The scroll rule (measured): the text window is 12 slots of 14 rows starting at y=514;
 slot 0 initially holds the banner (`st72_font.BANNER`, rows 512..527 including the top
@@ -87,10 +90,17 @@ transcribed from EVAL.SR / READ.SR and unit-checked in
 because the image's keyboard loop cannot be driven into them with a single typed
 line in this emulator build.
 
+## Error frame continuation
+
+After an error the frame stays the active REPL: the next do-it appends its input
+line (prompt box at x=64, text from x=80, do-it bar) and result line (from x=64)
+to `err_frame["lines"]`, drawn at y=input_row+28, +42, ... inside the frame (8
+slots down to the bottom border). The main window keeps the error input line; the
+frame body is not scrolled again (not reached by the parity sessions).
+
 ## Open
 
-All measured single-line divergences are closed (18/18 parity cases). One
-documented limitation: error-frame *persistence* across a following do-it is not
-modelled — the image keeps typing into the open frame / scrolls it, while the
-model clears `err_frame` on the next do-it. See `docs/NEGATIVES.md` for this and
-the device/IO negatives.
+All measured typed-line and multi-line session divergences are closed (21/21
+parity cases). Remaining unmodelled areas are listed in `docs/NEGATIVES.md`
+(device/IO negatives, DSPCH window modes 1-8, full instance memory, the float
+class beyond FPCOD).
