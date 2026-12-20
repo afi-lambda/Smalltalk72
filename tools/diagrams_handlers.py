@@ -564,7 +564,7 @@ def keyboard_doit(trace: list[str], m: H.Interp) -> None:
 def keyboard_echo() -> None:
     """What the keyboard loop does when a character other than \\ (do-it) is typed:
     KYBD -> DSPCH(echo=True) -> CONVERT -> m.buf/m.cur -> compose_screen -> loop."""
-    W, Hh = 1120, 700
+    W, Hh = 1180, 840
     b: list[str] = []
 
     b.append(text(30, 112, "keyboard_loop: ordinary character (r != 10, i.e. anything except '\\')",
@@ -580,7 +580,7 @@ def keyboard_echo() -> None:
            "empty queue: returns None,",
            "m.waiting = True (idle in",
            "the 0o26040 wait loop)"], size=9.6)
-    arrow(230, y1 + 64, 254, y1 + 64)
+    b.append(arrow(230, y1 + 64, 254, y1 + 64))
 
     boxes(b, 254, y1, 200, 128, BLUE_F, BLUE, "2 · queue pop / intern",
           ["KBCKC: PR == PW ?",
@@ -590,7 +590,7 @@ def keyboard_echo() -> None:
            "INRET: JSR @.INTN",
            "returns r = character code",
            "r != 10 (not do-it)"], size=9.6)
-    arrow(454, y1 + 64, 478, y1 + 64)
+    b.append(arrow(454, y1 + 64, 478, y1 + 64))
 
     boxes(b, 478, y1, 230, 128, GREEN_F, GREEN, "3 · keyboard_loop: append",
           ["r != 10 branch:",
@@ -600,7 +600,7 @@ def keyboard_echo() -> None:
            "echo=True: show the key",
            "as its character, NOT as",
            "the number r (A stays A)"], size=9.6)
-    arrow(708, y1 + 64, 732, y1 + 64)
+    b.append(arrow(708, y1 + 64, 732, y1 + 64))
 
     boxes(b, 732, y1, 358, 128, WHITE, BLUE, "4 · DSPCH(echo=True) -> CONVERT",
           ["text = chr(v)              (v = m.a0 & 0xFFFF)",
@@ -629,10 +629,51 @@ def keyboard_echo() -> None:
            "  if r is None: return m  (queue empty)",
            "  if r == 10: doit(m, m.buf); m.buf = ''",
            "  else: append + echo  (this diagram)"], size=9.8)
-    arrow(478, y2 + 63, 450, y2 + 63)
+    b.append(arrow(478, y2 + 63, 450, y2 + 63))
+
+    # ---- the no-key path: what happens while nothing is typed
+    y3 = 462
+    b.append(text(30, y3 - 8, "no key pressed — where the loop spends its time when the queue is empty",
+                  11.5, AMBER, weight="bold", family=MONO))
+    boxes(b, 30, y3, 250, 150, AMBER_F, AMBER, "A · queue empty (PR == PW)",
+          ["at idle: no key typed",
+           "KBCKC: SUBN 0,1,SNR",
+           "  equal -> JMP 0,3 (no skip)",
+           "TTGETC returns no char",
+           "model: KYBD returns None",
+           "  m.waiting = True"], size=9.6)
+    b.append(arrow(280, y3 + 59, 306, y3 + 59))
+
+    boxes(b, 310, y3, 420, 150, AMBER_F, AMBER, "B · TTGETC wait loop (0o26040–0o26047) — spins here",
+          ["0o26040 LDA 0,@156   ; @.EVAL",
+           "0o26041 LDA 1,.+7    ; .TRAP",
+           "0o26042 SUBN 0,1,SNR ; trap set?",
+           "0o26043 JMP .-25     ; -> KBINTC 0o26016",
+           "0o26044 JSR .-52     ; -> KBCKC",
+           "0o26045 JMP .-5      ; -> 0o26040  (spin)",
+           "0o26046 JSR .-44     ; -> GETC",
+           "0o26047 JMP @.-135   ; -> ALRET"], size=9.3)
+    # self-loop: while still empty, back to 0o26040
+    b.append(arrow(730, y3 + 100, 764, y3 + 100))
+    b.append(arrow(764, y3 + 100, 764, y3 + 34))
+    b.append(arrow(764, y3 + 34, 731, y3 + 34))
+    b.append(text(772, y3 + 60, "still empty", 9.0, AMBER, family=MONO))
+    b.append(text(772, y3 + 72, "(no key)", 9.0, AMBER, family=MONO))
+
+    boxes(b, 855, y3, 295, 150, GREEN_F, GREEN, "C · key arrives -> loop resumes",
+          ["KBINTC 0o26016: clears .TRAP",
+           "GETC 0o26001: dequeue key",
+           "  PR = (PR + 1) mod 0o100",
+           "TTGETC returns AC0 = char",
+           "-> back to step 1 KYBD, step 2",
+           "queue pop, step 3 echo",
+           "model: next put_kb/key press",
+           "resumes keyboard_loop at step 1"], size=9.3)
+    b.append(arrow(730, y3 + 126, 853, y3 + 126))
+    b.append(text(786, y3 + 116, "key ready", 9.0, GREEN, family=MONO))
 
     # ---- example strip
-    ey = 486
+    ey = 642
     b.append(text(30, ey, "example: typing 3 , + , 4 (no do-it yet) — three ordinary-key passes",
                   11.5, MUTED, weight="bold"))
     ex = 30
@@ -648,7 +689,7 @@ def keyboard_echo() -> None:
     b.append(text(ex + 12, ey + 53, "m.cur = \"3+4\"   (m.out = ['3','+','4'])", 10, INK, family=MONO))
 
     # ---- notes
-    boxes(b, 30, 590, 1060, 56, WHITE, GREY_S,
+    boxes(b, 30, 742, 1120, 56, WHITE, GREY_S,
           "contrast: do-it key r == 10 ('\\' or Return)",
           ["r == 10 -> doit(m, m.buf): EVAL -> NUM1 (number, TAB1 operator, OPS jump table) -> "
            "DSPCH result line -> m.buf = ''."], size=10)
